@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.15.12
+  version: v1.15.13
   date: 2026-12-02
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.15.12</title>
+  <title>収支・所持品｜SW2.5 v1.15.13</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -1119,7 +1119,8 @@
     .generalSkillCheckNote { grid-column:1/-1; margin:0; font-size:12px; color:var(--muted); }
     .generalSkillCheckLabels { display:grid; grid-template-columns:minmax(0,1fr) 84px 72px; gap:6px; font-size:12px; color:var(--muted); }
     .generalSkillPreview { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
-    #generalSkillCsvStatus:empty, #generalSkillNotice:empty { display:none; }
+    #generalSkillNotice:empty { display:none; }
+    :is(#honorCsvStatus,#generalSkillCsvStatus):empty { display:block; margin:0; }
     #generalSkillPicker optgroup, #generalSkillBrowsePicker optgroup, #honorBrowseSchool optgroup { font-weight:700; }
     #generalSkillPicker option, #generalSkillBrowsePicker option, #honorBrowseSchool option { font-weight:400; }
     .schoolChoice { display:grid; grid-template-columns:minmax(0,1fr) 76px; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
@@ -1191,6 +1192,10 @@
     :is(#consumableTable, #cardTable) th:last-child { width:124px; }
     .ledgerScroll { max-width: 100%; overflow-x: auto; }
     .otherPurchaseTools { column-gap: 14px; }
+    .sectionBody:has(> .memoOutputToolbar) { padding-block-start:0; }
+    .memoOutputToolbar.toolbar { margin-block:0; }
+    .memoOutputToolbar > label { display:inline-flex; align-items:center; gap:6px; margin:0; padding-block:5px; }
+    :is(#consumableCostHint,#cardCostHint):empty { display:none; }
     .otherPurchaseTools > label { display: flex; align-items: center; gap: 6px; margin: 0; }
     .otherSectionManage { display: flex; gap: 3px; flex-wrap: wrap; margin-inline-start: auto; }
     .otherPurchaseTable .otherDirectionSelect { display: none; width: auto; max-width: 100%; margin-top: 3px; }
@@ -1488,6 +1493,9 @@
     #postSessionStatus { white-space:pre-wrap; }
     #postSessionDownloadResult:empty { margin:0; }
     .sourceLoadPanel { margin:0; }
+    /* The same URL card moves between the before/during panels. Keep a single frame. */
+    #beforeCharacterLoadCard { padding:0; }
+    #characterLoadPanel, #characterLoadPanel.isLoaded .characterUrlEntry { margin:0; padding:0; border:0; background:transparent; }
     .sourceLoadPanel label { margin-bottom:4px; }
     .sourceLoadPanel .hint { margin:5px 0 0; }
     .sourceLoadPanel .hint:empty { display:none; }
@@ -1864,19 +1872,14 @@
   min-width: 0;
 }
 #sessionDuringPanel[hidden], #duringComposer[hidden] { display: none; }
-#sessionDuringPanel > h2 { margin: 0 0 5px; font-size: 1.15em; }
-#duringLoader #beforeCharacterLoadCard { margin: 0 0 6px; }
-#duringLoader .loadCardBody { padding: 6px; }
-#duringLoader .characterUrlPanel { padding: 0; border: 0; background: transparent; }
-#duringLoader .characterUrlPanel.isLoaded .characterUrlEntry { margin: 0; padding: 0; border: 0; }
-#sessionDuringPanel :is(input,select,textarea) { max-width:100%; }
+#duringComposer :is(input,select,textarea) { max-width:100%; }
 #sessionDuringPanel .dc-toolbar > details { flex: 1 1 100%; }
 #sessionDuringPanel .dc-controls > label { max-width: 100%; }
 #sessionDuringPanel .dc-controls input[type=file] { width: 100%; }
 @media (max-width: 540px) {
   .sessionWorkspaceTabs { width:100%; }
   .sessionWorkspaceTabs button { min-width:0; min-height:36px; }
-  #sessionDuringPanel button:not(.declaration-composer *) { min-height:34px; }
+  #duringPackSetupBtn { min-height:34px; }
 }
 
 @media (pointer: coarse) and (max-width: 700px) {
@@ -1949,7 +1952,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.15.12</span>
+          <span class="version">v1.15.13</span>
         </div>
       </div>
       <div class="topActions">
@@ -1985,14 +1988,14 @@
         <div id="dataManagementWarning" class="warnbox" role="alert" hidden></div>
         <div id="dataManagementBody" class="modalBody">
           <details class="section" id="honorDataSection">
-            <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">流派・名誉点</span></span></summary>
+            <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">流派・名誉点</span><span class="summaryCount" id="honorSchoolDataCount">0流派</span></span></summary>
             <div class="sectionBody" id="honorDataBody"><details class="miniHelp disclosure" id="honorCatalogBrowser"><summary>登録データを見る</summary><div class="disclosureBody">
               <label class="catalogReadSelect">流派・専用化<select id="honorBrowseSchool"></select></label>
               <div id="honorBrowseView"></div>
             </div></details></div>
           </details>
           <details class="section" id="generalSkillDataSection">
-            <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">一般技能</span></span></summary>
+            <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">一般技能</span><span class="summaryCount" id="generalSkillDataCount">0技能</span></span></summary>
             <div class="sectionBody" id="generalSkillDataBody"><details class="miniHelp disclosure" id="generalSkillCatalogBrowser"><summary>登録データを見る</summary><div class="disclosureBody">
               <label class="catalogReadSelect">技能<select id="generalSkillBrowsePicker"></select></label>
               <div id="generalSkillBrowseView"></div>
@@ -2005,7 +2008,7 @@
     <details class="section" id="pcPaletteDataSection" hidden>
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">駒の追加パレット</span></span></summary>
       <div class="sectionBody"><div class="toolbar">
-        <button type="button" id="pcPaletteLoad">CSV読込</button><input type="file" id="pcPaletteFile" accept=".csv,text/csv" hidden>
+        <button type="button" id="pcPaletteLoad">CSVを読み込む</button><input type="file" id="pcPaletteFile" accept=".csv,text/csv" hidden>
         <button type="button" id="pcPaletteSave" class="small" disabled>CSV保存</button>
         <button type="button" id="pcPaletteClear" class="small" disabled>保存済みCSVを削除</button>
       </div><p class="hint" id="pcPaletteDataStatus" role="status">未登録</p></div>
@@ -2037,7 +2040,7 @@
           <details id="helpCsvGuide"><summary>価格辞書のCSVを追加・入れ替え</summary>
             <p>「設定」→「データ管理」→「価格辞書」で操作します。「CSVから追加」は今の辞書を残し、未登録の品や項目を補います。同名の価格・性能などの違いは、確認画面で選んだ場合だけ変更します。</p>
             <p>「CSVで入れ替え」は辞書全体を選んだCSVに揃えます。CSVにない品や項目は残りません。控えが必要なら先に「辞書をCSVで保存」を押してください。元のCSV、価格候補、加工データ、キャラクターの入力は変更しません。</p>
-            <p>加工CSVは「設定」→「データ管理」→「加工データ」の「強化CSV」で選びます。自作する場合は「CSVひな形・作成ガイド」を使います。</p>
+            <p>加工CSVは「設定」→「データ管理」→「加工データ」の「CSVを読み込む」で選びます。自作する場合は「CSVひな形・作成ガイド」を使います。</p>
           </details>
           <details id="helpHonorGuide"><summary>流派・専用化と名誉点</summary>
             <p>「流派」で入門してから秘伝・秘伝魔法を選びます。今回の入門を取り消すと、その流派で今回選んだ秘伝・秘伝魔法も取り消します。取得済みの記録は変更しません。</p>
@@ -2179,6 +2182,11 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.15.13</h3>
+            <p class="changelogDate">2026-12-02</p>
+            <ul><li>セッション前・中のシート読み込みを同じ配置にし、出力欄と行動データの案内を短くしました。データ管理では登録済みの流派数・技能数を見出しで確認できます。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.15.12</h3>
             <p class="changelogDate">2026-12-02</p>
             <ul><li>スマホの通常操作を高さ34pxに揃え、装飾品の備考とセッション履歴の入力文字は16pxで読めるようにしました。武器の加工・性能や行動宣言は、確認に必要な項目を残したまま、並べられるものを同じ段に表示します。</li></ul>
@@ -2197,11 +2205,6 @@
             <h3>v1.15.9</h3>
             <p class="changelogDate">2026-12-01</p>
             <ul><li>行動データを使えないときは、行動宣言から理由を確認して登録できます。選び直しと自動読込の復旧を改善しました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.8</h3>
-            <p class="changelogDate">2026-12-01</p>
-            <ul><li>装飾品も「取消」から購入明細を取り消せます。武器・防具と操作列の幅をそろえました。</li><li>行動宣言では自分が魔法印の対象に入り、特技経由のMP軽減を修正しました。スマホの技・対象ボタンを詰めました。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -2531,8 +2534,7 @@
     <details class="section" id="customProcessSection">
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">加工データ</span><span class="summaryCount" id="processCsvStatus">0件</span></span></summary>
       <div class="sectionBody">
-        <label for="processCsvFile">強化CSV</label>
-              <input id="processCsvFile" type="file" accept=".csv,text/csv" />
+        <div class="toolbar"><button id="loadProcessCsvBtn" type="button">CSVを読み込む</button><input id="processCsvFile" type="file" accept=".csv,text/csv" hidden></div>
               <p class="hint">加工データとカース名の照合表は同じCSVで登録します。カース固有の効果は数値に反映しません。</p>
               <p id="processPrefixStatus" class="hint" role="status" hidden></p>
               <div class="toolbar"><button id="restoreProcessCsvBtn" type="button" class="small" disabled>直前の加工CSVへ戻す</button><button id="clearProcessCsvBtn" type="button" class="small">保存済みデータを削除</button></div>
@@ -2554,7 +2556,7 @@
           <span id="customProcessStatus" class="csvStatus">自作0件</span>
         </div>
         <p id="userProcessStatus" class="hint" role="status" aria-live="polite"></p>
-        <p class="hint">出力したCSVを相手の「強化CSV」で読み込めます。公開・再配布してよい内容だけを共有してください。</p>
+        <p class="hint">出力したCSVを相手の「加工データ」から読み込めます。公開・再配布してよい内容だけを共有してください。</p>
         <table class="gridTable processScope" id="customProcessTable">
           <colgroup><col style="width:250px"><col style="width:110px"><col style="width:300px"><col style="width:210px"><col style="width:130px"></colgroup>
           <thead><tr><th>加工名・補正・回数</th><th>対象</th><th>ランク別費用</th><th>効果・出典</th><th>メモ</th></tr></thead>
@@ -2599,7 +2601,7 @@
     <details class="section" id="honorSection">
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">流派</span><span id="honorSummary" class="hint"></span></span></summary>
       <div class="sectionBody">
-        <div class="toolbar" id="honorCsvTools"><button id="honorCsvLoadBtn" type="button" title="流派・名誉点CSVを読み込む" aria-label="流派・名誉点CSVを読み込む">CSV読込</button><input id="honorCsvFile" type="file" accept=".csv,text/csv" hidden><button id="honorCsvExportBtn" type="button" class="small">CSV保存</button></div>
+        <div class="toolbar" id="honorCsvTools"><button id="honorCsvLoadBtn" type="button" title="流派・名誉点CSVを読み込む" aria-label="流派・名誉点CSVを読み込む">CSVを読み込む</button><input id="honorCsvFile" type="file" accept=".csv,text/csv" hidden><button id="honorCsvExportBtn" type="button" class="small">CSV保存</button></div>
         <p id="honorCsvStatus" class="hint honorNotice" role="status"></p>
         <label>流派<select id="honorSchoolPicker"></select></label>
         <button type="button" id="honorDataSetupBtn" class="small" data-action="openDataManagement" data-section="honor" hidden>データを登録</button>
@@ -2620,7 +2622,7 @@
     <details class="section" id="generalSkillsSection">
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">一般技能</span><span id="generalSkillCount" class="hint"></span></span></summary>
       <div class="sectionBody">
-        <div class="toolbar" id="generalSkillCsvTools"><button id="generalSkillCsvLoadBtn" type="button">CSV読込</button><input id="generalSkillCsvFile" type="file" accept=".csv,text/csv" hidden><button id="generalSkillCsvExportBtn" type="button" class="small">CSV保存</button></div>
+        <div class="toolbar" id="generalSkillCsvTools"><button id="generalSkillCsvLoadBtn" type="button">CSVを読み込む</button><input id="generalSkillCsvFile" type="file" accept=".csv,text/csv" hidden><button id="generalSkillCsvExportBtn" type="button" class="small">CSV保存</button></div>
         <p id="generalSkillCsvStatus" class="hint" role="status"></p>
         <div class="generalSkillAdd"><label>技能<select id="generalSkillPicker"><option value="">手入力</option></select></label><button id="addGeneralSkillBtn" type="button">技能を追加</button></div>
         <button type="button" id="generalSkillDataSetupBtn" class="small" data-action="openDataManagement" data-section="general" hidden>データを登録</button>
@@ -2655,8 +2657,8 @@
     <details class="section" id="equipmentSection" open>
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">武器・防具</span></span></summary>
       <div class="sectionBody">
-        <div class="toolbar">
-          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+        <div class="toolbar memoOutputToolbar">
+          <label>
             <input id="equipmentMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />
             収支にメモ
           </label>
@@ -2672,8 +2674,8 @@
     <details class="section" open>
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">装飾品</span></span></summary>
       <div class="sectionBody">
-        <div class="toolbar">
-          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+        <div class="toolbar memoOutputToolbar">
+          <label>
             <input id="accessoryMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />
             収支にメモ
           </label>
@@ -2690,8 +2692,8 @@
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">消耗品</span></span></summary>
       <div class="sectionBody">
         <p class="hint" id="consumableCostHint"></p>
-        <div class="toolbar">
-          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+        <div class="toolbar memoOutputToolbar">
+          <label>
             <input id="consumableMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />
             収支にメモ
           </label>
@@ -2709,8 +2711,8 @@
       <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">マテリアルカード</span></span></summary>
       <div class="sectionBody">
         <p class="hint" id="cardCostHint"></p>
-        <div class="toolbar" id="cardMemoTools">
-          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+        <div class="toolbar memoOutputToolbar" id="cardMemoTools">
+          <label>
             <input id="cardMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />
             収支にメモ
           </label>
@@ -2743,7 +2745,7 @@
     </section>
 
     <details class="section" open>
-      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle" id="beforeOutputTitle">収支履歴・所持品のコピー</span></span></summary>
+      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle" id="beforeOutputTitle">出力</span></span></summary>
       <div class="sectionBody stack">
         <div class="tokenOutputOptions" id="tokenOutputOptions" hidden>
           <details id="tokenStatusSettings" class="disclosure tokenOutputOption" hidden>
@@ -2776,13 +2778,13 @@
         </div>
         <div class="textOutputs">
         <div>
-          <div class="textOutputHeading"><label for="cashbookOutput">収支履歴</label><button id="copyCashbookBtn" type="button">収支履歴をコピー</button></div>
+          <div class="textOutputHeading"><label for="cashbookOutput">収支履歴</label><button id="copyCashbookBtn" type="button" aria-label="収支履歴をコピー">コピー</button></div>
           <div class="toolbar" id="cashbookShoppingSessionTools" hidden><label for="cashbookShoppingSession" style="margin:0">セッションの買い物</label><select id="cashbookShoppingSession" style="width:min(100%, 22rem)"><option value="">指定しない</option></select></div>
           <div class="toolbar" id="cashbookPurchaseDateTools"><label for="cashbookPurchaseDate" style="margin:0">購入日</label><input type="date" id="cashbookPurchaseDate" max="9999-12-31" style="width:auto" aria-describedby="cashbookPurchaseDateHint"><span class="hint" id="cashbookPurchaseDateHint">指定すると今回の購入分を末尾にまとめます。</span></div>
           <textarea id="cashbookOutput"></textarea>
         </div>
         <div>
-          <div class="textOutputHeading"><label for="itemListOutput">所持品</label><button id="copyItemListBtn" type="button">所持品をコピー</button></div>
+          <div class="textOutputHeading"><label for="itemListOutput">所持品</label><button id="copyItemListBtn" type="button" aria-label="所持品をコピー">コピー</button></div>
           <textarea id="itemListOutput"></textarea>
         </div>
         </div>
@@ -2800,7 +2802,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.15.12";
+    const VERSION = "v1.15.13";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -7025,7 +7027,7 @@
       const target = id ? el(id) : null;
       if (target) target.open = true;
       refreshDataManagementWarnings();
-      const initialFocus = section === "declaration" ? el("duringPackFile") : target?.querySelector("summary");
+      const initialFocus = section === "declaration" ? el("duringPackLoadBtn") : target?.querySelector("summary");
       openManagedModal("dataManagementModal", { returnFocus, initialFocus:initialFocus || el("closeDataManagementBtn") });
       hydrateVisibleDictionaryGroups();
       if (target) {
@@ -8719,7 +8721,6 @@
         el("ccfoliaTokenInput").value = "";
         clearCcfoliaTokenOutput();
       }
-      if (el("beforeOutputTitle")) el("beforeOutputTitle").textContent = loaded ? "収支履歴・所持品のコピーとJSON出力" : "収支履歴・所持品のコピー";
       el("loadedCharacterName").textContent = loaded ? String(el("characterName").value || "").trim() || "名前未入力のキャラクター" : "";
       const floatingName = el("floatingCharacterName");
       floatingName.textContent = el("loadedCharacterName").textContent;
@@ -8993,7 +8994,8 @@
       if (save) localStorage.setItem(HONOR_CSV_KEY, text);
       state.honorCatalog = parsed.rows;
       renderHonor();
-      el("honorCsvStatus").textContent = parsed.schools.length + "流派・" + parsed.rows.length + "件";
+      el("honorSchoolDataCount").textContent = parsed.schools.length + "流派";
+      el("honorCsvStatus").textContent = save ? parsed.schools.length + "流派を登録しました。" : "";
       return parsed;
     }
     function honorPriceRule(item) {
@@ -9356,7 +9358,13 @@
     el("honorSection").addEventListener("change",handleHonorPaymentChange);
     el("honorAccountingSection").addEventListener("change",handleHonorPaymentChange);
     el("honorActions").addEventListener("click", event => { const button = event.target.closest('[data-honor-remove]'); if (button) cancelHonorAction(Number(button.dataset.honorRemove)); });
-    el("honorCsvLoadBtn").addEventListener("click", () => el("honorCsvFile").click());
+    function chooseCatalogCsv(fileId, statusId) {
+      // Reset prior success before the native picker opens, so the same successful result can be announced again.
+      const status = el(statusId);
+      if (status.textContent.endsWith("を登録しました。")) status.textContent = "";
+      el(fileId).click();
+    }
+    el("honorCsvLoadBtn").addEventListener("click", () => chooseCatalogCsv("honorCsvFile", "honorCsvStatus"));
     el("honorCsvFile").addEventListener("change", async event => {
       const file = event.target.files[0]; if (!file) return;
       try { importHonorCsv(await file.text()); renderEquipmentTable(); renderAccessoryTable(); } catch(error) { el("honorCsvStatus").textContent = "読込できませんでした：" + error.message + "（登録済みデータは保持）"; }
@@ -9528,7 +9536,8 @@
       if (save) localStorage.setItem(GENERAL_SKILL_CSV_KEY, text);
       state.generalSkillCatalog = catalog;
       renderGeneralSkillPicker(); renderGeneralSkills();
-      el("generalSkillCsvStatus").textContent = catalog.length + "技能・" + catalog.reduce((n, x) => n + x.checks.length, 0) + "判定";
+      el("generalSkillDataCount").textContent = catalog.length + "技能";
+      el("generalSkillCsvStatus").textContent = save ? catalog.length + "技能を登録しました。" : "";
       return catalog;
     }
     function findGeneralSkill(name) {
@@ -9981,7 +9990,7 @@
       downloadGeneralSkillCsv(header + "\r\n", filename);
       showToast(label + "CSVのひな形をダウンロードしました");
     }
-    el("generalSkillCsvLoadBtn").addEventListener("click", () => el("generalSkillCsvFile").click());
+    el("generalSkillCsvLoadBtn").addEventListener("click", () => chooseCatalogCsv("generalSkillCsvFile", "generalSkillCsvStatus"));
     el("generalSkillCsvFile").addEventListener("change", async event => {
       const file = event.target.files?.[0]; if (!file) return;
       try {
@@ -13719,7 +13728,7 @@
         details.innerHTML = `
           <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">${section.ledger ? "収支履歴：" : ""}${esc(otherSectionDisplayTitle(section))}</span><span class="historyStatus" data-history-status="${s}"></span></span></summary>
           <div class="sectionBody">
-            <div class="toolbar otherPurchaseTools">
+            <div class="toolbar memoOutputToolbar otherPurchaseTools">
               <label>
                 <input type="checkbox" class="checkBig" ${section.memoOutput ? "checked" : ""} data-action="otherMemoOutput" data-s="${s}" aria-label="メモを収支欄に出力" />
                 収支にメモ
@@ -15473,6 +15482,7 @@
     el("cashbookPurchaseDate").addEventListener("change", generateOutputs);
     el("initialBudget").addEventListener("input", updateTotals);
     let processCsvReadToken = 0;
+    el("loadProcessCsvBtn").addEventListener("click", () => el("processCsvFile").click());
     el("processCsvFile").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -19455,6 +19465,7 @@ return {normalizeBookmarkUrl, bookmarkUrlKey, mountCharacterBookmarks};
 // existing loader so the session view never creates a second editable PC.
 const duringData = {
   pack: null, bundledRules: [], loadedLocal: false, packLoading: false, packLoadingSlow: false, fileRevision: 0,
+  packManualError: '', packAutoError: '',
   sheet: null, source: '', pc: null, composer: null, loaderSlot: null, refreshQueued: false,
 };
 const duringPackKey = 'sw25_cash_declaration_pack_v1';
@@ -19665,20 +19676,25 @@ function duringTools({doc,pc,refresh}) {
 function refreshDuringPackIssue() {
   const notice = el('duringPackIssue');
   if (!notice) return;
-  notice.hidden = Boolean(duringData.pack) || (duringData.packLoading && !duringData.packLoadingSlow);
-  const status = el('duringPackStatus').textContent;
-  el('duringPackIssueText').textContent = duringData.packLoadingSlow ?
-    '自動読込に時間がかかっています。' + status : status;
+  notice.hidden = Boolean(duringData.pack) ||
+    (duringData.packLoading && !duringData.packLoadingSlow && !duringData.packManualError && !duringData.packAutoError);
+  el('duringPackIssueText').textContent = duringData.packManualError ||
+    (duringData.packLoadingSlow ? '魔法・技能の候補の自動読込に時間がかかっています。' : duringData.packAutoError) ||
+    '魔法・技能の候補は未登録です';
 }
 
-function duringApplyPack(pack, persist) {
-  if (!SessionCatalog.validateDeclarationPack(pack)) throw Error('この版に対応する行動データを選んでください。');
+function duringApplyPack(pack, origin) {
+  if (!SessionCatalog.validateDeclarationPack(pack)) throw Error('この版に対応する行動データではありません。');
   const bundledRules = pack.paletteCsv ? pcPaletteParseCsv(pack.paletteCsv) : [];
-  if (persist) localStorage.setItem(duringPackKey, JSON.stringify(pack));
+  if (origin === 'manual') localStorage.setItem(duringPackKey, JSON.stringify(pack));
   duringData.pack = pack;
   duringData.bundledRules = bundledRules;
   duringData.sheet = null;
-  if (el('duringPackStatus')) el('duringPackStatus').textContent = '登録済み（魔法' + pack.spells.length + '件・技能等' + pack.references.length + '件）';
+  if (origin === 'manual') duringData.packManualError = '';
+  duringData.packAutoError = '';
+  if (el('duringPackStatus')) el('duringPackStatus').textContent = (duringData.packManualError ?
+    duringData.packManualError + ' 自動で読み込んだ候補を使用しています。' :
+    (origin === 'auto' ? '自動読込済み' : '登録済み') + '（魔法' + pack.spells.length + '件・技能等' + pack.references.length + '件）');
   refreshDuringPackIssue();
   refreshDuringPanel();
 }
@@ -19688,8 +19704,11 @@ async function loadDuringPack() {
   duringData.loadedLocal = true;
   try {
     const stored = localStorage.getItem(duringPackKey);
-    if (stored) duringApplyPack(JSON.parse(stored), false);
-  } catch { el('duringPackStatus').textContent = '保存済みの行動データを使用できません。この版に対応するファイルを登録してください。'; }
+    if (stored) duringApplyPack(JSON.parse(stored), 'storage');
+  } catch {
+    duringData.packAutoError = '保存済みの行動データを使用できません。';
+    el('duringPackStatus').textContent = duringData.packAutoError;
+  }
   if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname) || duringData.pack) {
     refreshDuringPackIssue();
     return;
@@ -19702,15 +19721,25 @@ async function loadDuringPack() {
   }, 2000);
   try {
     const response = await fetch('./session-declaration.private.json', {cache:'no-cache'});
-    if (!response.ok) return;
+    if (response.status === 404) return;
+    if (!response.ok) throw Error();
     const pack = await response.json();
     // A failed manual selection leaves the automatic fallback available.
-    if (!duringData.pack) duringApplyPack(pack, false);
-  } catch { /* File import remains available. */ }
+    if (!duringData.pack) {
+      if (!SessionCatalog.validateDeclarationPack(pack)) {
+        duringData.packAutoError = '自動読込の行動データはこの版に対応していません。';
+      } else duringApplyPack(pack, 'auto');
+    }
+  } catch {
+    if (!duringData.pack) duringData.packAutoError = '魔法・技能の候補を自動で読み込めませんでした。';
+  }
   finally {
     clearTimeout(showRecovery);
     duringData.packLoading = false;
     duringData.packLoadingSlow = false;
+    if (!duringData.pack && !duringData.packManualError && duringData.packAutoError) {
+      el('duringPackStatus').textContent = duringData.packAutoError;
+    }
     refreshDuringPackIssue();
   }
 }
@@ -19721,22 +19750,32 @@ function ensureDuringPackSettings() {
   section.id = 'duringPackSection';
   section.className = 'section';
   section.innerHTML = `<summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">行動宣言データ</span></span></summary>
-    <div class="sectionBody"><label for="duringPackFile">魔法・技能の行動データ（JSON）</label>
-    <input id="duringPackFile" type="file" accept=".json,application/json" aria-describedby="duringPackStatus">
-    <p id="duringPackStatus" class="hint" role="status">未登録。session-declaration.private.json を選んでください。</p></div>`;
+    <div class="sectionBody">
+      <div class="toolbar"><button id="duringPackLoadBtn" type="button" aria-describedby="duringPackHelp duringPackStatus">JSONを読み込む</button>
+      <input id="duringPackFile" type="file" accept=".json,application/json" hidden></div>
+      <p id="duringPackHelp" class="hint">魔法・技能の候補を登録・更新するには、session-declaration.private.json を選んでください。</p>
+      <p id="duringPackStatus" class="hint" role="status">未登録</p>
+    </div>`;
   el('pcPaletteDataSection').after(section);
   section.addEventListener('toggle', () => { if (section.open) void loadDuringPack(); });
+  el('duringPackLoadBtn').addEventListener('click', () => el('duringPackFile').click());
   el('duringPackFile').onchange=async event => {
     const file=event.target.files[0]; if (!file) return;
     event.target.value='';
     const revision=++duringData.fileRevision;
     try {
       if (file.size>4_000_000) throw Error('行動データのサイズを確認してください。');
-      const data=JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
-      if (revision===duringData.fileRevision) duringApplyPack(data,true);
+      const source=await file.text().catch(() => { throw Error('ファイルを読み取れませんでした。'); });
+      let data;
+      try { data=JSON.parse(source.replace(/^\uFEFF/, '')); }
+      catch { throw Error('JSONとして読み取れませんでした。'); }
+      if (revision===duringData.fileRevision) duringApplyPack(data, 'manual');
     } catch(error) {
       if (revision===duringData.fileRevision) {
-        el('duringPackStatus').textContent='登録できません：' + error.message;
+        duringData.packManualError = '行動データを登録できませんでした。' +
+          (error instanceof DOMException ? 'ブラウザーに保存できませんでした。' : error.message);
+        el('duringPackStatus').textContent = duringData.packManualError +
+          (duringData.pack ? ' これまでの候補を引き続き使用します。' : '');
         refreshDuringPackIssue();
       }
     }
@@ -19778,8 +19817,8 @@ function ensureDuringPanel() {
   ensureDuringPackSettings();
   const panel = document.createElement('section'); panel.id='sessionDuringPanel'; panel.hidden=true;
   panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-labelledby','sessionDuringTab');
-  panel.innerHTML = `<h2>行動宣言</h2><div id="duringLoader"></div>
-    <div id="duringPackIssue" hidden><p class="hint">魔法・技能の候補を表示できません。<span id="duringPackIssueText" role="status"></span></p>
+  panel.innerHTML = `<div id="duringLoader"></div>
+    <div id="duringPackIssue" hidden><p class="hint" id="duringPackIssueText" role="status"></p>
       <button id="duringPackSetupBtn" type="button" class="small">行動データを登録</button></div>
     <div id="duringComposer" class="declaration-composer"></div>`;
   el('sessionBeforePanel').after(panel);
@@ -19879,9 +19918,13 @@ function refreshDuringPanel() {
       postSessionInvalidate();
       refreshSessionWorkspaceIdentity();
     }
+    function syncPostSessionClear() {
+      el("postSessionClearToken").disabled = !el("postSessionToken").value.length && !postSessionWorkspace.clipboard.some(entry => entry.text);
+    }
     function clearPostSessionTokenInput() {
       postSessionWorkspace.clipboard = [];
       el("postSessionToken").value = "";
+      syncPostSessionClear();
       el("postSessionClipboardInfo").textContent = "";
       postSessionRequireReload();
       el("postSessionWarningsLabel").hidden = true;
@@ -20265,7 +20308,7 @@ function refreshDuringPanel() {
       if (sessionWorkspaceNavigation.afterCreated) return;
       const app = document.createElement("section"); app.id = "postSessionApp"; app.hidden = true; app.setAttribute("role", "tabpanel"); app.setAttribute("aria-labelledby", "sessionAfterTab");
       app.innerHTML = `<div class="card loadCard" id="postSessionLoadCard"><div class="loadCardBody">
-        <div class="characterUrlPanel sourceLoadPanel"><label for="postSessionToken">ココフォリアの駒データ</label><div class="sourceLoadRow"><textarea id="postSessionToken" rows="3" placeholder="「駒の残数をコピー」で取得したデータを貼り付け" aria-describedby="postSessionStatus"></textarea><div class="sourceLoadActions"><button id="postSessionRead" type="button" class="primary" title="駒の参照URLから保存済みシートを読み込みます">駒から読込</button><button id="postSessionClearToken" type="button" aria-controls="postSessionToken">入力をクリア</button></div></div><p id="postSessionClipboardInfo" class="hint"></p><p id="postSessionStatus" class="hint" role="status" aria-live="polite"></p></div>
+        <div class="characterUrlPanel sourceLoadPanel"><label for="postSessionToken">ココフォリアの駒データ</label><div class="sourceLoadRow"><textarea id="postSessionToken" rows="3" placeholder="「駒の残数をコピー」で取得したデータを貼り付け" aria-describedby="postSessionStatus"></textarea><div class="sourceLoadActions"><button id="postSessionRead" type="button" class="primary" title="駒の参照URLから保存済みシートを読み込みます">駒から読込</button><button id="postSessionClearToken" type="button" disabled aria-controls="postSessionToken">入力をクリア</button></div></div><p id="postSessionClipboardInfo" class="hint"></p><p id="postSessionStatus" class="hint" role="status" aria-live="polite"></p></div>
         <details id="postCopySetup" class="disclosure"><summary>コピー用ボタンの登録（初回）</summary><div class="postCopyGuide"><ol><li>PCのChromeで、下のボタンを<strong>ブックマークバーへドラッグ</strong>します。</li><li>ココフォリアで駒の「キャラクター編集」を開き、登録したボタンを押します。通常の右クリックコピーは使えません。</li><li>「コピーしました」と出たら、この画面に貼り付けます。コピーできないときは「全文を選択」から手動でコピーします。</li></ol><p><a id="postCopyBookmarklet" class="postCopyBookmarklet" draggable="true">駒の残数をコピー</a></p><p class="hint">旧版でコピーが止まる場合は再登録してください。スマホでの動作は未確認です。</p><details><summary>ドラッグで登録できない場合</summary><p class="hint">ブックマークのURLを下のコードに置き換えて保存します。</p><textarea id="postCopyCode" rows="2" readonly aria-label="駒コピー用の登録コード"></textarea><button id="postCopySelectCode" type="button">登録コードを全文選択</button></details></div></details>
         <details id="postSessionFallback" class="disclosure"><summary>ファイルから読み込む</summary><div class="disclosureBody"><label>キャラクターJSON<input id="postSessionJson" type="file" accept=".json,application/json"></label><label>駒JSON・テキスト<input id="postSessionTokenFile" type="file" accept=".json,.txt,application/json,text/plain"></label><label>価格CSV（この画面のみ）<input id="postSessionCsv" type="file" accept=".csv,text/csv"></label></div></details></div></div>
         <div id="postSessionEditor" hidden><div class="postCard"><h3 id="postSessionCharacter" hidden></h3><p id="postSessionLoadedUrl" class="hint" hidden></p><h3>駒の残数</h3><div id="postSessionStockRows"></div><details class="disclosure"><summary>更新しない項目</summary><p id="postSessionIgnored" class="hint"></p></details></div>
@@ -20293,7 +20336,7 @@ function refreshDuringPanel() {
       el("postCopySelectCode").addEventListener("click", () => { const area = el("postCopyCode"); area.focus(); area.select(); });
       el("postSessionRead").addEventListener("click", readPostSessionTokenAndSheet);
       el("postSessionClearToken").addEventListener("click", clearPostSessionTokenInput);
-      el("postSessionToken").addEventListener("input", () => { postSessionWorkspace.clipboard = []; postSessionRequireReload(); });
+      el("postSessionToken").addEventListener("input", () => { postSessionWorkspace.clipboard = []; syncPostSessionClear(); postSessionRequireReload(); });
       el("postSessionToken").addEventListener("paste", event => {
         postSessionRequireReload();
         const entries = [...(event.clipboardData?.types || [])].map(type => ({ type, text: event.clipboardData.getData(type) })).filter(entry => entry.text && entry.text.length <= 1000000);
@@ -20302,6 +20345,7 @@ function refreshDuringPanel() {
         el("postSessionClipboardInfo").textContent = result.valid ? (result.data.name || "名前未入力") + "（" + result.data.status.length + "項目）" : "ステータスを含むデータを確認できませんでした。";
         if (result.valid) { event.preventDefault(); el("postSessionToken").value = JSON.stringify({ kind: "character", data: { name: result.data.name, externalUrl: result.data.url, status: result.data.status } }, null, 2); }
         else if (result.reference) { event.preventDefault(); el("postSessionToken").value = event.clipboardData.getData("text/plain"); el("postCopySetup").open = true; postSessionMessage(result.issues.join(" ")); }
+        syncPostSessionClear();
       });
       const fileTickets = new Map();
       const readFile = (id, action) => el(id).addEventListener("change", async event => {
@@ -20319,7 +20363,7 @@ function refreshDuringPanel() {
         finally { if (serial === fileTickets.get(id)) event.target.value = ""; }
       });
       readFile("postSessionJson", text => { postSessionWorkspace.token = el("postSessionToken").value.trim() ? postSessionParseTokenInput() : null; return acceptPostSessionRead(JSON.parse(text.replace(/^\uFEFF/, ""))); });
-      readFile("postSessionTokenFile", text => { el("postSessionToken").value = text; postSessionWorkspace.clipboard = []; const parsed = parsePostSessionToken(text); if (!parsed.valid) throw new Error(parsed.issues.join(" ")); postSessionWorkspace.token = parsed.data; postSessionMessage("駒JSONを読込済み。「駒から読込」かキャラクターJSONで続けてください。"); });
+      readFile("postSessionTokenFile", text => { el("postSessionToken").value = text; postSessionWorkspace.clipboard = []; syncPostSessionClear(); const parsed = parsePostSessionToken(text); if (!parsed.valid) throw new Error(parsed.issues.join(" ")); postSessionWorkspace.token = parsed.data; postSessionMessage("駒JSONを読込済み。「駒から読込」かキャラクターJSONで続けてください。"); });
       readFile("postSessionCsv", text => { postSessionWorkspace.priceItems = parsePriceCsvItems(text, { strict: true }); postSessionWorkspace.catalogPrices = postSessionWorkspace.priceItems; refreshPostSessionItemNames({ reset: true }); if (postSessionWorkspace.raw) { postSessionWorkspace.catalog = getPostSessionStockCatalog(postSessionWorkspace.raw, postSessionPriceItems()); renderPostSessionStockRows(); } postSessionInvalidate(); postSessionMessage("この画面用の辞書を読み込みました。保存済み辞書は変更しません。"); });
       el("postSessionManual").addEventListener("toggle", () => refreshPostSessionItemNames());
       el("postManualKind").addEventListener("change", () => { const gain = el("postManualKind").value === "gain"; el("postManualGainLabel").hidden = !gain; el("postManualLossLabel").hidden = gain; el("postManualCountLabel").textContent = gain ? "入手数（セット品はセット数）" : "減った基準個数（装備は1）"; });
