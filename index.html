@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.15.11
+  version: v1.15.12
   date: 2026-12-02
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.15.11</title>
+  <title>収支・所持品｜SW2.5 v1.15.12</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -912,6 +912,23 @@
     .equipmentExtras > details[open] { flex: 1 1 100%; width: 100%; }
     .equipmentExtras > .needsReview { flex: 1 1 100%; margin: 0; }
     .equipmentExtras:empty, .equipmentRank[hidden], .equipmentNameCorrection[hidden], .itemEntryTable .stockActions button[hidden] { display: none; }
+    #equipmentTable .equipmentCompactProcessBadge { display: none; }
+    @media (pointer:coarse) and (max-width:700px) {
+      :is(#equipmentTable,#accessoryTable,#consumableTable,#cardTable,.otherPurchaseTable) > tbody > tr > td { padding-block: 2px; }
+      /* DOM順を保ち、加工と閉じた詳細を同じ行へ。開いた詳細本文には名前欄の全幅を使う。 */
+      #equipmentTable .equipmentNameCell {
+        display: flex; flex-flow: row wrap; align-items: center; gap: 3px 5px;
+      }
+      #equipmentTable .equipmentNameCell :is(.equipmentNameLine,.equipmentToolbar,.equipmentExtras) { display: contents; }
+      .equipmentNameCell .equipmentNameLine > .dictionaryName { flex: 1 1 100%; }
+      #equipmentTable .equipmentToolbar > :is(.equipmentProcessCount,.equipmentRank) { display: none; }
+      #equipmentTable .equipmentToolbar > .equipmentCompactProcessBadge:not([hidden]) { display: inline; }
+      #equipmentTable .equipmentToolbar > :is(.equipmentCompactProcessBadge,.equipmentNameCorrection) { padding-inline-start: 3px; }
+      #equipmentTable .equipmentToolbar > .equipmentNameCorrection { order: 1; }
+      .equipmentNameCell .equipmentExtras > .needsReview { order: 1; }
+      .equipmentNameCell .equipmentExtras > details:not([open]) { flex: 0 1 auto; max-width: 100%; }
+      .equipmentNameCell .equipmentExtras > details[open] { flex: 1 1 100%; }
+    }
     [data-search-pending="true"] { opacity: .65; }
     .center {
       text-align: center;
@@ -1414,9 +1431,23 @@
     .sessionWorkspaceTabs button:focus-visible { outline:2px solid #172d3b; outline-offset:1px; }
     @media (max-width:540px) { .sessionWorkspaceHeader { gap:5px 8px; } }
     @media (pointer:coarse) and (max-width:700px) {
-      input[type="text"], input[type="search"], input[type="number"], input[type="url"], textarea, select {
+      :root {
+        --header-control-height: var(--edit-height);
+        --work-tab-height: var(--edit-height);
+      }
+      #sessionWorkspaceTabs { padding-block:1px; }
+      #sessionWorkspaceTabs button, body .character-bookmarks .character-bookmarks-menu > summary {
+        min-block-size:var(--edit-height);
+      }
+      input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="date"], textarea, select,
+      #accessoryTable :is(.accessorySheetNote,.accessoryNoteMirror) {
         font-size:16px; /* タッチ入力時の自動ズームを抑える */
       }
+      #postSessionApp input:not([type]) {
+        width:100%; min-width:0; font-family:inherit; color:inherit; background:#fff;
+        border:1px solid var(--line); border-radius:4px; padding-inline:5px;
+      }
+      :is(#sessionBeforePanel,#postSessionApp) :is(.toolbar,.miniActions) > button { font-size:13px; }
       .toolbar button { flex:1 1 auto; }
     }
     @media (pointer:coarse) {
@@ -1847,6 +1878,57 @@
   .sessionWorkspaceTabs button { min-width:0; min-height:36px; }
   #sessionDuringPanel button:not(.declaration-composer *) { min-height:34px; }
 }
+
+@media (pointer: coarse) and (max-width: 700px) {
+  #duringComposer {
+    --dc-compact-control: var(--edit-height);
+    --dc-large-control: 44px;
+    gap: 5px;
+  }
+  #duringComposer :is(.dc-workbench, .dc-selected-panels) { gap: 5px; }
+  #duringComposer.declaration-composer :is(button, summary, .dc-prep-toggle, .dc-discount, .dc-battle-rule) {
+    min-block-size: var(--dc-compact-control);
+    font-size: 13px;
+  }
+  #duringComposer.declaration-composer :is(button, select, input:not([type=checkbox]), textarea) {
+    box-sizing: border-box;
+    padding-block: 3px;
+  }
+  #duringComposer.declaration-composer :is(select, input:not([type=checkbox]), textarea) {
+    min-block-size: var(--dc-compact-control);
+    font-size: 16px;
+  }
+  #duringComposer.declaration-composer textarea { min-block-size: 4em; }
+  #duringComposer summary { box-sizing: border-box; align-content: center; }
+  #duringComposer.declaration-composer :is(.dc-tool-settings-toggle, .dc-row-settings, .dc-remove, .dc-grip,
+    .dc-preview-head .primary, .dc-hp-copy button, .dc-count input[type=number]) {
+    min-block-size: var(--dc-large-control);
+  }
+  #duringComposer :is(.dc-row-settings, .dc-remove) { min-inline-size: var(--dc-large-control); }
+  #duringComposer .dc-count input[type=number] { inline-size: max(3em, var(--dc-large-control)); }
+
+  #duringComposer .dc-candidates > .dc-preview-head { gap: 4px 6px; }
+  #duringComposer .dc-search { flex: 1 1 9em; }
+  #duringComposer .dc-candidate-list { gap: 5px; padding-block: 1px 2px; }
+  #duringComposer .dc-candidate-group h4 { margin-block-end: 2px; font-size: 13px; }
+  #duringComposer .dc-ability-buttons { gap: 3px; }
+  #duringComposer .dc-ability-buttons button { padding-inline: 5px; }
+
+  /* In the simple closed state, put the existing adjacent controls on one row.
+     An open roster or equipment controls keep the regular layout and focus order. */
+  #duringComposer .dc-panel:has(> .dc-target-settings:not([open])):not(:has(> .dc-selected-tools .dc-equipment-tools)) {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+  }
+  #duringComposer .dc-panel:has(> .dc-target-settings:not([open])):not(:has(> .dc-selected-tools .dc-equipment-tools))
+    > :not(.dc-selected-tools, .dc-target-settings) {
+    grid-column: 1 / -1;
+  }
+  #duringComposer .dc-target-settings { min-inline-size: 0; }
+  #duringComposer .dc-target-settings > summary { max-inline-size: 100%; }
+  #duringComposer .dc-discount { gap: 4px; }
+}
 #characterUrlEntry .sourceLoadRow:has(.character-bookmarks) {
   grid-template-columns: minmax(0,1fr) auto auto;
   align-items: center;
@@ -1867,7 +1949,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.15.11</span>
+          <span class="version">v1.15.12</span>
         </div>
       </div>
       <div class="topActions">
@@ -2097,6 +2179,11 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.15.12</h3>
+            <p class="changelogDate">2026-12-02</p>
+            <ul><li>スマホの通常操作を高さ34pxに揃え、装飾品の備考とセッション履歴の入力文字は16pxで読めるようにしました。武器の加工・性能や行動宣言は、確認に必要な項目を残したまま、並べられるものを同じ段に表示します。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.15.11</h3>
             <p class="changelogDate">2026-12-02</p>
             <ul><li>購入表の段組を保ち、数量欄・武器加工・装飾品の備考をコンパクトにしました。加工回数を変えると性能の表示もすぐ更新します。</li><li>セッション中は狭い画面でも対象名を入力しやすくしました。</li></ul>
@@ -2115,11 +2202,6 @@
             <h3>v1.15.8</h3>
             <p class="changelogDate">2026-12-01</p>
             <ul><li>装飾品も「取消」から購入明細を取り消せます。武器・防具と操作列の幅をそろえました。</li><li>行動宣言では自分が魔法印の対象に入り、特技経由のMP軽減を修正しました。スマホの技・対象ボタンを詰めました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.7</h3>
-            <p class="changelogDate">2026-11-30</p>
-            <ul><li>行動宣言の回復・軽減・前後関係に関する個別設定を行動データに移しました。登録済みの方は、同じ場所から新版を登録してください。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -2718,7 +2800,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.15.11";
+    const VERSION = "v1.15.12";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -12929,6 +13011,11 @@
       return Boolean(cleared && row.type === cleared.previous.type && row.typeManual === cleared.typeManual && !editableRowHasContent(row) &&
         !row.processes.length && !row.honorOwn && !row.priceManual && !row.excludeCost);
     }
+    function equipmentCompactProcessText(row, rank) {
+      const count = row.processes.length, shownRank = row.name && rank;
+      if (!count) return shownRank ? rank + "ランク" : "";
+      return "加工" + count + "件" + (shownRank ? "・" + rank : "");
+    }
     function rememberEquipmentDisclosures(tr, row) {
       if (tr && row && tr.querySelector('.equipmentExtras')) equipmentDisclosureViews.set(row, [...tr.querySelectorAll('.equipmentExtras > details')].map(details => details.open));
     }
@@ -12943,12 +13030,13 @@
       tbody.innerHTML = "";
       state.equipment.forEach((row, i) => {
         const itemRank = getEquipmentProcessRank(row);
+        const compactProcess = equipmentCompactProcessText(row, itemRank);
         const tr = document.createElement("tr");
         tr._equipmentRow = row;
         tr.className = costRowClass(row);
         tr.innerHTML =
           td("種別", equipmentTypeCellHtml(row, i)) +
-          td("アイテム名", `<div class="stack"><div class="equipmentNameLine">${rowNameInputHtml(row, "equipField", `data-i="${i}" data-key="name"`, "equipment", i)}<div class="toolbar equipmentToolbar"><button class="small" type="button" data-action="addProcess" data-i="${i}">加工を追加</button>${row.processes.length ? '<span class="badge">加工' + row.processes.length + '件</span>' : ''}<span class="badge equipmentRank"${row.name && itemRank ? '' : ' hidden'} title="加工を追加するときの初期ランク。未登録ならBから選択できます。">${itemRank ? esc(itemRank) + 'ランク' : ''}</span><span class="badge equipmentNameCorrection"${equipmentNameCorrection(row) ? '' : ' hidden'} title="読み込んだ装備の性能・購入履歴を維持します。別の品は行追加、買い直す場合は取消後に入力してください。">名称訂正・支出なし</span></div></div><div class="equipmentExtras">${row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : ''}${equipmentProfilesControlHtml(row, i)}${catalogRowDetailsHtml(row)}</div></div>`, "", 2) +
+          td("アイテム名", `<div class="stack equipmentNameCell"><div class="equipmentNameLine">${rowNameInputHtml(row, "equipField", `data-i="${i}" data-key="name"`, "equipment", i)}<div class="toolbar equipmentToolbar"><button class="small" type="button" data-action="addProcess" data-i="${i}">加工を追加</button>${row.processes.length ? '<span class="badge equipmentProcessCount">加工' + row.processes.length + '件</span>' : ''}<span class="badge equipmentRank"${row.name && itemRank ? '' : ' hidden'} title="加工を追加するときの初期ランク。未登録ならBから選択できます。">${itemRank ? esc(itemRank) + 'ランク' : ''}</span><span class="badge equipmentCompactProcessBadge"${compactProcess ? '' : ' hidden'} title="加工の件数と、加工追加時の初期ランク">${esc(compactProcess)}</span><span class="badge equipmentNameCorrection"${equipmentNameCorrection(row) ? '' : ' hidden'} title="読み込んだ装備の性能・購入履歴を維持します。別の品は行追加、買い直す場合は取消後に入力してください。">名称訂正・支出なし</span></div></div><div class="equipmentExtras">${row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : ''}${equipmentProfilesControlHtml(row, i)}${catalogRowDetailsHtml(row)}</div></div>`, "", 2) +
           td("専用", '<span data-inline-dedication="e" data-i="' + i + '">' + inlineDedicationControlHtml(row,"e",i) + '</span>', "dedicationCell") +
           td("価格", priceEditorHtml(row, "equipField", `data-i="${i}" data-key="price"`, "equipment", i)) +
           td("数量", inputHtml(row.count, "equipField", `data-i="${i}" data-key="count" min="1"`, "number")) +
@@ -12998,6 +13086,8 @@
       if (select) select.value = row.type;
       const rank = tr.querySelector(".equipmentRank"), itemRank = getEquipmentProcessRank(row);
       if (rank) { rank.textContent = itemRank ? itemRank + "ランク" : ""; rank.hidden = !row.name || !itemRank; }
+      const compactProcess = tr.querySelector(".equipmentCompactProcessBadge");
+      if (compactProcess) { compactProcess.textContent = equipmentCompactProcessText(row, itemRank); compactProcess.hidden = !compactProcess.textContent; }
       const correction = tr.querySelector(".equipmentNameCorrection");
       if (correction) correction.hidden = !equipmentNameCorrection(row);
       refreshEquipmentClearButtons(tr, row);
