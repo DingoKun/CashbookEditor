@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.15.7
-  date: 2026-11-29
+  version: v1.15.11
+  date: 2026-12-02
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
 -->
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.15.7</title>
+  <title>収支・所持品｜SW2.5 v1.15.11</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -377,7 +377,11 @@
     }
     #cashbookOutput { min-height: 220px; }
     #ccfoliaTokenSettings textarea { min-height: 56px; }
-    #accessoryTable .accessorySheetNote { min-height: var(--edit-height); max-height: 7em; field-sizing: content; font: inherit; line-height: 1.4; }
+    #accessoryTable :is(.accessorySheetNote,.accessoryNoteMirror) { display:block; box-sizing:border-box; width:100%; min-height:var(--edit-height); max-height:7em; margin:0; padding:1px 5px; font:inherit; line-height:1.25; }
+    #accessoryTable .accessorySheetNote { field-sizing:content; resize:none; }
+    .accessoryNoteFallback { display:grid; min-width:0; }
+    .accessoryNoteFallback > * { grid-area:1 / 1; min-width:0; }
+    .accessoryNoteMirror { border:1px solid transparent; white-space:pre-wrap; overflow-wrap:break-word; overflow:hidden; visibility:hidden; }
     #accessoryTable .accessorySheetNoteText { white-space: pre-wrap; overflow-wrap: anywhere; }
     button {
       border: 1px solid var(--line);
@@ -850,13 +854,14 @@
     .itemEntryTable {
       --item-name-offset: 100px;
       --accessory-slot-width: 52px;
+      --item-short-column: 56px;
     }
     .itemEntryTable .itemLeadColumn { width: var(--item-name-offset); }
     #accessoryTable th:first-child { width: var(--accessory-slot-width); }
     #accessoryTable th:nth-child(2) { width: calc(var(--item-name-offset) - var(--accessory-slot-width)); }
     .itemEntryTable .stockIncludeColumn { white-space: nowrap; }
     .itemEntryTable col.itemNameHalfColumn { width:16%; }
-    .itemEntryTable .itemDedicationColumn { width:56px; }
+    .itemEntryTable .itemDedicationColumn, .itemEntryTable .itemCountColumn { width:var(--item-short-column); }
     .itemEntryTable col.accessorySlotColumn { width:52px; }
     .itemEntryTable col.accessoryExtraColumn { width:48px; }
     :is(.stockIncludeToggle,.extraSlotToggle) { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 32px; margin: 0; cursor: pointer; }
@@ -866,9 +871,18 @@
     #accessoryTable .accessoryFrameMark > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #accessoryTable [data-action="accessoryFrameSettings"] { max-width: 100%; padding-inline: 4px; white-space: nowrap; }
     .itemEntryTable .itemPriceColumn { width:120px; }
-    .itemEntryTable .itemCountColumn { width:64px; }
+    .itemEntryTable :is(input[data-key="count"],select[data-action="processCount"]) { padding-inline:2px; }
     .itemEntryTable col.itemActionColumn { width:60px; }
     .itemEntryTable col.itemStockActionColumn { width:124px; }
+    /* 備考の開始位置は共通。右端はその行に実在する操作だけが使う。 */
+    .entryTailHeading { display:flex; justify-content:space-between; gap:6px; }
+    .entryTail { display:flex; align-items:center; gap:3px; }
+    .entryTail > .entryNote { flex:1 1 0; min-width:0; }
+    .entryTail > .stockActions { flex:none; gap:4px; padding-inline-start:2px; border-inline-start:1px solid var(--line); }
+    .entryTail .deleteBtn { margin:0; }
+    .accessoryNameAndMove { display:flex; align-items:center; gap:4px; min-width:0; }
+    .accessoryNameAndMove > :first-child { min-width:0; flex:1 1 auto; }
+    .accessoryNameAndMove > button { flex:none; white-space:nowrap; }
     .itemEntryTable input[data-key="price"] { appearance:textfield; }
     .itemEntryTable input[data-key="price"]::-webkit-inner-spin-button,
     .itemEntryTable input[data-key="price"]::-webkit-outer-spin-button { appearance:none; margin:0; }
@@ -883,6 +897,13 @@
     .itemEntryTable .dedicationCell { text-align:center; padding:0 2px; position:relative; }
     .dedicationCell > [data-inline-dedication] { position:absolute; inset:0 2px; display:flex; align-items:flex-start; justify-content:center; }
     .stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .equipmentNameLine { display:grid; min-width:0; gap:3px 6px; }
+    @media (min-width:1040px) {
+      .equipmentNameLine { display:flex; flex-wrap:wrap; align-items:center; }
+      .equipmentNameLine > .dictionaryName { flex:1 1 auto; min-width:min(100%,20em); max-width:100%; }
+      .equipmentNameLine > .dictionaryName > input { field-sizing:content; flex:1 1 auto; width:auto; }
+      .equipmentNameLine > .equipmentToolbar { max-width:100%; }
+    }
     #equipmentTable .equipmentToolbar { margin-top: 0; gap: 3px 6px; }
     #equipmentTable .equipmentToolbar > button { flex: 0 0 auto; }
     #equipmentTable .equipmentToolbar > .badge { padding-left: 5px; }
@@ -890,7 +911,7 @@
     .equipmentExtras > details { flex: 0 1 auto; min-width: 0; max-width: 100%; margin: 0; }
     .equipmentExtras > details[open] { flex: 1 1 100%; width: 100%; }
     .equipmentExtras > .needsReview { flex: 1 1 100%; margin: 0; }
-    .equipmentExtras:empty, .equipmentRank[hidden], .equipmentNameCorrection[hidden], #equipmentTable .stockActions button[hidden] { display: none; }
+    .equipmentExtras:empty, .equipmentRank[hidden], .equipmentNameCorrection[hidden], .itemEntryTable .stockActions button[hidden] { display: none; }
     [data-search-pending="true"] { opacity: .65; }
     .center {
       text-align: center;
@@ -1030,8 +1051,17 @@
     .jsonMeaningSummary { margin:5px 0; font-size:12px; }
     @media (max-width:540px) { .jsonMeaningTable th, .jsonMeaningTable td { padding:5px 4px; } .jsonMeaningTable th:first-child { width:4.6em; } }
     .jsonDiffFull > summary { cursor: pointer; color: var(--accent); font-size: 12px; padding: 4px 0; }
-    .processStatControl { display: flex; flex-direction: column; gap: 2px; }
-    .processStatControl > label { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+    .processOptions { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:0 4px; }
+    .processParameters { display:flex; flex-wrap:wrap; align-items:center; gap:1px 6px; min-width:0; }
+    .processParameters > .hint { margin:0; max-width:100%; }
+    .processParameters > label, .processOptions > .processApply { display:inline-flex; align-items:center; gap:3px; max-width:100%; min-height:var(--edit-height); margin:0; }
+    .processParameters > label select { width:auto; max-width:100%; }
+    .processParameters [data-action="processRank"] { width:58px; }
+    .processOptions > .processApply { white-space:nowrap; justify-self:end; cursor:pointer; }
+    .processCountJump { display:none; }
+    @media (max-width:700px) {
+      .itemEntryTable .processCountJump { display:flex; margin:1px auto 0; }
+    }
     .processStatSummary { overflow-wrap: anywhere; }
     @media (max-width: 700px) {
       .jsonDiffRow { grid-template-columns: minmax(0, 1fr); }
@@ -1149,6 +1179,8 @@
     .otherPurchaseTable .otherDirectionSelect { display: none; width: auto; max-width: 100%; margin-top: 3px; }
     .otherPurchaseTable.showDirections .otherDirectionSelect { display: block; }
     .otherPurchaseTable.showDirections .otherDirectionBadge { display: none; }
+    .otherPurchaseTable .incomeRow:has(.incomeAmountLabel:not([hidden])) .otherDirectionBadge,
+    .otherPurchaseTable.showDirections .incomeAmountLabel { display:none; }
     .otherDirectionBadge { display: inline-block; margin-top: 3px; font-weight: 700; color: var(--muted); font-size: 11px; }
     .cardHistoryGroup { margin-top: 6px; }
     #cardPurchaseHistory > summary { cursor: pointer; padding: 5px 0; color: var(--accent); }
@@ -1391,6 +1423,7 @@
       #characterUrl, #loadCharacterUrlBtn, #postSessionRead { min-height:var(--work-tab-height); }
       details > summary { min-height:var(--edit-height); align-content:center; }
       .itemEntryTable .deleteBtn::after { inset:0; }
+      .entryTail > .stockActions { gap:6px; }
     }
     @media (forced-colors:active) { .sessionWorkspaceTabs button[aria-selected="true"] { border-color:Highlight; color:HighlightText; background:Highlight; } }
     .sessionWorkspaceIdentity { display:flex; align-items:center; gap:6px; flex:1 1 180px; min-width:0; margin:0; padding:2px 0 2px 10px; border-left:1px solid var(--line); }
@@ -1722,10 +1755,19 @@
 }
 @media (pointer: coarse) and (max-width: 520px) {
   :is(.declaration-composer, #declaration-import) :is(button, select, input:not([type=checkbox])) { min-block-size: 44px; }
+  :is(.declaration-composer, #declaration-import) :is(.dc-ability-buttons button, .dc-target-toggle, .dc-target-choice, .dc-target input) {
+    min-block-size: 36px;
+  }
+  .dc-row .dc-count input[type=number] { inline-size: 3em; }
 }
 @media (max-width: 520px) {
   .dc-row .dc-grip { inline-size: 32px; }
   .dc-candidate-list { max-block-size: min(42vh, 300px); }
+  .dc-row-fields > label:not(.dc-check):has(> input[type=number]) {
+    display: inline-grid;
+    grid-template-columns: 8em auto;
+    justify-items: start;
+  }
 }
 @media (min-width: 521px) and (pointer: fine) {
   .dc-row { padding-block: 1px; }
@@ -1825,7 +1867,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.15.7</span>
+          <span class="version">v1.15.11</span>
         </div>
       </div>
       <div class="topActions">
@@ -1966,6 +2008,7 @@
           </details>
           <details><summary>装備情報と収支履歴・見出しの整理</summary>
             <p>上の武器・防具は装備情報と加工、下の収支履歴は購入・売却などの取引です。同じ商品が両方にあっても、「履歴で管理」の装備行から購入費を追加することはありません。</p>
+            <p>武器・防具と装飾品の「取消」で入力を空けます。読み込み済みの支出は、選んだ明細だけ取り消します。</p>
             <p>読込済みの履歴は原則閉じます。見出しのない取引と未計算の式を含む枠は開いて表示し、件数を見出しに表示します。「すべて開く／閉じる」は履歴だけに適用します。</p>
             <p>「名称変更」で見出しを編集して「保存」すると、出力する収支履歴の見出しも変わります。JSON出力では収支履歴の変更を選んだ場合だけ反映します。「読込時の原文を見る」は変更前の参考表示です。</p>
           </details>
@@ -2054,29 +2097,29 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.15.11</h3>
+            <p class="changelogDate">2026-12-02</p>
+            <ul><li>購入表の段組を保ち、数量欄・武器加工・装飾品の備考をコンパクトにしました。加工回数を変えると性能の表示もすぐ更新します。</li><li>セッション中は狭い画面でも対象名を入力しやすくしました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.15.10</h3>
+            <p class="changelogDate">2026-12-02</p>
+            <ul><li>武器・防具と装飾品は、その行にある操作だけを右に並べ、空いた幅を備考に使います。「取消」と「戻す」は同じ位置です。装飾品の行間を1px詰めました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.15.9</h3>
+            <p class="changelogDate">2026-12-01</p>
+            <ul><li>行動データを使えないときは、行動宣言から理由を確認して登録できます。選び直しと自動読込の復旧を改善しました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.15.8</h3>
+            <p class="changelogDate">2026-12-01</p>
+            <ul><li>装飾品も「取消」から購入明細を取り消せます。武器・防具と操作列の幅をそろえました。</li><li>行動宣言では自分が魔法印の対象に入り、特技経由のMP軽減を修正しました。スマホの技・対象ボタンを詰めました。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.15.7</h3>
             <p class="changelogDate">2026-11-30</p>
             <ul><li>行動宣言の回復・軽減・前後関係に関する個別設定を行動データに移しました。登録済みの方は、同じ場所から新版を登録してください。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.6</h3>
-            <p class="changelogDate">2026-11-29</p>
-            <ul><li>設定の「装飾品欄に概要を記載する」で、新規・購入済みを問わず、備考が空欄の装飾品に辞書の概要を補えます。既存の備考は保持します。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.5</h3>
-            <p class="changelogDate">2026-11-29</p>
-            <ul><li>装飾品の備考は、短い出典を先頭に添えて出力します。手書きの備考はそのまま残します。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.4</h3>
-            <p class="changelogDate">2026-11-28</p>
-            <ul><li>残金が一致した後も、除外した収支行を確認して戻せます。計上対象外の購入費・加工費は追加のチェックを外して表示します。</li><li>同じ武器・防具の名称訂正で専用化を維持し、登録済みの流派などは手入力で重複追加できないようにしました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.3</h3>
-            <p class="changelogDate">2026-11-28</p>
-            <ul><li>品名候補は完全一致を先頭に表示し、単価案内やタッチスクロールで候補を見失わないようにしました。装飾品の価格を続けて入力しても桁順が変わりません。</li><li>1枚だけのカードの削除確認、装備の複数形態の保護、行動データ差し替え時の消費MPを修正しました。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -2536,8 +2579,8 @@
             収支にメモ
           </label>
         </div>
-        <table class="gridTable itemEntryTable" id="equipmentTable">
-          <thead><tr><th class="itemLeadColumn">種別</th><th class="itemNameColumn" colspan="2" data-column="name">アイテム名</th><th class="itemDedicationColumn" data-column="dedication">専用</th><th class="itemPriceColumn" data-column="price">価格</th><th class="itemCountColumn" data-column="count">数量</th><th title="JSONの装備欄の備考へ反映します">備考・効果</th><th></th></tr></thead>
+        <table class="gridTable itemEntryTable inlineRowActions" id="equipmentTable">
+          <thead><tr><th class="itemLeadColumn">種別</th><th class="itemNameColumn" colspan="2" data-column="name">アイテム名</th><th class="itemDedicationColumn" data-column="dedication">専用</th><th class="itemPriceColumn" data-column="price">価格</th><th class="itemCountColumn" data-column="count">数量</th><th scope="col"><div class="entryTailHeading"><span title="JSONの装備欄の備考へ反映します">備考・効果</span><span>操作</span></div></th></tr></thead>
           <tbody></tbody>
         </table>
         <div class="toolbar"><button id="addEquipmentBtn" type="button">行を追加</button><button type="button" data-action="openCatalog" data-context="equipment">辞書から追加</button></div>
@@ -2553,8 +2596,8 @@
             収支にメモ
           </label>
         </div>
-        <table class="gridTable itemEntryTable" id="accessoryTable">
-          <thead><tr><th>部位</th><th>追加枠</th><th class="itemNameColumn" colspan="2" data-column="name">アイテム名</th><th class="itemDedicationColumn" data-column="dedication">専用</th><th class="itemPriceColumn" data-column="price">価格</th><th class="itemCountColumn" data-column="count">数量</th><th title="JSONの装飾品欄の備考・効果へ反映します">備考・効果</th><th></th></tr></thead>
+        <table class="gridTable itemEntryTable inlineRowActions" id="accessoryTable">
+          <thead><tr><th>部位</th><th>追加枠</th><th class="itemNameColumn" colspan="2" data-column="name">アイテム名</th><th class="itemDedicationColumn" data-column="dedication">専用</th><th class="itemPriceColumn" data-column="price">価格</th><th class="itemCountColumn" data-column="count">数量</th><th scope="col"><div class="entryTailHeading"><span title="JSONの装飾品欄の備考・効果へ反映します">備考・効果</span><span>操作</span></div></th></tr></thead>
           <tbody></tbody>
         </table>
         <div class="toolbar"><button id="addAccessoryBtn" type="button">行を追加</button><button type="button" data-action="openCatalog" data-context="accessory">辞書から追加</button></div>
@@ -2675,7 +2718,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.15.7";
+    const VERSION = "v1.15.11";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -6896,11 +6939,12 @@
     function openDataManagement(section = "") {
       const menu = el("headerMenu"), returnFocus = menu.open ? menu.querySelector("summary") : null;
       menu.open = false;
-      const id = { price:"confirmedPriceSection", process:"customProcessSection", honor:"honorDataSection", general:"generalSkillDataSection" }[section];
+      const id = { price:"confirmedPriceSection", process:"customProcessSection", honor:"honorDataSection", general:"generalSkillDataSection", declaration:"duringPackSection" }[section];
       const target = id ? el(id) : null;
       if (target) target.open = true;
       refreshDataManagementWarnings();
-      openManagedModal("dataManagementModal", { returnFocus, initialFocus:target?.querySelector("summary") || el("closeDataManagementBtn") });
+      const initialFocus = section === "declaration" ? el("duringPackFile") : target?.querySelector("summary");
+      openManagedModal("dataManagementModal", { returnFocus, initialFocus:initialFocus || el("closeDataManagementBtn") });
       hydrateVisibleDictionaryGroups();
       if (target) {
         const body = el("dataManagementBody");
@@ -6909,7 +6953,7 @@
     }
     function closeDataManagement() {
       const modal = el("dataManagementModal"), entry = modalFocusStack.find(item => item.modal === modal);
-      const fallback = { honorDataSetupBtn:"honorSchoolPicker", generalSkillDataSetupBtn:"generalSkillPicker" }[entry?.opener?.id];
+      const fallback = { honorDataSetupBtn:"honorSchoolPicker", generalSkillDataSetupBtn:"generalSkillPicker", duringPackSetupBtn:"sessionDuringTab" }[entry?.opener?.id];
       // 初回登録で案内ボタンが消えた場合も、元の操作欄へ戻れるようにする。
       if (fallback && !entry.opener.getClientRects().length) entry.opener = el(fallback);
       closeManagedModal(modal);
@@ -7142,7 +7186,7 @@
       if (proc.name && !names.includes(proc.name) && aliasAvailable) names.push(proc.name);
       const options = names.map(name => { const limit = typeof target === "object" && name !== proc.name && limitedNames.has(processNameKey(name)) ? processSelectionLimitMessage(proc, target, name) : ""; return '<option value="' + esc(name) + '"' + (name === proc.name ? ' selected' : '') + (limit ? ' disabled title="' + esc(limit) + '"' : '') + '>' + esc((name === "その他" ? "その他（手入力）" : name) + (limit ? '（上限）' : '')) + '</option>'; }).join("");
       const retained = proc.name && !names.includes(proc.name) ? '<option value="' + esc(proc.name) + '" selected disabled>' + esc(proc.name) + (processMagicRestrictionMessage(proc, target) ? '（適用条件外・保持中）' : getProcessDefinition(proc.name, proc.rank, target) ? '（読込済み・保持中）' : '（対象データなし・保持中）') + '</option>' : '';
-      return '<select data-action="processName" data-i="' + i + '" data-p="' + p + '" title="今回の加工は上から順に適用条件を判定します">' + options + retained + '</select>';
+      return '<select data-action="processName" data-i="' + i + '" data-p="' + p + '" aria-label="加工名" title="今回の加工は上から順に適用条件を判定します">' + options + retained + '</select>';
     }
     const PROCESS_STAT_LABELS = { requiredStrength: "必要筋力", accuracy: "命中", power: "威力", critical: "C値", damage: "追加D", evasion: "回避", defense: "防護点" };
     function parseProcessStatEffects(value) {
@@ -7412,15 +7456,21 @@
       }
       return { profile, changes, issues };
     }
-    function processStatsControlHtml(proc, row, i, p) {
+    function processOptionsHtml(proc, row, i, p, adjustment) {
+      const attrs = 'data-i="' + i + '" data-p="' + p + '"';
+      const rank = '<label>ランク' + selectHtml(PROCESS_RANKS, proc.rank, "processRank", attrs + ' aria-label="加工ランク"') + '</label>';
       const restriction = processMagicRestrictionMessage(proc, row);
-      if (restriction) return '<span class="hint needsReview" role="status">' + esc(restriction) + '</span>';
       const definition = selectedProcessDefinition(proc, row), parsed = getEffectiveProcessStatEffects(definition);
-      if (!parsed.known && !parsed.errors.length && !definition?.statEffectsConflict) return '<span class="hint">数値補正：' + (parsed.mode === "none" ? 'なし（確認済み）' : parsed.mode === "reference" ? '書籍参照のみ' : '未確認') + '</span>';
-      if (!parsed.known || definition?.statEffectsConflict) return '<span class="hint needsReview">性能補正：要確認（未反映）</span>';
-      const enabled = processStatsEnabled(proc, row);
-      const factor = parsed.scale === "signed" ? Number(proc.adjustment) : parsed.scale === "count" ? toNumber(proc.count, 1) : null;
-      return '<div class="processStatControl"><label class="hint"><input type="checkbox" data-action="processStats" data-i="' + i + '" data-p="' + p + '"' + (enabled ? ' checked' : '') + '> 性能に反映</label><span class="hint processStatSummary" title="この加工を反映した場合の登録補正">' + esc(processStatEffectsSummary(definition.statEffects, factor)) + '</span></div>';
+      let summary, apply = "";
+      if (restriction) summary = '<span class="hint needsReview" role="status">' + esc(restriction) + '</span>';
+      else if (!parsed.known && !parsed.errors.length && !definition?.statEffectsConflict) summary = '<span class="hint">数値補正：' + (parsed.mode === "none" ? 'なし（確認済み）' : parsed.mode === "reference" ? '書籍参照のみ' : '未確認') + '</span>';
+      else if (!parsed.known || definition?.statEffectsConflict) summary = '<span class="hint needsReview">性能補正：要確認（未反映）</span>';
+      else {
+        const factor = parsed.scale === "signed" ? Number(proc.adjustment) : parsed.scale === "count" ? toNumber(proc.count, 1) : null;
+        summary = '<span class="hint processStatSummary" title="この加工を反映した場合の登録補正">' + esc(processStatEffectsSummary(definition.statEffects, factor)) + '</span>';
+        apply = '<label class="hint processApply"><input type="checkbox" data-action="processStats" ' + attrs + ' aria-label="性能に反映"' + (processStatsEnabled(proc, row) ? ' checked' : '') + '> 性能に反映</label>';
+      }
+      return '<div class="processOptions"><div class="processParameters">' + rank + (adjustment ? '<label>調整' + adjustment + '</label>' : '') + summary + '</div>' + apply + '</div>';
     }
     function getProcessDefinition(name, rank, target = "", weaponCategory = "") {
       if (!name || name === "その他") return null;
@@ -12356,12 +12406,17 @@
       const named = label ? String(html).replace(/<(input|select|textarea)\b([^>]*)>/gi, (tag, kind, attrs) => /\baria-(?:label|labelledby)\s*=/.test(attrs) ? tag : `<${kind}${attrs.replace(/\s*\/\s*$/, "")} aria-label="${esc(label)}"${/\/\s*$/.test(attrs) ? " /" : ""}>`) : html;
       return `<td data-label="${esc(label)}" class="${cls}"${span > 1 ? ' colspan="' + span + '"' : ''}>${named}</td>`;
     }
-    function itemEntryColumnsHtml(accessory = false, stock = false) {
+    function itemEntryColumnsHtml(accessory = false, stock = false, inlineActions = false) {
       return '<colgroup data-item-columns>' + (accessory ? '<col class="accessorySlotColumn"><col class="accessoryExtraColumn">' : '<col class="itemLeadColumn">') +
-        '<col class="itemNameHalfColumn"><col class="itemNameHalfColumn"><col class="itemDedicationColumn"><col class="itemPriceColumn"><col class="itemCountColumn"><col><col class="' + (stock ? 'itemStockActionColumn' : 'itemActionColumn') + '"></colgroup>';
+        '<col class="itemNameHalfColumn"><col class="itemNameHalfColumn"><col class="itemDedicationColumn"><col class="itemPriceColumn"><col class="itemCountColumn"><col>' +
+        (inlineActions ? '' : '<col class="' + (stock ? 'itemStockActionColumn' : 'itemActionColumn') + '">') + '</colgroup>';
     }
     function ensureItemEntryColumns(table, accessory = false, stock = false) {
-      if (!table.querySelector('colgroup[data-item-columns]')) table.insertAdjacentHTML('afterbegin',itemEntryColumnsHtml(accessory,stock));
+      if (!table.querySelector('colgroup[data-item-columns]')) table.insertAdjacentHTML('afterbegin',itemEntryColumnsHtml(accessory,stock,table.classList.contains("inlineRowActions")));
+    }
+    function entryNoteAndActions(label, noteHtml, actionsHtml = "") {
+      return td(label, '<div class="entryTail"><div class="entryNote">' + noteHtml + '</div>' +
+        (actionsHtml ? '<div class="stockActions deleteCell" role="group" aria-label="この行の操作">' + actionsHtml + '</div>' : '') + '</div>');
     }
     function selectHtml(options, selected, action, data = "") {
       return `<select data-action="${action}" ${data}>${options.map(v => `<option value="${esc(v)}" ${String(v) === String(selected) ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
@@ -12847,7 +12902,7 @@
     }
     function accountingStatusHtml(row, kind, i, p = "", s = "") {
       const text = accountingStatusText(row);
-      return '<span class="accountingStatus" data-accounting-kind="' + kind + '" data-i="' + i + '" data-p="' + p + '" data-s="' + s + '"' + (text ? '' : ' hidden') + '>' + esc(text) + '</span>';
+      return '<span class="accountingStatus' + (kind === "other" && text === "＋ 収入" ? ' incomeAmountLabel' : '') + '" data-accounting-kind="' + kind + '" data-i="' + i + '" data-p="' + p + '" data-s="' + s + '"' + (text ? '' : ' hidden') + '>' + esc(text) + '</span>';
     }
     function refreshAccountingStatusLabels() {
       document.querySelectorAll("[data-accounting-kind]").forEach(node => {
@@ -12856,6 +12911,7 @@
           : ({ equipment: state.equipment, accessory: state.accessories, consumable: state.consumables, card: state.cards })[kind]?.[i];
         const text = row ? accountingStatusText(row) : "";
         if (node.textContent !== text) node.textContent = text;
+        if (kind === "other") node.classList.toggle("incomeAmountLabel", text === "＋ 収入");
         node.hidden = !text;
       });
     }
@@ -12892,12 +12948,12 @@
         tr.className = costRowClass(row);
         tr.innerHTML =
           td("種別", equipmentTypeCellHtml(row, i)) +
-          td("アイテム名", `<div class="stack">${rowNameInputHtml(row, "equipField", `data-i="${i}" data-key="name"`, "equipment", i)}<div class="toolbar equipmentToolbar"><button class="small" type="button" data-action="addProcess" data-i="${i}">加工を追加</button>${row.processes.length ? '<span class="badge">加工' + row.processes.length + '件</span>' : ''}<span class="badge equipmentRank"${row.name && itemRank ? '' : ' hidden'} title="加工を追加するときの初期ランク。未登録ならBから選択できます。">${itemRank ? esc(itemRank) + 'ランク' : ''}</span><span class="badge equipmentNameCorrection"${equipmentNameCorrection(row) ? '' : ' hidden'} title="読み込んだ装備の性能・購入履歴を維持します。別の品は行追加、買い直す場合は取消後に入力してください。">名称訂正・支出なし</span></div><div class="equipmentExtras">${row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : ''}${equipmentProfilesControlHtml(row, i)}${catalogRowDetailsHtml(row)}</div></div>`, "", 2) +
+          td("アイテム名", `<div class="stack"><div class="equipmentNameLine">${rowNameInputHtml(row, "equipField", `data-i="${i}" data-key="name"`, "equipment", i)}<div class="toolbar equipmentToolbar"><button class="small" type="button" data-action="addProcess" data-i="${i}">加工を追加</button>${row.processes.length ? '<span class="badge">加工' + row.processes.length + '件</span>' : ''}<span class="badge equipmentRank"${row.name && itemRank ? '' : ' hidden'} title="加工を追加するときの初期ランク。未登録ならBから選択できます。">${itemRank ? esc(itemRank) + 'ランク' : ''}</span><span class="badge equipmentNameCorrection"${equipmentNameCorrection(row) ? '' : ' hidden'} title="読み込んだ装備の性能・購入履歴を維持します。別の品は行追加、買い直す場合は取消後に入力してください。">名称訂正・支出なし</span></div></div><div class="equipmentExtras">${row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : ''}${equipmentProfilesControlHtml(row, i)}${catalogRowDetailsHtml(row)}</div></div>`, "", 2) +
           td("専用", '<span data-inline-dedication="e" data-i="' + i + '">' + inlineDedicationControlHtml(row,"e",i) + '</span>', "dedicationCell") +
           td("価格", priceEditorHtml(row, "equipField", `data-i="${i}" data-key="price"`, "equipment", i)) +
           td("数量", inputHtml(row.count, "equipField", `data-i="${i}" data-key="count" min="1"`, "number")) +
-          td("備考・効果", inputHtml(row.note, "equipField", `data-i="${i}" data-key="note" aria-label="備考・効果" title="自由記述の備考。選択した加工効果は下に分けて表示し、JSONの装備備考へ合成します"`) + equipmentProcessNotesHtml(row)) +
-          td("", `<div class="stockActions"><button class="small" type="button" data-action="clearEquipment" data-i="${i}" title="装備と今回の購入を取り消します。過去の明細がある場合は選択できます"${canUndoEquipmentClear(row) ? ' hidden' : ''}>取消</button><button class="small" type="button" data-action="undoClearEquipment" data-i="${i}"${canUndoEquipmentClear(row) ? '' : ' hidden'}>元に戻す</button><button class="small danger deleteBtn" type="button" data-action="removeEquipment" data-i="${i}" title="この装備行を削除します。過去の購入履歴は保持します">行削除</button></div>`, "mobileNoLabel deleteCell");
+          entryNoteAndActions("備考・効果", inputHtml(row.note, "equipField", `data-i="${i}" data-key="note" aria-label="備考・効果" title="自由記述の備考。選択した加工効果は下に分けて表示し、JSONの装備備考へ合成します"`) + equipmentProcessNotesHtml(row),
+            `<button class="small danger deleteBtn" type="button" data-action="removeEquipment" data-i="${i}" title="この装備行を削除します。過去の購入履歴は保持します">行削除</button><button class="small" type="button" data-action="clearEquipment" data-i="${i}" title="装備と今回の購入を取り消します。過去の明細がある場合は選択できます"${canUndoEquipmentClear(row) ? ' hidden' : ''}>取消</button><button class="small" type="button" data-action="undoClearEquipment" data-i="${i}" title="この行の取消を元に戻します"${canUndoEquipmentClear(row) ? '' : ' hidden'}>戻す</button>`);
         tbody.appendChild(tr);
         restoreEquipmentDisclosures(tr, row);
 
@@ -12910,25 +12966,27 @@
             const rankText = proc.nameInferredRankUnknown ? "ランク未確認" : "ランク " + esc(proc.rank);
             sub.innerHTML = td("種別", '<div class="partMark">┗ 加工</div>') +
               td("アイテム名", '<div class="stack"><span>' + esc(proc.name) + '</span><span class="hint">名称から判別・計上なし ／ ' + rankText + '</span>' + nameAffixControl + '</div>', "", 2) + td("専用", "", "dedicationCell") +
-              td("価格", '<span class="hint">計上なし</span>') + td("数量", '—') + td("メモ", '') + td("", '', 'mobileNoLabel deleteCell');
+              td("価格", '<span class="hint">計上なし</span>') + td("数量", '—') + entryNoteAndActions("メモ", "");
             tbody.appendChild(sub);
             return;
           }
-          const multi = isMultiCountableProcess(proc.name);
-          const max = getMaxProcessCount(proc.name);
-          const countOptions = Array.from({ length: max }, (_, idx) => String(idx + 1));
+          const adjustment = processAdjustmentHtml(proc, row, i, p);
+          const editableCount = !adjustment && isMultiCountableProcess(proc.name) && !parseProcessChoices(getProcessDefinition(proc.name,proc.rank,row)?.processChoices).known;
+          const countControl = editableCount
+            ? selectHtml(Array.from({length:getMaxProcessCount(proc.name)}, (_, n) => String(n + 1)), String(proc.count), "processCount", 'data-i="' + i + '" data-p="' + p + '" aria-label="加工回数"')
+            : '<span class="badge">' + Math.max(1, toNumber(proc.count, 1)) + '</span>';
           sub.innerHTML =
-            td("種別", `<div class="partMark">┗ 加工</div>`) +
-            td("アイテム名", `<div class="stack">${processNameSelectHtml(proc, row, i, p)}${proc.name === "その他" ? inputHtml(proc.customName, "processField", `data-i="${i}" data-p="${p}" data-key="customName"`) : ""}<div class="row" style="grid-template-columns: 1fr 1fr; gap: 6px;"><div>${selectHtml(PROCESS_RANKS, proc.rank, "processRank", `data-i="${i}" data-p="${p}"`)}</div><div>${processAdjustmentHtml(proc, row, i, p) || (multi && !parseProcessChoices(getProcessDefinition(proc.name,proc.rank,row)?.processChoices).known ? selectHtml(countOptions, String(proc.count), "processCount", `data-i="${i}" data-p="${p}"`) : `<select disabled><option>${Math.max(1,toNumber(proc.count,1))}</option></select>`)}</div></div>${processChoicesHtml(proc,row,i,p)}${processStatsControlHtml(proc, row, i, p)}<div data-process-name-affix${nameAffixControl ? '' : ' hidden'}>${nameAffixControl}</div></div>`, "", 2) + td("専用", "", "dedicationCell") +
+            td("種別", '<div class="partMark">┗ 加工</div>' + (editableCount ? '<button type="button" class="small processCountJump" data-action="focusProcessCount" aria-label="この加工の数量欄へ">数量欄へ</button>' : '')) +
+            td("アイテム名", `<div class="stack">${processNameSelectHtml(proc, row, i, p)}${proc.name === "その他" ? inputHtml(proc.customName, "processField", `data-i="${i}" data-p="${p}" data-key="customName"`) : ""}${processOptionsHtml(proc, row, i, p, adjustment)}${processChoicesHtml(proc,row,i,p)}<div data-process-name-affix${nameAffixControl ? '' : ' hidden'}>${nameAffixControl}</div></div>`, "", 2) + td("専用", "", "dedicationCell") +
             td("価格", priceEditorHtml(proc, "processField", `data-i="${i}" data-p="${p}" data-key="price"`, "process", i, p)) +
-            td("数量", `<span class="badge">${Math.max(1, toNumber(proc.count, 1))}</span>`) +
-            td("メモ", inputHtml(proc.note, "processField", `data-i="${i}" data-p="${p}" data-key="note"`)) +
-            td("", `<button class="small danger deleteBtn" type="button" data-action="removeProcess" data-i="${i}" data-p="${p}" aria-label="この加工を削除" title="この加工を削除">削除</button>`, "mobileNoLabel deleteCell");
+            td("数量", countControl) +
+            entryNoteAndActions("メモ", inputHtml(proc.note, "processField", `data-i="${i}" data-p="${p}" data-key="note"`),
+              `<button class="small danger deleteBtn" type="button" data-action="removeProcess" data-i="${i}" data-p="${p}" aria-label="この加工を削除" title="この加工を削除">削除</button>`);
           tbody.appendChild(sub);
         });
       });
     }
-    function refreshEquipmentRowPresentation(row) {
+    function refreshEquipmentRowPresentation(row, changedCount = null) {
       const i = state.equipment.indexOf(row);
       const tr = [...el("equipmentTable").querySelector("tbody").children].find(node => node._equipmentRow === row && !node.classList.contains("subRow"));
       if (i < 0 || !tr) return;
@@ -12954,6 +13012,10 @@
         const proc = row.processes[p];
         if (!select || !proc) return;
         select.outerHTML = processNameSelectHtml(proc, row, i, p);
+        // 数量欄は作り直さない。回数変更後も操作位置を保ち、隣の補正は出力と同じ回数で示す。
+        const options = sub.querySelector(".processOptions");
+        if (options && (!changedCount || proc === changedCount))
+          options.outerHTML = processOptionsHtml(proc, row, i, p, processAdjustmentHtml(proc, row, i, p));
         const affixControl = sub.querySelector('[data-process-name-affix]');
         if (affixControl) {
           const html = processNameAffixControlHtml(proc, row, i, p);
@@ -12976,14 +13038,19 @@
         '<div class="disclosureBody"><p class="hint accessorySheetNoteText">' + esc(draft) + '</p>' +
         '<button type="button" class="small" data-action="applyAccessorySheetNote" data-i="' + i + '">備考に入れる</button></div></details>' : "";
       const hint = row.autoSheetNote && row.note ? '<small class="hint">キャラクターJSON用（購入明細には入れません）</small>' : "";
-      return '<textarea class="accessorySheetNote" rows="1" data-action="accessoryField" data-i="' + i +
-        '" data-key="note" aria-label="備考・効果" title="JSONの装飾品欄の備考・効果へ反映します">\n' + esc(row.note || automatic) + '</textarea>' + hint + details;
+      const note = esc(row.note || automatic);
+      const field = '<textarea class="accessorySheetNote" rows="1" data-action="accessoryField" data-i="' + i +
+        '" data-key="note" aria-label="備考・効果" title="JSONの装飾品欄の備考・効果へ反映します">\n' + note + '</textarea>';
+      // field-sizing 非対応のブラウザーでも、折り返し・末尾の改行・幅の変化を同じ高さにする。
+      return (globalThis.CSS?.supports?.("field-sizing", "content") ? field :
+        '<div class="accessoryNoteFallback">' + field + '<span class="accessoryNoteMirror" aria-hidden="true">' + note + '&#8203;</span></div>') + hint + details;
     }
     function renderAccessoryTable() {
       ensureItemEntryColumns(el("accessoryTable"),true);
       ensureAccessorySlotLinks();
       const tbody = el("accessoryTable").querySelector("tbody");
       tbody.innerHTML = "";
+      const undoable = canUndoAccessoryCancel() ? lastAccessoryCancel.cleared : null;
       state.accessories.forEach((row, i) => {
         const tr = document.createElement("tr");
         tr.dataset.accessoryId = row.accessoryId;
@@ -12994,17 +13061,21 @@
         const occupancyControl = (occupied.length ? '<p class="hint">同時使用：' + esc(occupied.map(accessoryPhysicalLabel).join("＋")) + '（1品分） <button type="button" class="small" data-action="clearAccessoryOccupancy" data-i="' + i + '">解除</button></p>' : occupancyRules.known && occupancyRules.occupy.length && row.name ? '<button type="button" class="small" data-action="applyAccessoryOccupancy" data-i="' + i + '">使用枠を適用</button>' : "") +
           (occupancyRules.known && occupancyRules.occupy.length > 1 && row.name ? '<label class="hint">同時使用の組み合わせ<select data-action="accessoryOccupancyChoice" data-i="' + i + '">' + occupancyRules.occupy.map((parts, choice) => '<option value="' + choice + '"' + (choice === (row.occupancyChoice ?? occupancyRules.occupy.findIndex(parts => parts.every(part => occupied.includes(accessoryPhysicalPart(part))))) ? ' selected' : '') + '>' + esc(parts.join("＋")) + '</option>').join("") + '</select></label>' : "");
         const partCell = row.child ? `<div class="partMark accessoryFrameMark"><span title="${esc(accessoryFrameLabel(row))}">${esc(accessoryFrameLabel(row))}</span></div><button type="button" class="small" data-action="accessoryFrameSettings" data-i="${i}" aria-label="この追加枠の設定" title="この追加枠の設定">設定</button>` : selectHtml(ACCESSORY_PARTS, row.part, "accessoryField", `data-i="${i}" data-key="part"`);
+        const nameInput = rowNameInputHtml(row, "accessoryField", `data-i="${i}" data-key="name"`, "accessory", i);
+        const nameAndMove = accessoryMoveTarget(row)
+          ? `<div class="accessoryNameAndMove">${nameInput}<button class="small" type="button" data-action="moveAccessoryToSlot" data-i="${i}">空き枠へ</button></div>`
+          : nameInput;
+        const actions = `<button class="small" type="button" data-action="removeAccessory" data-i="${i}" title="部位の行を残します。過去の支出は選択した明細だけ取り消します"${undoable === row ? " hidden" : ""}${canCancelAccessoryInput(row) ? "" : " disabled"}>取消</button>` +
+          (undoable === row ? `<button class="small" type="button" data-action="undoAccessoryCancel" data-i="${i}" title="この行の取消を元に戻します">戻す</button>` : "");
         tr.innerHTML =
           td("部位", partCell) +
           td("追加枠", `<div class="center">${checkboxHtml(row.hasExtraSlot, "extraSlot", `data-i="${i}" title="辞書の『増やす枠』を適用します。未登録の枠は個別に制限を確認してください。"`)}</div>`) +
-          td("アイテム名", rowNameInputHtml(row, "accessoryField", `data-i="${i}" data-key="name"`, "accessory", i) + accessoryPurchaseControlHtml(row, i) + occupancyControl + (warnings.length ? '<p class="hint needsReview accessoryWarning" role="status">' + esc(warnings.join(" ")) + '</p>' : ""), "", 2) +
+          td("アイテム名", nameAndMove + accessoryPurchaseControlHtml(row, i) + occupancyControl + (warnings.length ? '<p class="hint needsReview accessoryWarning" role="status">' + esc(warnings.join(" ")) + '</p>' : ""), "", 2) +
           td("専用", '<span data-inline-dedication="a" data-i="' + i + '">' + inlineDedicationControlHtml(row,"a",i) + '</span>', "dedicationCell") +
           td("価格", priceEditorHtml(row, "accessoryField", `data-i="${i}" data-key="price"`, "accessory", i)) +
           td("数量", inputHtml(row.count, "accessoryField", `data-i="${i}" data-key="count" min="1"`, "number")) +
-          td("備考・効果", accessorySheetNoteEditor(row, i)) +
-          td("", (accessoryMoveTarget(row) ? `<button class="small" type="button" data-action="moveAccessoryToSlot" data-i="${i}">空き枠へ</button>` : "") +
-            (spareAccessoryRow(row) ? `<button class="small danger deleteBtn" type="button" data-action="deleteSpareAccessory" data-i="${i}" title="余分な行を削除します">行削除</button>` :
-            `<button class="small danger deleteBtn" type="button" data-action="removeAccessory" data-i="${i}" title="部位の行を残して入力を消します">クリア</button>`), "mobileNoLabel deleteCell");
+          entryNoteAndActions("備考・効果", accessorySheetNoteEditor(row, i),
+            (spareAccessoryRow(row) ? `<button class="small danger deleteBtn" type="button" data-action="deleteSpareAccessory" data-i="${i}" title="余分な行を削除します。過去の購入履歴は保持します">行削除</button>` : "") + actions);
         tbody.appendChild(tr);
       });
     }
@@ -14584,8 +14655,9 @@
         if (commit) renderAll(); generateOutputs(); return;
       }
       if (action === "processCount") {
-        state.equipment[i].processes[p].count = toNumber(value, 1);
-        refreshEquipmentRowPresentation(state.equipment[i]);
+        const row = state.equipment[i], proc = row.processes[p];
+        proc.count = toNumber(value, 1);
+        refreshEquipmentRowPresentation(row, proc);
       }
       if (action === "processField") {
         const proc = state.equipment[i].processes[p];
@@ -14630,12 +14702,17 @@
           scheduleAccessoryTableRefresh();
         }
         if (key === "note") {
-          const candidate = target.parentElement.querySelector("[data-accessory-note-candidate]");
+          const mirror = target.nextElementSibling;
+          if (mirror?.classList.contains("accessoryNoteMirror")) mirror.textContent = value + "\u200b";
+          const candidate = target.closest("td")?.querySelector("[data-accessory-note-candidate]");
           if (candidate) candidate.hidden = Boolean(value);
           if (!value) delete state.accessories[i].autoSheetNote;
           if (commit) scheduleAccessoryTableRefresh();
         }
         if (key === "part" && commit) { syncAccessoryOccupancy(state.accessories[i]); scheduleAccessoryTableRefresh(); }
+        const cancel = target.closest("tr")?.querySelector('[data-action="removeAccessory"]');
+        if (cancel) cancel.disabled = !canCancelAccessoryInput(accessory);
+        refreshAccessoryCancelUndo();
       }
       if (action === "accessoryPurchase") {
         if (commit && state.accessories[i]) changeAccessoryPurchase(state.accessories[i], value);
@@ -14883,6 +14960,68 @@
       }
       return result;
     }
+    // A loaded accessory and a ledger line have independent identities. Use the
+    // source slot and unchanged original transactions; never infer a deletion.
+    function accessoryCancelCandidates(row) {
+      const base = characterBaseline;
+      const before = row.sourcePrefix && base?.accessories?.find(r =>
+        r.sourcePrefix === row.sourcePrefix || r.occupancySources?.some(source=>source.prefix===row.sourcePrefix));
+      if (!state.ledgerMode || !before?.name || !row.historyCovered) return [];
+      const key = s => stripItemSymbols(formatYutoText(s || "")).normalize("NFKC").trim().toLowerCase();
+      const prefixes = [before.sourcePrefix, ...(before.occupancySources || []).map(source=>source.prefix)];
+      const names = new Set([before.name, before.learnedName, ...prefixes.map(prefix=>base.raw[prefix + "Name"])].map(key).filter(Boolean));
+      if (!names.has(key(row.name))) return [];
+      const conflicts = [...(base.equipment || []), ...(base.consumables || [])].some(item =>
+        [item.name, item.learnedName].some(name => names.has(key(name))));
+      const original = decodeYutoText(base.raw.cashbook || "").split("\n");
+      const classify = value => ({
+        "装飾品": "accessory", "武器・防具等": "equipment", "武器・防具": "equipment", "武器防具": "equipment",
+        "消耗品": "other", "マテリアルカード": "other", "その他": "other"
+      })[value] || "";
+      const scope = [], linesWithChild = new Set();
+      let group = "", parentPart = "", parentBlocked = false, parentLine = -1;
+      original.forEach((raw, line) => {
+        const text = raw.trim();
+        const heading = text.match(/^\[[>vVＶｖ]\](.*)$/), groupMarker = text.match(datedPurchaseGroup);
+        if (heading || groupMarker || /^\[---+\]/.test(text)) {
+          group = classify((heading?.[1] || groupMarker?.[1] || "").trim());
+          parentPart = ""; parentBlocked = false; parentLine = -1; return;
+        }
+        if (!text) return;
+        const label = text.split(/\s+|::/u, 1)[0];
+        const part = Object.hasOwn(ACCESSORY_CODES, label) ? label : "";
+        const weapon = /^(?:武器|盾|金属鎧|非金属鎧)$/.test(label);
+        const child = text.startsWith("┗");
+        if (child && parentLine >= 0) linesWithChild.add(parentLine);
+        if (!parseLedgerLine(text) || /^\/\/|^\||^\*/.test(text)) {
+          parentPart = ""; parentBlocked = true;
+        } else if (child) {
+          scope[line] = { group, child, part: parentPart, weapon: parentBlocked };
+        } else {
+          parentPart = part; parentBlocked = weapon; parentLine = line;
+          scope[line] = { group, child, part, weapon };
+        }
+      });
+      const slots = new Set([before.child ? before.parentPart : before.part, ...(before.occupancySources || []).map(source=>source.part)]);
+      const occupiedChild = state.accessories.some(other => other.child && other.name &&
+        (other.extraSlotSourceId === row.accessoryId || !other.extraSlotSourceId &&
+          (!row.child && other.parentPart === row.part || row.child && row.sourcePrefix &&
+            other.sourcePrefix?.startsWith(row.sourcePrefix + "_"))));
+      const result = [];
+      for (const section of state.otherSections) for (const item of section.items) {
+        const meta = scope[item.sourceLine];
+        if (!meta || meta.weapon || meta.group && meta.group !== "accessory" || meta.child !== Boolean(before.child) ||
+            (meta.part ? !slots.has(meta.part) : meta.child || meta.group !== "accessory" && conflicts) ||
+            !item.isTransaction || item.rawOnly || item.excludeCost || item.transferAccount || !(item.sign < 0) ||
+            original[item.sourceLine] !== item.sourceRaw || item.sourceSignature !== transactionSignature(item) ||
+            !names.has(key(item.name))) continue;
+        const blockReason = occupiedChild ? "使用中の追加枠を先に整理してください。" :
+          Number(item.count) !== 1 ? "複数個の明細です。収支履歴で数量を直してください。" :
+          linesWithChild.has(item.sourceLine) ? "後続の明細との対応を収支履歴で確認してください。" : "";
+        result.push({ section, item, parent: null, blocked: Boolean(blockReason), blockReason });
+      }
+      return result;
+    }
     let equipmentCancelDraft = null;
     function closeEquipmentCancel() { equipmentCancelDraft = null; closeManagedModal("equipmentCancelModal"); }
     function refreshEquipmentCancel() {
@@ -14892,31 +15031,39 @@
       el("equipmentCancelTotal").textContent = "取消する支出：" + moneyFormat(sum) + "（" + d.selected.size + "件）";
       el("equipmentCancelApply").textContent = d.selected.size ? "装備と選択した支出を取り消す" : "装備だけ空ける";
     }
-    function openEquipmentCancel(row,candidates) {
-      equipmentCancelDraft = {row,candidates,selected:new Set()};
+    function openEquipmentCancel(row,candidates,kind="equipment") {
+      equipmentCancelDraft = {row,candidates,kind,signature:kind==="accessory" ? JSON.stringify(row) : "",selected:new Set()};
       el("equipmentCancelName").textContent = row.name;
       el("equipmentCancelLines").innerHTML = candidates.map((c,i) => '<label class="cancelLedgerOption"><input type="checkbox" data-cancel-ledger="' + i + '"' + (c.blocked?' disabled':'') + '><span><small>' +
         esc(c.section.title + ' · 元の収支 ' + (c.item.sourceLine+1) + '行目') + '</small><br>' + esc(c.item.sourceRaw.trim()) +
-        (c.item.count>1?'（明細全体）':'') + (c.blocked?'（加工との対応が不確かなため本体の支出は保持）':'') + '</span></label>').join("");
+        (c.item.count>1 && !c.blockReason?'（明細全体）':'') + (c.blocked?'（' + esc(c.blockReason || "加工との対応が不確かなため本体の支出は保持") + '）':'') + '</span></label>').join("");
       refreshEquipmentCancel(); openManagedModal("equipmentCancelModal",{initialFocus:el("equipmentCancelClose")});
     }
     el("equipmentCancelClose").addEventListener("click",closeEquipmentCancel);
     el("equipmentCancelLines").addEventListener("change",e=>{
       const d=equipmentCancelDraft, c=d?.candidates[Number(e.target.dataset.cancelLedger)];
       if (!c || c.blocked) return;
-      if (e.target.checked) { d.selected.add(c); for (const child of d.candidates) if (child.parent===c) d.selected.add(child); }
+      if (e.target.checked) {
+        if (d.kind==="accessory") d.selected.clear();
+        d.selected.add(c);
+        for (const child of d.candidates) if (child.parent===c) d.selected.add(child);
+      }
       else { d.selected.delete(c); if (c.parent) d.selected.delete(c.parent); }
       refreshEquipmentCancel();
     });
     el("equipmentCancelApply").addEventListener("click",()=>{
       const d=equipmentCancelDraft; if (!d) return;
-      const i=state.equipment.indexOf(d.row), fresh=i<0?[]:equipmentCancelCandidates(d.row);
+      const accessory = d.kind === "accessory";
+      const i=(accessory ? state.accessories : state.equipment).indexOf(d.row);
+      const fresh=i<0?[]:accessory ? accessoryCancelCandidates(d.row) : equipmentCancelCandidates(d.row);
       const selected=[...d.selected];
-      if (i<0 || selected.some(c=>!fresh.some(n=>n.item===c.item && n.section===c.section && n.parent?.item===c.parent?.item && !n.blocked) ||
+      if (i<0 || accessory && JSON.stringify(d.row) !== d.signature ||
+          selected.some(c=>!fresh.some(n=>n.item===c.item && n.section===c.section && n.parent?.item===c.parent?.item && !n.blocked) ||
           fresh.some(n=>n.parent?.item===c.item && !selected.some(s=>s.item===n.item)))) {
         closeEquipmentCancel(); showToast("明細が変わりました。取消対象を選び直してください"); return;
       }
-      closeEquipmentCancel(); finishEquipmentCancel(i,selected);
+      closeEquipmentCancel();
+      (accessory ? finishAccessoryCancel : finishEquipmentCancel)(i,selected);
     });
     function finishEquipmentCancel(i,selected=[]) {
       if (!clearEquipmentRow(i,selected)) return;
@@ -14938,34 +15085,94 @@
         actions.push({ action, position });
         return false;
       });
-      const ledger = selected.map(({section,item})=>({section,item,position:section.items.indexOf(item)}));
+      const ledger = removeCancelledPurchaseLines(selected);
       if (ledger.length || previous.cancelledHistoricalSpending) row.cancelledHistoricalSpending = true;
-      for (const {section,item} of ledger) {
-        section.items.splice(section.items.indexOf(item),1);
-        (section.cancelledEquipmentLines ||= []).push({line:item.sourceLine,raw:item.sourceRaw});
-      }
       equipmentClearUndo.set(row, { previous, actions, ledger, typeManual: row.typeManual });
       state.equipment[index] = row;
       return true;
     }
-    function undoClearEquipmentRow(index) {
-      const row = state.equipment[index];
-      if (!row || !canUndoEquipmentClear(row)) return false;
-      const { previous, actions, ledger = [] } = equipmentClearUndo.get(row);
-      if (ledger.some(({section})=>!state.otherSections.includes(section))) { showToast("収支の枠が削除されているため元に戻せません"); return false; }
-      for (const {section,item,position} of ledger.sort((a,b)=>a.position-b.position)) {
+    function removeCancelledPurchaseLines(selected) {
+      const ledger = selected.map(({section,item})=>({section,item,position:section.items.indexOf(item)}));
+      for (const {section,item} of ledger) {
+        section.items.splice(section.items.indexOf(item),1);
+        // Keep the existing draft key so older drafts with weapon cancellations still round-trip.
+        (section.cancelledEquipmentLines ||= []).push({line:item.sourceLine,raw:item.sourceRaw});
+      }
+      return ledger;
+    }
+    function restoreCancelledPurchaseLines(ledger) {
+      if (ledger.some(({section,item})=>!state.otherSections.includes(section) ||
+          !section.cancelledEquipmentLines?.some(ref=>ref.line===item.sourceLine && ref.raw===item.sourceRaw) ||
+          section.items.some(entry=>entry.sourceLine===item.sourceLine))) {
+        showToast("収支履歴が変更されているため元に戻せません"); return false;
+      }
+      for (const {section,item,position} of [...ledger].sort((a,b)=>a.position-b.position)) {
         const next = section.items.findIndex(r=>r.sourceLine>item.sourceLine);
         const previousLine = section.items.reduce((pos,r,j)=>r.sourceLine<item.sourceLine?j:pos,-1);
         section.items.splice(next>=0?next:previousLine>=0?previousLine+1:Math.min(position,section.items.length),0,item);
         section.cancelledEquipmentLines = section.cancelledEquipmentLines.filter(r=>r.line!==item.sourceLine);
         if (!section.cancelledEquipmentLines.length) delete section.cancelledEquipmentLines;
       }
+      return true;
+    }
+    function undoClearEquipmentRow(index) {
+      const row = state.equipment[index];
+      if (!row || !canUndoEquipmentClear(row)) return false;
+      const { previous, actions, ledger = [] } = equipmentClearUndo.get(row);
+      if (!restoreCancelledPurchaseLines(ledger)) return false;
       state.equipment[index] = previous;
       for (const { action, position } of actions) state.honor.actions.splice(position, 0, action);
       equipmentClearUndo.delete(row);
       return true;
     }
-    async function deleteEditableRow(readRows, index, label, remove = null, { clearContents = false } = {}) {
+    let lastAccessoryCancel = null;
+    function openAccessoryCancelIfMatched(index) {
+      const row = state.accessories[index];
+      const candidates = row ? accessoryCancelCandidates(row) : [];
+      if (!candidates.length) return false;
+      openEquipmentCancel(row,candidates,"accessory");
+      return true;
+    }
+    function canUndoAccessoryCancel() {
+      const op = lastAccessoryCancel;
+      return Boolean(op && state.accessories.includes(op.cleared) &&
+        JSON.stringify(state.accessories) === op.after && JSON.stringify(state.honor.actions) === op.honorAfter);
+    }
+    function refreshAccessoryCancelUndo() {
+      if (!lastAccessoryCancel || canUndoAccessoryCancel()) return;
+      lastAccessoryCancel = null;
+      const undo = el("accessoryTable").querySelector('[data-action="undoAccessoryCancel"]');
+      if (undo) { undo.hidden = true; undo.previousElementSibling.hidden = false; }
+    }
+    function canCancelAccessoryInput(row) {
+      return Boolean(row && (editableRowHasContent(row) || row.hasExtraSlot || row.honorOwn));
+    }
+    function finishAccessoryCancel(index, selected=[]) {
+      const row = state.accessories[index];
+      if (!canCancelAccessoryInput(row)) return;
+      const before = clonePlain(state.accessories), actions = state.honor.actions;
+      cancelInlineDedication(row, "a", index);
+      const id = row.accessoryId, wasPurchased = row.historyCovered;
+      clearAccessoryRow(index);
+      const ledger = removeCancelledPurchaseLines(selected);
+      const cleared = state.accessories.find(r=>r.accessoryId===id);
+      lastAccessoryCancel = cleared ? { before, actions, ledger, cleared, after:JSON.stringify(state.accessories), honorAfter:JSON.stringify(state.honor.actions) } : null;
+      renderAll(); generateOutputs();
+      [...el("accessoryTable").querySelectorAll("tr[data-accessory-id]")]
+        .find(tr=>tr.dataset.accessoryId===id)?.querySelector('input[data-key="name"]')?.focus();
+      showToast(selected.length ? "装備と支出" + selected.length + "件を取り消しました" :
+        wasPurchased ? "装備を空けました。購入履歴は残っています" : "装備の入力を取り消しました");
+    }
+    function undoAccessoryCancel(index) {
+      const op = lastAccessoryCancel;
+      if (state.accessories[index] !== op?.cleared || !canUndoAccessoryCancel() || !restoreCancelledPurchaseLines(op.ledger)) return;
+      state.accessories = op.before;
+      state.honor.actions = op.actions;
+      lastAccessoryCancel = null;
+      renderAll(); generateOutputs();
+      showToast("取り消した入力を元に戻しました");
+    }
+    async function deleteEditableRow(readRows, index, label, remove = null, { clearContents = false, confirmText = "" } = {}) {
       const row = readRows()?.[index]; if (!row) return false;
       const titledSection = row.title && !/^(?:その他|新しい取引)_\d+$/.test(row.title);
       const stockedCardName = label === "カード" && Number(row.count) > 0 ? stockName("card", row) : "";
@@ -14974,7 +15181,7 @@
         const message = clearContents
           ? `「${name}」の入力を消しますか？\n部位の行は残ります。元のシートは変更しません。`
           : `「${name}」を削除しますか？\nこの画面で入力した内容は取り消せません。元のシートは変更しません。`;
-        if (!await showConfirm(message, { confirmText: clearContents ? "クリア" : "削除", danger: true })) return false;
+        if (!await showConfirm(message, { confirmText: confirmText || (clearContents ? "クリア" : "削除"), danger: true })) return false;
       }
       const rows = readRows(), current = rows?.indexOf(row) ?? -1;
       if (current < 0) { showToast("対象が更新されたため削除を取り消しました"); return false; }
@@ -15058,6 +15265,11 @@
         }
         return;
       }
+      if (action === "focusProcessCount") {
+        const count = t.closest("tr")?.querySelector('[data-action="processCount"]');
+        if (count) { count.focus({preventScroll:true}); count.scrollIntoView({block:"nearest",inline:"nearest"}); }
+        return;
+      }
       if (action === "addProcess") {
         const row = state.equipment[i], proc = blankProcess(row, getEquipmentProcessRank(row)), limit = processSelectionLimitMessage(proc, row);
         if (limit) { showToast(limit); return; }
@@ -15089,9 +15301,10 @@
         if (!spareAccessoryRow(row)) return;
         cancelInlineDedication(row, "a", index); state.accessories.splice(index, 1);
       })) return;
-      if (action === "removeAccessory" && !await deleteEditableRow(() => state.accessories, i, "装飾品", index => {
-        cancelInlineDedication(state.accessories[index], "a", index); clearAccessoryRow(index);
-      }, { clearContents: true })) return;
+      if (action === "removeAccessory" && openAccessoryCancelIfMatched(i)) return;
+      if (action === "removeAccessory" && !await deleteEditableRow(() => state.accessories, i, "装飾品", finishAccessoryCancel, { clearContents: true, confirmText: "取消" })) return;
+      if (action === "removeAccessory") return;
+      if (action === "undoAccessoryCancel") { undoAccessoryCancel(i); return; }
       if (action === "removeConsumable" && !await deleteEditableRow(() => state.consumables, i, "消耗品")) return;
       if (action === "removeCard" && !await deleteEditableRow(() => state.cards, i, "カード")) return;
       if (action === "addOtherItem") {
@@ -17794,7 +18007,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   const sealKey = name => name === '自分' ? pc.name : name;
   function markedTarget(name, roster) {
     const key = sealKey(name);
-    return sealOverrides.get(key) ?? roster.some(other => sealKey(other) === key);
+    return sealOverrides.get(key) ?? (key === pc.name || roster.some(other => sealKey(other) === key));
   }
   function markedReductionContext(row) {
     const rule = markedReduction;
@@ -19151,7 +19364,7 @@ return {normalizeBookmarkUrl, bookmarkUrlKey, mountCharacterBookmarks};
 // Embedded in the cash editor by sync.py. Sheet imports keep using the editor's
 // existing loader so the session view never creates a second editable PC.
 const duringData = {
-  pack: null, bundledRules: [], loadedLocal: false, fileRevision: 0,
+  pack: null, bundledRules: [], loadedLocal: false, packLoading: false, packLoadingSlow: false, fileRevision: 0,
   sheet: null, source: '', pc: null, composer: null, loaderSlot: null, refreshQueued: false,
 };
 const duringPackKey = 'sw25_cash_declaration_pack_v1';
@@ -19359,6 +19572,15 @@ function duringTools({doc,pc,refresh}) {
     setBattleMode:value => duringSetOption(pc, 'battleMode', value, refresh) });
 }
 
+function refreshDuringPackIssue() {
+  const notice = el('duringPackIssue');
+  if (!notice) return;
+  notice.hidden = Boolean(duringData.pack) || (duringData.packLoading && !duringData.packLoadingSlow);
+  const status = el('duringPackStatus').textContent;
+  el('duringPackIssueText').textContent = duringData.packLoadingSlow ?
+    '自動読込に時間がかかっています。' + status : status;
+}
+
 function duringApplyPack(pack, persist) {
   if (!SessionCatalog.validateDeclarationPack(pack)) throw Error('この版に対応する行動データを選んでください。');
   const bundledRules = pack.paletteCsv ? pcPaletteParseCsv(pack.paletteCsv) : [];
@@ -19367,6 +19589,7 @@ function duringApplyPack(pack, persist) {
   duringData.bundledRules = bundledRules;
   duringData.sheet = null;
   if (el('duringPackStatus')) el('duringPackStatus').textContent = '登録済み（魔法' + pack.spells.length + '件・技能等' + pack.references.length + '件）';
+  refreshDuringPackIssue();
   refreshDuringPanel();
 }
 
@@ -19376,15 +19599,30 @@ async function loadDuringPack() {
   try {
     const stored = localStorage.getItem(duringPackKey);
     if (stored) duringApplyPack(JSON.parse(stored), false);
-  } catch { el('duringPackStatus').textContent = '保存済みの行動データを読み直してください。'; }
-  if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname) || duringData.pack) return;
-  const revision = duringData.fileRevision;
+  } catch { el('duringPackStatus').textContent = '保存済みの行動データを使用できません。この版に対応するファイルを登録してください。'; }
+  if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname) || duringData.pack) {
+    refreshDuringPackIssue();
+    return;
+  }
+  duringData.packLoading = true;
+  refreshDuringPackIssue();
+  const showRecovery = setTimeout(() => {
+    duringData.packLoadingSlow = true;
+    refreshDuringPackIssue();
+  }, 2000);
   try {
     const response = await fetch('./session-declaration.private.json', {cache:'no-cache'});
     if (!response.ok) return;
     const pack = await response.json();
-    if (revision === duringData.fileRevision) duringApplyPack(pack,false);
+    // A failed manual selection leaves the automatic fallback available.
+    if (!duringData.pack) duringApplyPack(pack, false);
   } catch { /* File import remains available. */ }
+  finally {
+    clearTimeout(showRecovery);
+    duringData.packLoading = false;
+    duringData.packLoadingSlow = false;
+    refreshDuringPackIssue();
+  }
 }
 
 function ensureDuringPackSettings() {
@@ -19400,15 +19638,18 @@ function ensureDuringPackSettings() {
   section.addEventListener('toggle', () => { if (section.open) void loadDuringPack(); });
   el('duringPackFile').onchange=async event => {
     const file=event.target.files[0]; if (!file) return;
+    event.target.value='';
     const revision=++duringData.fileRevision;
     try {
       if (file.size>4_000_000) throw Error('行動データのサイズを確認してください。');
       const data=JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
       if (revision===duringData.fileRevision) duringApplyPack(data,true);
     } catch(error) {
-      if (revision===duringData.fileRevision) el('duringPackStatus').textContent='登録できません：' + error.message;
+      if (revision===duringData.fileRevision) {
+        el('duringPackStatus').textContent='登録できません：' + error.message;
+        refreshDuringPackIssue();
+      }
     }
-    finally {event.target.value='';}
   };
 }
 
@@ -19448,8 +19689,12 @@ function ensureDuringPanel() {
   const panel = document.createElement('section'); panel.id='sessionDuringPanel'; panel.hidden=true;
   panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-labelledby','sessionDuringTab');
   panel.innerHTML = `<h2>行動宣言</h2><div id="duringLoader"></div>
+    <div id="duringPackIssue" hidden><p class="hint">魔法・技能の候補を表示できません。<span id="duringPackIssueText" role="status"></span></p>
+      <button id="duringPackSetupBtn" type="button" class="small">行動データを登録</button></div>
     <div id="duringComposer" class="declaration-composer"></div>`;
   el('sessionBeforePanel').after(panel);
+  el('duringPackSetupBtn').addEventListener('click', () => openDataManagement('declaration'));
+  refreshDuringPackIssue();
   duringData.composer=SessionComposer.initDeclarationComposer({
     root:el('duringComposer'), getPC:duringCashPC, showPCName:false,
     adapters:{catalog:duringCatalog,loadSpells:async()=>[],renderTools:duringTools,
