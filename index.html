@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.15.15
+  version: v1.15.18
   date: 2026-12-03
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.15.15</title>
+  <title>収支・所持品｜SW2.5 v1.15.18</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -435,6 +435,7 @@
     }
     @media (max-width: 720px) { .totalBox { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .stat {
+      display:flex; flex-wrap:wrap; align-items:baseline; align-content:center; justify-content:space-between; gap:2px 6px;
       min-width: 0;
       padding: 6px 7px;
       border: 1px solid var(--section-border);
@@ -444,7 +445,7 @@
     }
     .stat:last-child { background: var(--section-open); }
     .stat .label { color: var(--muted); font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
-    .stat .value { margin-top: 3px; overflow: hidden; color: var(--text); font-size: 20px; font-weight: 900; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+    .stat .value { min-width:0; max-width:100%; margin-inline-start:auto; color:var(--text); font-size:20px; font-weight:900; line-height:1.1; overflow-wrap:anywhere; }
     .moneySummary .calcWarning { margin-top: 5px; }
     .floatingRemaining {
       position: fixed;
@@ -899,6 +900,14 @@
     .stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .equipmentNameLine { display:grid; min-width:0; gap:3px 6px; }
     @media (min-width:1040px) {
+      /* 手入力加工は名前欄の中だけで折り返し、他の表と価格・数量の位置を保つ。 */
+      #equipmentTable .subRow .stack:has(> input[data-key="customName"]) {
+        display:flex; flex-flow:row wrap; gap:3px 6px;
+      }
+      #equipmentTable .subRow .stack:has(> input[data-key="customName"]) > * { flex:1 1 100%; min-width:0; }
+      #equipmentTable .subRow .stack:has(> input[data-key="customName"]) > :is(select[data-action="processName"],input[data-key="customName"]) {
+        flex:1 1 9em; width:auto;
+      }
       .equipmentNameLine { display:flex; flex-wrap:wrap; align-items:center; }
       .equipmentNameLine > .dictionaryName { flex:1 1 auto; min-width:min(100%,20em); max-width:100%; }
       .equipmentNameLine:has(.equipmentRankControl) > .dictionaryName { min-width:min(100%,12em); }
@@ -1073,6 +1082,7 @@
     @media (max-width:540px) { .jsonMeaningTable th, .jsonMeaningTable td { padding:5px 4px; } .jsonMeaningTable th:first-child { width:4.6em; } }
     .jsonDiffFull > summary { cursor: pointer; color: var(--accent); font-size: 12px; padding: 4px 0; }
     .processOptions { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:0 4px; }
+    .processOptions[hidden] { display:none; }
     .processParameters { display:flex; flex-wrap:wrap; align-items:center; gap:1px 6px; min-width:0; }
     .processParameters > .hint { margin:0; max-width:100%; }
     .processParameters > label, .processOptions > .processApply { display:inline-flex; align-items:center; gap:3px; max-width:100%; min-height:var(--edit-height); margin:0; }
@@ -1093,7 +1103,8 @@
     }
     #characterAutoFormatChanges { margin-top: 8px; }
     #characterAutoFormatChanges > summary { cursor: pointer; padding: 5px 0; color: var(--accent); }
-    #characterJsonStatus { white-space: pre-line; }
+    #characterJsonStatus { white-space: pre-line; margin:0 0 6px; }
+    #characterJsonStatus:empty { margin:0; }
     .jsonExportResult { overflow-wrap: anywhere; }
     #characterUrl { width: 100%; min-width: 0; }
     .characterUrlPanel { padding: 8px; border: 1px solid var(--section-border); border-radius: 6px; background: var(--section-bg); }
@@ -1266,23 +1277,22 @@
     .draftTools > summary .hint { margin: 0; }
     #draftBadge:empty { display: none; }
     /* 補助操作は閉じた入口を並べ、開いた本文には従来どおり全幅を使う。 */
-    .beforeOptionalTools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; }
-    .beforeOptionalTools > details { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+    .beforeOptionalTools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; margin: 0 0 4px; }
+    .beforeOptionalTools > details.section { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
     .beforeOptionalTools > details.quietDisclosure:not([open]) { border-color: var(--line); background: #fff; }
     .beforeOptionalTools > details[hidden] { display: none; }
     .beforeOptionalTools > details[open] { grid-column: 1 / -1; }
     #basicInfoSection, #honorSection, #generalSkillsSection { grid-column: 1 / -1; }
-    .beforeOptionalTools > details > summary { min-height: 34px; padding: 5px 8px; border-bottom: 0; background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; }
+    .beforeOptionalTools > details > summary,
+    #sessionBeforePanel details.section:has(> .sectionBody > .memoOutputToolbar) > summary { min-height: var(--header-control-height); padding-block: 4px; }
+    .beforeOptionalTools > details > summary { padding-inline: 8px; border-bottom: 0; background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; }
     .beforeOptionalTools > details[open] > summary { border-bottom: 1px solid var(--line); background: var(--section-open); }
     .beforeOptionalTools > #honorSection > summary, .beforeOptionalTools > #generalSkillsSection > summary { background: var(--section-bg); font-weight: 700; }
     .beforeOptionalTools .summaryLeft { flex-wrap: wrap; gap: 2px 6px; }
     .beforeOptionalTools .summaryTitle { white-space: nowrap; }
     .beforeOptionalTools > details > summary .hint { margin: 0; font-size: 10px; }
     .beforeOptionalTools .accountingLegend .disclosureBody { font-size: 11px; }
-    @media (max-width: 600px) {
-      .beforeOptionalTools { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 5px; }
-      .beforeOptionalTools > details > summary { min-height: 36px; padding: 6px; }
-    }
+    #cashbookShoppingSessionTools[hidden], #cashbookPurchaseDateTools[hidden], #addCardPurchaseBtn[hidden] { display:none; }
     /* 辞書を開いても他の表の位置を動かさない。横幅は各表内のスクロールで確保する。 */
     .categoryList ul { margin: 4px 0; padding-left: 1.3em; }
     #priceDictionaryNewItems { white-space: pre-wrap; }
@@ -1516,6 +1526,15 @@
     .postCopyBookmarklet { display:inline-flex; align-items:center; min-height:42px; padding:8px 16px; box-sizing:border-box; border:2px dashed var(--accent); border-radius:7px; background:var(--section-bg); color:var(--text); font-weight:700; text-decoration:none; cursor:grab; }
     #postCopyCode { overflow-wrap:anywhere; font:13px/1.5 monospace; }
     @media(max-width:600px) { .postForm { grid-template-columns:1fr; } .postCard { padding:10px; } .postTable { font-size:13px; } .postRawPair { grid-template-columns:1fr; } }
+    /* 入力順や欄の高さは変えず、横に収まる短い入力だけを並べる。 */
+    @media (min-width:320px) and (max-width:600px) {
+      .postForm:has(#postFumbles) { grid-template-columns:minmax(0,1fr) 5em; }
+    }
+    @media (min-width:360px) and (max-width:600px) {
+      #postSessionHistoryFields > .postForm { grid-template-columns: minmax(0,1.25fr) repeat(2,minmax(0,1fr)); }
+      #postSessionHistoryFields > .postForm > * { grid-column:1/-1; }
+      #postSessionHistoryFields > .postForm > label:has(:is(#postHistoryExp,#postHistoryMoney,#postHistoryHonor)) { grid-column:span 1; }
+    }
 
     .toolBrand { display:flex; align-items:center; gap:8px; min-width:0; }
     .toolBrand img { flex:none; }
@@ -1873,26 +1892,45 @@
 .character-bookmarks-quick .character-bookmarks-save {
   min-block-size: 26px; padding: .18rem .45rem; white-space: nowrap;
 }
+.character-bookmarks-quick .character-bookmarks-list {
+  width: min(32rem, 100%); padding: .35rem;
+}
+.character-bookmarks-quick .character-bookmarks-list ul { margin: 0; }
 .character-bookmarks-quick li {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: .3rem;
+  gap: 6px; padding-block: 2px;
 }
-.character-bookmarks-quick .character-bookmarks-load {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
-  gap: .35em; padding-inline: .35em;
-  min-inline-size: 0; text-align: start; white-space: normal;
-  overflow-wrap: anywhere;
+.character-bookmarks-quick li > :is(button, a) {
+  box-sizing: border-box; margin: 0; min-block-size: var(--header-control-height, 32px);
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1.25; white-space: nowrap; text-align: center;
+  border: 1px solid var(--line, #9aaabc); border-radius: 5px; padding: 2px 8px;
 }
-.character-bookmarks-load-verb { white-space: nowrap; font-weight: bold; }
-.character-bookmarks-quick li > :not(.character-bookmarks-load) { white-space: nowrap; }
+.character-bookmarks-quick li > .character-bookmarks-load {
+  min-inline-size: 0; color: var(--text, #233246);
+  background: var(--section-open, #e8effc);
+  border-color: var(--section-border, #9aaabc);
+}
+.character-bookmarks-quick .character-bookmarks-load:hover:not(:disabled) {
+  border-color: var(--accent, #2f6feb);
+}
+.character-bookmarks-quick .character-bookmarks-load-name {
+  min-inline-size: 0; max-inline-size: 100%; display: flex; overflow: hidden;
+}
+.character-bookmarks-quick .character-bookmarks-load-name > :first-child {
+  min-inline-size: 0; overflow: hidden; text-overflow: ellipsis;
+}
+.character-bookmarks-quick .character-bookmarks-load-name > :last-child { flex: none; }
+.character-bookmarks-quick li > :is(a, button:last-child) { padding-inline: 5px; }
+.character-bookmarks-quick .character-bookmarks-list a { color: var(--accent, #2f6feb); text-decoration: none; }
+.character-bookmarks-quick li > :last-child { margin-inline-start: 2px; }
 .character-bookmarks-quick .character-bookmarks-status:not(.character-bookmarks-error) {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
 .character-bookmarks-quick .character-bookmarks-error { flex-basis: 100%; }
 @media (max-width: 450px) {
-  .character-bookmarks-quick .character-bookmarks-save,
-  .character-bookmarks-quick li > * { min-block-size: 44px; }
+  .character-bookmarks-quick .character-bookmarks-save { min-block-size: var(--header-control-height, 34px); }
 }
 
 #sessionDuringPanel {
@@ -1940,6 +1978,11 @@
 #duringComposer .dc-row .dc-count input[type=number][placeholder="自動"]:placeholder-shown { inline-size:max(5em, 54px); }
 #duringComposer .dc-preview textarea.dc-preview-expanded { field-sizing:content; }
 @media(min-width:1000px) and (min-height:580px) {
+  /* 同じ手番の操作。幅の足りるPCだけで一段にし、狭い場合は自然に折り返す。 */
+  #duringComposer:has(> .dc-compact-tools) { display:flex; flex-wrap:wrap; align-items:center; }
+  #duringComposer:has(> .dc-compact-tools) > .dc-toolbar { flex:0 1 auto; max-inline-size:100%; }
+  #duringComposer > .dc-compact-tools { flex:1 1 38em; min-inline-size:0; }
+  #duringComposer:has(> .dc-compact-tools) > .dc-workbench { flex:1 1 100%; min-inline-size:0; }
   #duringComposer .dc-compact-tools { position:sticky; top:0; z-index:6; }
   #duringComposer .dc-workbench :is(button,input,select,summary,textarea) { scroll-margin-block-start:5em; }
 }
@@ -2018,6 +2061,17 @@
   #duringComposer .dc-target-settings { min-inline-size: 0; }
   #duringComposer .dc-target-settings > summary { max-inline-size: 100%; }
   #duringComposer .dc-discount { gap: 4px; }
+  /* 閉じた技の通常コストだけを削除の隣へ。警告・入力中の説明は従来どおり全幅。 */
+  #duringComposer .dc-row:not(.dc-editing):has(> [data-dc-resource-note]:not([hidden], .dc-warning)) {
+    grid-template-columns:auto minmax(0,1fr) auto auto;
+    align-items:center;
+  }
+  #duringComposer .dc-row:not(.dc-editing) > [data-dc-resource-note]:not([hidden], .dc-warning) {
+    grid-column:3; grid-row:1; max-inline-size:8ch; text-align:end; overflow-wrap:anywhere;
+  }
+  #duringComposer .dc-row:not(.dc-editing):has(> [data-dc-resource-note]:not([hidden], .dc-warning)) > .dc-row-actions {
+    grid-column:4; grid-row:1;
+  }
 }
 #characterUrlEntry .sourceLoadRow:has(.character-bookmarks) {
   grid-template-columns: minmax(0,1fr) auto auto;
@@ -2039,7 +2093,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.15.15</span>
+          <span class="version">v1.15.18</span>
         </div>
       </div>
       <div class="topActions">
@@ -2110,7 +2164,7 @@
           <aside class="helpSafety" aria-label="保存についての大切な注意"><strong>ゆとシートへは自動保存しません</strong><p>この画面で編集した後、出力JSONをゆとシートへ取り込み、内容を確認して保存してください。「途中保存」はこのブラウザ内だけの保存です。読み込み前には、ゆとシート側の編集も保存しておきます。</p></aside>
           <h2 class="helpSectionTitle">基本の使い方</h2>
           <div class="helpSteps">
-            <div class="helpStep"><strong>1．キャラクターを読み込む</strong><p>保存したゆとシートの閲覧URLを貼り付け、「ゆとシートを読み込む」を押します。「登録キャラ」内の「☆登録」で次回も呼び出せます。CSVの登録は任意です。</p><button type="button" class="helpLinkButton" data-help-topic="helpCsvGuide">CSVを使う場合</button></div>
+            <div class="helpStep"><strong>1．キャラクターを読み込む</strong><p>保存したゆとシートの閲覧URLを貼り付け、「ゆとシートを読み込む」を押します。読み込み後、「登録キャラ」の隣の「☆登録」を押すと、次回は「登録キャラ」から読み込めます。CSVの登録は任意です。</p><button type="button" class="helpLinkButton" data-help-topic="helpCsvGuide">CSVを使う場合</button></div>
             <div class="helpStep"><strong>2．アイテムを追加・買い足す</strong><p>品名と価格は手入力できます。辞書があれば「アイテムを探す」から追加できます。消耗品・カードの購入は「買い足す」を使い、現在数だけの訂正ではお金は変わりません。図鑑・手入力・テキスト出力はシート読込不要です。</p><button type="button" class="helpLinkButton" data-help-topic="helpItemSearch">探す・購入の手順</button></div>
             <div class="helpStep"><strong>3．中断するときは途中保存</strong><p>「途中保存・再開」から保存し、同じブラウザで再開できます。ゆとシートへの保存とは別です。辞書の端末移行は「設定バックアップ」を使います。</p><button type="button" class="helpLinkButton" data-help-topic="helpWorkDraftGuide">保存・再開の手順</button></div>
             <div class="helpStep"><strong>4．JSONを出力する</strong><p>変更前後を確認し、反映する欄を選びます。</p><button type="button" class="helpLinkButton" data-help-topic="helpOutputGuide">JSON出力の確認</button></div>
@@ -2269,6 +2323,21 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.15.18</h3>
+            <p class="changelogDate">2026-12-03</p>
+            <ul><li>装備までの見出しと残金表示、登録キャラの一覧をコンパクトにしました。PCでは加工の手入力と行動宣言の操作、スマホでは技のMPと精算の数値欄を横に並べます。該当しない購入欄や検索の案内は表示しません。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.15.17</h3>
+            <p class="changelogDate">2026-12-03</p>
+            <ul><li>登録キャラを読み込むボタンを見分けやすくしました。加工欄では選んだ効果と同じ補正を繰り返さず、新規候補外の加工と今回の性能加算を区別します。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.15.16</h3>
+            <p class="changelogDate">2026-12-03</p>
+            <ul><li>武器・防具の加工では、装備と同じ読込ランクや、固定の性能補正がない場合の説明を省きました。ランクの違い、効果の選択待ち、未確認の補正は区別して表示します。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.15.15</h3>
             <p class="changelogDate">2026-12-03</p>
             <ul><li>所持済みの装飾品では「購入時の種類」を省略します。武器・防具の加工は装備のランクを引き継ぎ、過去の明細のランクは保持します。</li><li>加工性能は読込値と今回の加算を区別し、既存の購入履歴から名誉点が再計上される不具合を修正しました。</li></ul>
@@ -2277,21 +2346,6 @@
             <h3>v1.15.14</h3>
             <p class="changelogDate">2026-12-03</p>
             <ul><li>セッション中の宣言文とコピーを一覧の上に移し、選んだ技・対象・消費MPをコンパクトに確認できます。保存した味方と自分をまとめて対象に選べます。</li><li>読み込んだキャラを一覧の外から登録できるようにしました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.13</h3>
-            <p class="changelogDate">2026-12-02</p>
-            <ul><li>セッション前・中のシート読み込みを同じ配置にし、出力欄と行動データの案内を短くしました。データ管理では登録済みの流派数・技能数を見出しで確認できます。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.12</h3>
-            <p class="changelogDate">2026-12-02</p>
-            <ul><li>スマホの通常操作を高さ34pxに揃え、装飾品の備考とセッション履歴の入力文字は16pxで読めるようにしました。武器の加工・性能や行動宣言は、確認に必要な項目を残したまま、並べられるものを同じ段に表示します。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.11</h3>
-            <p class="changelogDate">2026-12-02</p>
-            <ul><li>購入表の段組を保ち、数量欄・武器加工・装飾品の備考をコンパクトにしました。加工回数を変えると性能の表示もすぐ更新します。</li><li>セッション中は狭い画面でも対象名を入力しやすくしました。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -2889,7 +2943,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.15.15";
+    const VERSION = "v1.15.18";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -4337,8 +4391,9 @@
       el("catalogClearAttributesBtn").textContent = "絞り込みを解除";
       el("catalogSkillCount").textContent = "登録" + relatedSkillCount + "種類";
       el("catalogRelatedSkills").disabled = !catalogSession.items.length;
-      el("catalogSkillHint").hidden = relatedSkillCount > 0 || !catalogSession.items.length;
-      el("catalogSkillHint").textContent = "この辞書には専用道具の表示先が登録されていません。通常分類や名前から探せます。";
+      catalogSession.noSkillGroups = !relatedSkillCount && catalogSession.items.length > 0;
+      el("catalogSkillHint").hidden = true;
+      el("catalogSkillHint").textContent = "専用道具の表示先が未登録です。通常分類や名前から探せます。";
       el("catalogAttributeFilters").open = false;
       el("catalogListHelp").open = false;
       const schools = schoolBrowseOptions(catalogSession.items.map(r=>r.item));
@@ -4374,6 +4429,7 @@
       if (!catalogSession) return;
       const mode = kind === "skills" ? "skills" : kind === "schools" ? "schools" : "category";
       catalogSession.browseMode=mode;
+      el("catalogSkillHint").hidden = mode !== "skills" || !catalogSession.noSkillGroups;
       el("catalogSkillLabel").hidden=mode !== "skills"; el("catalogSchoolLabel").hidden=mode !== "schools";
       [["catalogBrowseListBtn","category"],["catalogBrowseSkillsBtn","skills"],["catalogBrowseSchoolsBtn","schools"]].forEach(([id,value])=>el(id).setAttribute("aria-pressed",String(mode === value)));
       if (mode !== "skills") el("catalogRelatedSkills").value="";
@@ -7387,6 +7443,7 @@
       const rank = proc.rankOutput === false ? "" : normalizeProcessRank(proc.rank);
       const special = proc.rankOutput === false || rank ? "" : String(proc.rank ?? "").trim();
       const history = proc.sourceProcess || proc.priceFromHistory || proc.historyCovered;
+      if (history && rank && rank === common) return "";
       if (history) return '<span class="hint' + (common && rank && rank !== common ? ' needsReview' : '') + '">読込時：' +
         (rank ? rank + 'ランク' : special ? esc(special) + '（特殊表記・保持）' : 'ランク不明') + (common && rank && rank !== common ? '（共通と異なる・保持）' : '') + '</span>';
       const inherited = proc.inheritEquipmentRank === true;
@@ -7426,8 +7483,8 @@
       const aliasAvailable = names.some(name => processNameKey(name) === processNameKey(proc.name));
       if (proc.name && !names.includes(proc.name) && aliasAvailable) names.push(proc.name);
       const options = names.map(name => { const limit = typeof target === "object" && name !== proc.name && limitedNames.has(processNameKey(name)) ? processSelectionLimitMessage(proc, target, name) : ""; return '<option value="' + esc(name) + '"' + (name === proc.name ? ' selected' : '') + (limit ? ' disabled title="' + esc(limit) + '"' : '') + '>' + esc((name === "その他" ? "その他（手入力）" : name) + (limit ? '（上限）' : '')) + '</option>'; }).join("");
-      const retained = proc.name && !names.includes(proc.name) ? '<option value="' + esc(proc.name) + '" selected disabled>' + esc(proc.name) + (processMagicRestrictionMessage(proc, target) ? '（適用条件外・保持中）' : getProcessDefinition(proc.name, proc.rank, target) ? '（読込済み・保持中）' : '（対象データなし・保持中）') + '</option>' : '';
-      return '<select data-action="processName" data-i="' + i + '" data-p="' + p + '" aria-label="加工名" title="今回の加工は上から順に適用条件を判定します">' + options + retained + '</select>';
+      const retained = proc.name && !names.includes(proc.name) ? '<option value="' + esc(proc.name) + '" selected disabled>' + esc(proc.name) + (processMagicRestrictionMessage(proc, target) ? '（適用条件外・保持中）' : getProcessDefinition(proc.name, proc.rank, target) ? '（新規候補外）' : '（対象データなし・保持中）') + '</option>' : '';
+      return '<select data-action="processName" data-i="' + i + '" data-p="' + p + '" aria-label="加工名" title="' + (retained ? 'この装備での新規追加候補にはありません。元の加工は保持します。' : '今回の加工は上から順に適用条件を判定します') + '">' + options + retained + '</select>';
     }
     const PROCESS_STAT_LABELS = { requiredStrength: "必要筋力", accuracy: "命中", power: "威力", critical: "C値", damage: "追加D", evasion: "回避", defense: "防護点" };
     function parseProcessStatEffects(value) {
@@ -7535,14 +7592,13 @@
       }
       return {definition,choices,options,option,errors};
     }
-    function selectedProcessDefinition(proc,row) {
-      const selected = getProcessChoiceState(proc,row);
+    function selectedProcessDefinition(proc,row,selected = getProcessChoiceState(proc,row)) {
       if (!selected.choices.known && !selected.errors.length) return selected.definition;
       if (!selected.option || selected.errors.length) return {...selected.definition,statEffects:"",statEffectsMode:"unknown",choiceErrors:selected.errors};
       return {...selected.definition,statEffects:selected.option.statEffects ? JSON.stringify(selected.option.statEffects) : "",statEffectsMode:selected.option.statEffectsMode || "unknown",statBounds:selected.option.statBounds || [],choiceKey:selected.option.effectKey || selected.option.id};
     }
-    function selectedProcessNote(proc,row,{ equipmentSummary = false } = {}) {
-      const {option,errors} = getProcessChoiceState(proc,row);
+    function selectedProcessNote(proc,row,{ equipmentSummary = false, includeName = true, selection = getProcessChoiceState(proc,row) } = {}) {
+      const {option,errors} = selection;
       if (!option || errors.length) return "";
       let note = option.note || option.label;
       // 加工の選択画面・性能計算・保存済みの文はそのまま。新規要約で、計算側が保証する下限だけ省く。
@@ -7559,7 +7615,7 @@
         const token = "{" + p.id + "}";
         if (note.includes(token)) note = note.split(token).join(label); else remaining.push(label);
       });
-      return proc.name + "：" + note + (remaining.length ? "（" + remaining.join("・") + "）" : "");
+      return (includeName ? proc.name + "：" : "") + note + (remaining.length ? "（" + remaining.join("・") + "）" : "");
     }
     function equipmentProcessNotes(row) {
       const restored=row.processChoiceRestoredNote;
@@ -7582,13 +7638,31 @@
       const note = equipmentProcessNotes(row);
       return '<span class="hint" data-equipment-process-notes' + (note ? '' : ' hidden') + '>' + esc(note).replace(/\n/g,'<br>') + '</span>';
     }
+    // 表示比較専用。CSV・備考・判定・JSONの原文は変えない。
+    function processEffectDisplayKey(text) {
+      return String(text ?? "").normalize("NFKC").trim().replace(/追加ダメージ/g,"追加D").replace(/クリティカル値/g,"C値")
+        .replace(/必要筋力/g,"必筋").replace(/命中力/g,"命中").replace(/回避力/g,"回避");
+    }
+    function choiceShowsFixedModifier(option, parsed, row) {
+      if (!option || parsed.scale !== "once") return false;
+      const label = processEffectDisplayKey(option.label).replace(/\(最低\d+\)$/, "");
+      const kind = row.type === "武器" ? "weapon" : "armor";
+      return parsed.modifiers.filter(mod => mod.kind === kind).length === 1 && parsed.modifiers.every(mod => {
+        const fields = Object.keys(mod).filter(key=>key !== "kind");
+        if (fields.length !== 1) return false;
+        const key = fields[0], delta = mod[key];
+        return label === processEffectDisplayKey(PROCESS_STAT_LABELS[key]) + (delta >= 0 ? "+" : "") + delta;
+      });
+    }
     function processChoicesHtml(proc,row,i,p) {
       const selected = getProcessChoiceState(proc,row);
       if (!selected.choices.known && !selected.errors.length) return "";
+      const note = selected.option ? selectedProcessNote(proc,row,{includeName:false,selection:selected}) : "";
+      const showNote = note && processEffectDisplayKey(note) !== processEffectDisplayKey(selected.option.label);
       const attrs = ' data-i="'+i+'" data-p="'+p+'"';
       return '<div class="processChoices"><select data-action="processChoice"'+attrs+' aria-label="加工の効果"><option value="">効果を選択</option>' + selected.options.map(o=>'<option value="'+esc(o.id)+'"'+(o.id===proc.choiceId?' selected':'')+(o.id!==proc.choiceId && processChoiceOptionBlocked(proc,row,o,selected.choices)?' disabled':'')+'>'+esc((o.group ? o.group+'：' : '')+o.label)+'</option>').join('')+'</select>' +
         (selected.option?.parameters || []).map(parameter=> '<label class="hint">'+esc(parameter.label)+(parameter.type === "enum" ? '<select data-action="processChoiceParameter"'+attrs+' data-key="'+esc(parameter.id)+'"><option value="">選択してください</option>'+parameter.options.map(o=>'<option value="'+esc(o.value)+'"'+(proc.choiceParameters?.[parameter.id]===o.value?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select>' : '<input type="text" data-action="processChoiceParameter"'+attrs+' data-key="'+esc(parameter.id)+'" maxlength="200" value="'+esc(proc.choiceParameters?.[parameter.id] || '')+'">')+'</label>').join('') +
-        (selected.option ? '<span class="hint">'+esc(selectedProcessNote(proc,row))+'</span>' +
+        (selected.option ? (showNote ? '<span class="hint">'+esc(note)+'</span>' : '') +
           ([selected.option.condition,selected.option.details, [selected.option.source,selected.option.sourcePage ? selected.option.sourcePage+'頁' : ''].filter(Boolean).join(' ')].filter(Boolean).length ? '<details class="catalogDetails"><summary>条件・出典</summary><p class="hint">'+[selected.option.condition,selected.option.details,[selected.option.source,selected.option.sourcePage ? selected.option.sourcePage+'頁' : ''].filter(Boolean).join(' ')].filter(Boolean).map(esc).join('<br>')+'</p></details>' : '') : '') + (selected.errors.length ? '<span class="hint needsReview" role="status">'+esc(selected.errors.join(' '))+'</span>' : '')+'</div>';
     }
     function canEditProcessNameAffix(proc) {
@@ -7704,18 +7778,23 @@
       const attrs = 'data-i="' + i + '" data-p="' + p + '"';
       const rank = processRankHtml(proc, row, i, p);
       const historicalUnknown = proc.rankOutput === false && (proc.sourceProcess || proc.priceFromHistory || proc.historyCovered);
-      const definition = historicalUnknown ? null : selectedProcessDefinition(proc, row);
+      const selection = historicalUnknown ? null : getProcessChoiceState(proc, row);
+      const definition = selection && selectedProcessDefinition(proc, row, selection);
       const restriction = historicalUnknown ? "" : processMagicRestrictionMessage(proc, row, definition);
       const parsed = getEffectiveProcessStatEffects(definition);
-      let summary, apply = "";
+      let summary = "", apply = "";
       if (restriction) summary = '<span class="hint needsReview" role="status">' + esc(restriction) + '</span>';
-      else if (!parsed.known && !parsed.errors.length && !definition?.statEffectsConflict) summary = '<span class="hint">数値補正：' + (parsed.mode === "none" ? 'なし（確認済み）' : parsed.mode === "reference" ? '書籍参照のみ' : '未確認') + '</span>';
-      else if (!parsed.known || definition?.statEffectsConflict) summary = '<span class="hint needsReview">性能補正：要確認（未反映）</span>';
-      else {
+      else if (parsed.errors.length || definition?.statEffectsConflict) summary = '<span class="hint needsReview">性能補正：要確認（未反映）</span>';
+      else if (parsed.known) {
         const factor = parsed.scale === "signed" ? Number(proc.adjustment) : parsed.scale === "count" ? toNumber(proc.count, 1) : null;
-        summary = '<span class="hint processStatSummary" title="この加工を反映した場合の登録補正">' + esc(processStatEffectsSummary(definition.statEffects, factor)) + '</span>';
+        if (!choiceShowsFixedModifier(selection?.option, parsed, row))
+          summary = '<span class="hint processStatSummary" title="この加工を反映した場合の登録補正">' + esc(processStatEffectsSummary(definition.statEffects, factor)) + '</span>';
         apply = '<label class="hint processApply"><input type="checkbox" data-action="processStats" ' + attrs + ' aria-label="今回加算" title="今回の出力で加工補正を加えます"' + (processStatsEnabled(proc, row) ? ' checked' : '') + '> 今回加算</label>';
+      } else if (parsed.mode === "unknown" && !historicalUnknown && !definition?.choiceErrors?.length) {
+        summary = '<span class="hint">数値補正：未確認</span>';
       }
+      // ランク不明・効果の選択待ちは専用の案内を使う。後から表示を更新するため空でも要素は残す。
+      if (!adjustment && !summary && !rank && !apply) return '<div class="processOptions" hidden></div>';
       return '<div class="processOptions"><div class="processParameters">' + (adjustment ? '<label>調整' + adjustment + '</label>' : '') + summary + rank + '</div>' + apply + '</div>';
     }
     function getProcessDefinition(name, rank, target = "", weaponCategory = "") {
@@ -7954,7 +8033,7 @@
         (!replaceBlocked && parsed.profiles.length ? '<label><input type="checkbox" data-action="equipmentProfilesOutput" data-i="' + i + '"' + (row.applyEquipmentProfiles ? ' checked' : '') + '> ' + (row.sourcePrefix ? '辞書の性能を明示的に反映・不足形態を追加' : '全形態の基本性能をJSONへ反映') + '</label>' : '') +
         (replaceBlocked ? '<p class="hint needsReview">読み込んだ形態に対応する辞書登録がないため、辞書からは反映せず元の形態・性能を保持します。</p>' : '') +
         (issues.length ? '<p class="hint needsReview" role="status">' + esc(issues.join(" ")) + '</p>' : '') +
-        '<p class="hint">読込済みの補正は「今回加算」がOFFなら加えません。技能・一時効果・未登録の加工順は別途確認。費用は1商品分です。</p></details>';
+        '<p class="hint">' + (row.sourcePrefix ? '読込値にどの加工が含まれるかは判別できません。未反映分だけ「今回加算」をONにしてください。' : '') + '技能・一時効果・未登録の加工順は別途確認。費用は1商品分です。</p></details>';
     }
     function equipmentKindsForRow(row) {
       const profiles = equipmentProfilesForRow(row).profiles;
@@ -13236,10 +13315,11 @@
           const nameAffixControl = processNameAffixControlHtml(proc, row, i, p);
           if (proc.nameInferred) {
             const common = equipmentCommonProcessRank(row);
-            const rankText = proc.nameInferredRankUnknown ? "ランク未確認" : "ランク " + esc(proc.rank) +
-              (common && proc.rank !== common ? "（共通と異なる・保持）" : "");
+            const rank = normalizeProcessRank(proc.rank);
+            const rankText = proc.nameInferredRankUnknown || !proc.rank ? "ランク未確認" : common && rank === common ? "" :
+              "ランク " + esc(proc.rank) + (common ? "（共通と異なる・保持）" : "");
             sub.innerHTML = td("種別", '<div class="partMark">┗ 加工</div>') +
-              td("アイテム名", '<div class="stack"><span>' + esc(proc.name) + '</span><span class="hint">名称から判別・計上なし ／ ' + rankText + '</span>' + nameAffixControl + '</div>', "", 2) + td("専用", "", "dedicationCell") +
+              td("アイテム名", '<div class="stack"><span>' + esc(proc.name) + '</span><span class="hint">名称から判別・計上なし' + (rankText ? ' ／ ' + rankText : '') + '</span>' + nameAffixControl + '</div>', "", 2) + td("専用", "", "dedicationCell") +
               td("価格", '<span class="hint">計上なし</span>') + td("数量", '—') + entryNoteAndActions("メモ", "");
             return sub;
           }
@@ -19838,20 +19918,23 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
       readSheet.className = 'character-bookmarks-load';
       if (quickRegister) {
         readSheet.setAttribute('aria-label', entry.name + 'を読み込む');
-        const verb = document.createElement('span');
-        verb.className = 'character-bookmarks-load-verb';
-        verb.textContent = '読込';
+        readSheet.title = entry.name;
         const name = document.createElement('span');
         name.className = 'character-bookmarks-load-name';
-        name.textContent = entry.name;
-        readSheet.replaceChildren(verb, name);
+        const chars = Array.from(entry.name);
+        const prefix = document.createElement('span');
+        const suffix = document.createElement('span');
+        prefix.textContent = chars.slice(0, -4).join('');
+        suffix.textContent = chars.slice(-4).join('');
+        name.append(prefix, suffix);
+        readSheet.replaceChildren(name);
       }
       readSheet.disabled = busy();
       const open = document.createElement('a');
       open.href = entry.url;
       open.target = '_blank';
       open.rel = 'noopener noreferrer';
-      open.textContent = quickRegister ? 'URLを開く' : 'シートを開く';
+      open.textContent = quickRegister ? 'URL ↗' : 'シートを開く';
       open.setAttribute('aria-label', entry.name + (quickRegister ? 'のURLを開く' : 'のシートを開く'));
       const remove = button(quickRegister ? '解除' : '登録解除', () => {
         const latest = read();
