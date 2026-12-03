@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.15.13
-  date: 2026-12-02
+  version: v1.15.15
+  date: 2026-12-03
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
 -->
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.15.13</title>
+  <title>収支・所持品｜SW2.5 v1.15.15</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -423,7 +423,7 @@
     #historySectionsHint:empty { display: none; }
     #equipmentTable .toolbar { gap: 8px; }
 
-    #equipmentTable .toolbar > .badge { padding: 0 0 0 8px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; font-size: 11px; line-height: 18px; cursor: default; }
+    #equipmentTable .toolbar > .badge, #equipmentTable .equipmentRank > .badge { padding: 0 0 0 8px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; font-size: 11px; line-height: 18px; cursor: default; }
     .hint { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
     .moneySummary {
       margin-bottom: 8px;
@@ -901,17 +901,21 @@
     @media (min-width:1040px) {
       .equipmentNameLine { display:flex; flex-wrap:wrap; align-items:center; }
       .equipmentNameLine > .dictionaryName { flex:1 1 auto; min-width:min(100%,20em); max-width:100%; }
+      .equipmentNameLine:has(.equipmentRankControl) > .dictionaryName { min-width:min(100%,12em); }
       .equipmentNameLine > .dictionaryName > input { field-sizing:content; flex:1 1 auto; width:auto; }
       .equipmentNameLine > .equipmentToolbar { max-width:100%; }
     }
     #equipmentTable .equipmentToolbar { margin-top: 0; gap: 3px 6px; }
     #equipmentTable .equipmentToolbar > button { flex: 0 0 auto; }
-    #equipmentTable .equipmentToolbar > .badge { padding-left: 5px; }
+    #equipmentTable .equipmentToolbar > .badge, #equipmentTable .equipmentRank > .badge { padding-left: 5px; }
     .equipmentExtras { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3px 8px; min-width: 0; }
     .equipmentExtras > details { flex: 0 1 auto; min-width: 0; max-width: 100%; margin: 0; }
     .equipmentExtras > details[open] { flex: 1 1 100%; width: 100%; }
     .equipmentExtras > .needsReview { flex: 1 1 100%; margin: 0; }
-    .equipmentExtras:empty, .equipmentRank[hidden], .equipmentNameCorrection[hidden], .itemEntryTable .stockActions button[hidden] { display: none; }
+    .equipmentExtras:empty, .equipmentRank:is([hidden],:empty), .equipmentNameCorrection[hidden], .itemEntryTable .stockActions button[hidden] { display: none; }
+    .equipmentRankControl, .processRankControl { display:inline-flex; flex-wrap:wrap; align-items:center; gap:3px 5px; min-width:0; }
+    .equipmentRankControl select, .processRankControl select { width:auto; max-width:100%; }
+    .processRankControl > button { white-space:normal; }
     #equipmentTable .equipmentCompactProcessBadge { display: none; }
     @media (pointer:coarse) and (max-width:700px) {
       :is(#equipmentTable,#accessoryTable,#consumableTable,#cardTable,.otherPurchaseTable) > tbody > tr > td { padding-block: 2px; }
@@ -921,7 +925,7 @@
       }
       #equipmentTable .equipmentNameCell :is(.equipmentNameLine,.equipmentToolbar,.equipmentExtras) { display: contents; }
       .equipmentNameCell .equipmentNameLine > .dictionaryName { flex: 1 1 100%; }
-      #equipmentTable .equipmentToolbar > :is(.equipmentProcessCount,.equipmentRank) { display: none; }
+      #equipmentTable .equipmentToolbar > :is(.equipmentProcessCount,.equipmentRank:has(> .badge)) { display: none; }
       #equipmentTable .equipmentToolbar > .equipmentCompactProcessBadge:not([hidden]) { display: inline; }
       #equipmentTable .equipmentToolbar > :is(.equipmentCompactProcessBadge,.equipmentNameCorrection) { padding-inline-start: 3px; }
       #equipmentTable .equipmentToolbar > .equipmentNameCorrection { order: 1; }
@@ -1319,6 +1323,7 @@
     .catalogReadRow > span { white-space:nowrap; }
     .catalogReadHeading { margin:8px 0 2px; font-size:13px; }
     .catalogReadSelect { display:block; margin:0 0 4px; }
+    .catalogReadSelect[hidden], #openStockTargets[hidden], #postSessionManual label[hidden], #postSessionEditor details[hidden] { display:none; }
     #dataManagementIssueBadge { margin-left: 6px; color: var(--warn-text); }
     #dataManagementBody .dictionaryGroupViewport { max-height: none; }
     #honorDataSetupBtn[hidden], #generalSkillDataSetupBtn[hidden] { display: none; }
@@ -1861,6 +1866,34 @@
 }
 .character-bookmarks-menu a { display: inline-flex; align-items: center; }
 .character-bookmarks-status:not(:empty) { font-size: .9em; align-self: center; }
+.character-bookmarks-quick {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  min-inline-size: 0; max-inline-size: 100%;
+}
+.character-bookmarks-quick .character-bookmarks-save {
+  min-block-size: 26px; padding: .18rem .45rem; white-space: nowrap;
+}
+.character-bookmarks-quick li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .3rem;
+}
+.character-bookmarks-quick .character-bookmarks-load {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
+  gap: .35em; padding-inline: .35em;
+  min-inline-size: 0; text-align: start; white-space: normal;
+  overflow-wrap: anywhere;
+}
+.character-bookmarks-load-verb { white-space: nowrap; font-weight: bold; }
+.character-bookmarks-quick li > :not(.character-bookmarks-load) { white-space: nowrap; }
+.character-bookmarks-quick .character-bookmarks-status:not(.character-bookmarks-error) {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.character-bookmarks-quick .character-bookmarks-error { flex-basis: 100%; }
+@media (max-width: 450px) {
+  .character-bookmarks-quick .character-bookmarks-save,
+  .character-bookmarks-quick li > * { min-block-size: 44px; }
+}
 
 #sessionDuringPanel {
   --workspace-navy: var(--text);
@@ -1876,6 +1909,67 @@
 #sessionDuringPanel .dc-toolbar > details { flex: 1 1 100%; }
 #sessionDuringPanel .dc-controls > label { max-width: 100%; }
 #sessionDuringPanel .dc-controls input[type=file] { width: 100%; }
+#duringComposer .dc-compact-tools {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+}
+#duringComposer .dc-mp-total { color: var(--workspace-navy); font-variant-numeric: tabular-nums; }
+#duringComposer .dc-warning { color: var(--warn-ink); }
+#duringComposer .dc-row-summary { overflow-wrap: anywhere; }
+#duringComposer .dc-row-summary:empty, #duringComposer .dc-editing .dc-row-summary { display:none; }
+#duringComposer .dc-row:not(.dc-editing) .dc-row-body > :not(.dc-row-title, :has(.dc-warning)) { display:none; }
+#duringComposer .dc-row-title > .dc-row-name-toggle {
+  display:inline-flex; align-items:center; gap:4px; text-align:start; white-space:normal;
+  flex:0 1 auto; min-inline-size:0; max-inline-size:100%;
+}
+#duringComposer .dc-row-name-toggle strong { min-inline-size:0; overflow-wrap:anywhere; }
+#duringComposer .dc-row-toggle-mark {
+  width:0; height:0; flex:none; border-block:4px solid transparent;
+  border-inline-start:5px solid currentColor;
+}
+#duringComposer .dc-row-name-toggle[aria-expanded=true] .dc-row-toggle-mark { transform:rotate(90deg); }
+#duringComposer .dc-row-more[hidden] { display:none; }
+#duringComposer .dc-tool-drawer {
+  display:grid; gap:5px; border:1px solid var(--line); border-radius:5px;
+  padding:8px; background:var(--paper); box-sizing:border-box;
+}
+#duringComposer .dc-tool-drawer p { margin: 0; }
+#duringComposer .dc-tool-drawer > button { justify-self:start; }
+#duringComposer .dc-preview .dc-controls { gap:4px 8px; }
+#duringComposer .dc-preview-size[hidden] { display:none; }
+#duringComposer .dc-copy-main { margin-inline-start:auto; }
+#duringComposer .dc-row .dc-count input[type=number][placeholder="自動"]:placeholder-shown { inline-size:max(5em, 54px); }
+#duringComposer .dc-preview textarea.dc-preview-expanded { field-sizing:content; }
+@media(min-width:1000px) and (min-height:580px) {
+  #duringComposer .dc-compact-tools { position:sticky; top:0; z-index:6; }
+  #duringComposer .dc-workbench :is(button,input,select,summary,textarea) { scroll-margin-block-start:5em; }
+}
+@media(min-width:780px) {
+  .container:has(#sessionDuringPanel:not([hidden]) #duringComposer:not(:empty)) { max-width:1480px; }
+  #duringComposer .dc-workbench { grid-template-columns:minmax(0, .84fr) minmax(0, 1.16fr); }
+  #duringComposer .dc-compact-tools .dc-tool-drawer {
+    position:absolute; z-index:5; top:100%; inset-inline-start:0; width:min(100%,38em);
+    box-shadow:0 3px 12px #0003;
+  }
+  #duringComposer .dc-row {
+    grid-template-columns:auto minmax(0,1fr) auto auto;
+    align-items:center; column-gap:5px;
+  }
+  #duringComposer .dc-grip, #duringComposer .dc-row-body, #duringComposer .dc-row-actions { grid-row:1; }
+  #duringComposer .dc-grip { grid-column:1; }
+  #duringComposer .dc-row-body { grid-column:2; }
+  #duringComposer .dc-row-actions { grid-column:4; }
+  #duringComposer .dc-row > [data-dc-resource-note]:not(.dc-warning) {
+    grid-column:3; grid-row:1; max-inline-size:19ch; text-align:end; font-variant-numeric:tabular-nums;
+  }
+  #duringComposer .dc-row > [data-dc-resource-note].dc-warning { grid-column:2/-1; }
+  #duringComposer .dc-row-summary { font-size:.95em; }
+  #duringComposer .dc-candidate-list { grid-template-columns:fit-content(12em) minmax(0,1fr); }
+  #duringComposer .dc-candidate-group:not([hidden]) { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:baseline; column-gap:7px; }
+  #duringComposer .dc-candidate-group h4 { margin:0; border:0; text-wrap:balance; }
+  #duringComposer .dc-candidate-group > [data-dc-ability] { justify-self:start; }
+  #duringComposer .dc-potion-choices { grid-column:1/-1; }
+  #duringComposer .dc-candidate-list { row-gap:5px; }
+}
 @media (max-width: 540px) {
   .sessionWorkspaceTabs { width:100%; }
   .sessionWorkspaceTabs button { min-width:0; min-height:36px; }
@@ -1903,11 +1997,12 @@
   }
   #duringComposer.declaration-composer textarea { min-block-size: 4em; }
   #duringComposer summary { box-sizing: border-box; align-content: center; }
-  #duringComposer.declaration-composer :is(.dc-tool-settings-toggle, .dc-row-settings, .dc-remove, .dc-grip,
-    .dc-preview-head .primary, .dc-hp-copy button, .dc-count input[type=number]) {
+  #duringComposer.declaration-composer :is(.dc-tool-settings-toggle, .dc-row-settings, .dc-row-more, .dc-remove, .dc-grip,
+    .dc-copy-main, .dc-hp-copy button, .dc-count input[type=number]) {
     min-block-size: var(--dc-large-control);
   }
   #duringComposer :is(.dc-row-settings, .dc-remove) { min-inline-size: var(--dc-large-control); }
+  #duringComposer .dc-row-title > :is(.dc-row-name-toggle, .dc-row-more) { min-inline-size: var(--dc-large-control); }
   #duringComposer .dc-count input[type=number] { inline-size: max(3em, var(--dc-large-control)); }
 
   #duringComposer .dc-candidates > .dc-preview-head { gap: 4px 6px; }
@@ -1917,17 +2012,9 @@
   #duringComposer .dc-ability-buttons { gap: 3px; }
   #duringComposer .dc-ability-buttons button { padding-inline: 5px; }
 
-  /* In the simple closed state, put the existing adjacent controls on one row.
-     An open roster or equipment controls keep the regular layout and focus order. */
-  #duringComposer .dc-panel:has(> .dc-target-settings:not([open])):not(:has(> .dc-selected-tools .dc-equipment-tools)) {
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: center;
-    column-gap: 8px;
-  }
-  #duringComposer .dc-panel:has(> .dc-target-settings:not([open])):not(:has(> .dc-selected-tools .dc-equipment-tools))
-    > :not(.dc-selected-tools, .dc-target-settings) {
-    grid-column: 1 / -1;
-  }
+  #duringComposer .dc-compact-tools { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 8px; }
+  #duringComposer .dc-compact-tools > :is(.dc-seals, .dc-copy-main, .dc-target-settings[open]) { grid-column:1/-1; }
+  #duringComposer .dc-compact-tools > .dc-selected-tools:has(.dc-equipment-tools) { grid-column:1/-1; }
   #duringComposer .dc-target-settings { min-inline-size: 0; }
   #duringComposer .dc-target-settings > summary { max-inline-size: 100%; }
   #duringComposer .dc-discount { gap: 4px; }
@@ -1952,7 +2039,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.15.13</span>
+          <span class="version">v1.15.15</span>
         </div>
       </div>
       <div class="topActions">
@@ -2134,7 +2221,7 @@
           <details id="helpProcessGuide"><summary>加工データと性能補正</summary>
             <p>施した加工名・選択効果は装備JSONの備考にも出力します。複数の用法がある品は各行へ同じ説明を出し、共通の <code>@</code> 付き行は二重計算を避けるため先頭形態だけへ出します。加工CSVの長い管理メモは自動転記しません。</p>
             <p>加工CSVは参照専用です。自作加工は別名で登録し、CSV定義は上書きしません。不正な補正は適用されません。</p>
-            <p>加工CSVに登録された補正だけを、基準の性能へ加えて表示・JSONへ反映します。装備行の「性能（加工後）」で結果を、「辞書・出典（加工前）」で基礎値を確認できます。辞書の基礎性能やキャラクターの技能は変更しません。読み込んだ過去の加工は再加算せず、新しく追加した加工を初期ONにします。必要な場合だけ加工の「性能に反映」を切り替えてください。</p>
+            <p>「性能」を開くと、読込値または辞書を基準にした出力値を確認できます。「今回加算」はこの出力で補正する指定です。すでにシートへ加算した加工はOFFのままにしてください。新規の加工は初期ONです。</p>
             <p>符号付きの加工は調整量をマイナス・プラスから選びます。費用はその絶対値です。CSVに魔法状態の条件がある場合は加工欄の上から順に判定します。それ以外の加工順や一時効果、未登録の補正・数式は推測しません。キャラクターの性能を辞書へ学習する機能は追加していません。</p>
             <p>収支履歴は記号なしの本体名と別行の加工費を出し、装備欄・所持品・装備JSONには加工後の記号を残します。過去の収支原文は自動変更しません。</p>
           </details>
@@ -2182,6 +2269,16 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.15.15</h3>
+            <p class="changelogDate">2026-12-03</p>
+            <ul><li>所持済みの装飾品では「購入時の種類」を省略します。武器・防具の加工は装備のランクを引き継ぎ、過去の明細のランクは保持します。</li><li>加工性能は読込値と今回の加算を区別し、既存の購入履歴から名誉点が再計上される不具合を修正しました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.15.14</h3>
+            <p class="changelogDate">2026-12-03</p>
+            <ul><li>セッション中の宣言文とコピーを一覧の上に移し、選んだ技・対象・消費MPをコンパクトに確認できます。保存した味方と自分をまとめて対象に選べます。</li><li>読み込んだキャラを一覧の外から登録できるようにしました。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.15.13</h3>
             <p class="changelogDate">2026-12-02</p>
             <ul><li>セッション前・中のシート読み込みを同じ配置にし、出力欄と行動データの案内を短くしました。データ管理では登録済みの流派数・技能数を見出しで確認できます。</li></ul>
@@ -2195,16 +2292,6 @@
             <h3>v1.15.11</h3>
             <p class="changelogDate">2026-12-02</p>
             <ul><li>購入表の段組を保ち、数量欄・武器加工・装飾品の備考をコンパクトにしました。加工回数を変えると性能の表示もすぐ更新します。</li><li>セッション中は狭い画面でも対象名を入力しやすくしました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.10</h3>
-            <p class="changelogDate">2026-12-02</p>
-            <ul><li>武器・防具と装飾品は、その行にある操作だけを右に並べ、空いた幅を備考に使います。「取消」と「戻す」は同じ位置です。装飾品の行間を1px詰めました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.15.9</h3>
-            <p class="changelogDate">2026-12-01</p>
-            <ul><li>行動データを使えないときは、行動宣言から理由を確認して登録できます。選び直しと自動読込の復旧を改善しました。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -2802,7 +2889,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.15.13";
+    const VERSION = "v1.15.15";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -3764,11 +3851,14 @@
       // 読込時に空だった枠へ新しく買う操作は許可。既存の品や由来不明の枠は後加工しない。
       return !before || Boolean(before.name);
     }
+    function canChangeAccessoryPurchase(row) {
+      return !isExistingAccessoryPurchase(row) && !row.historyCovered && !row.excludeCost && !isStockOnlyRow(row);
+    }
     function setAccessoryPurchaseVariant(row, id, { baseItem = null, allowOwned = false, totalPrice } = {}) {
       if (!row) throw new Error("購入行が見つかりません。");
+      if (!allowOwned && !canChangeAccessoryPurchase(row)) throw new Error("購入時の種類は新規購入で選びます。読込済み・所持済みの品は自動加工しません。");
       if (row.accessoryPurchase && row.name !== row.accessoryPurchase.appliedName) throw new Error("品名が変更されています。通常品を選び直してください。");
       if (!id) { restoreAccessoryPurchase(row); return; }
-      if (!allowOwned && (isExistingAccessoryPurchase(row) || row.historyCovered || row.excludeCost || isStockOnlyRow(row))) throw new Error("購入時の種類は新規購入で選びます。読込済み・所持済みの品は自動加工しません。");
       const current = row.accessoryPurchase, base = current?.baseItem || baseItem || accessoryRuleItem(row);
       if (!base || (!current && base.name !== row.name)) throw new Error("通常品の辞書データを選び直してください。");
       const original = current?.original || Object.fromEntries(ACCESSORY_PURCHASE_ROW_KEYS.filter(key => Object.hasOwn(row, key) && row[key] !== undefined).map(key => [key, clonePlain(row[key])]));
@@ -3786,11 +3876,11 @@
       if (current?.id !== id) delete row.honorPayment;
     }
     function accessoryPurchaseControlHtml(row, i) {
+      if (!canChangeAccessoryPurchase(row)) return "";
       const purchase = row.accessoryPurchase, item = purchase?.baseItem || accessoryRuleItem(row);
       if (!item || !accessoryPurchaseVariants(item).length) return "";
-      const disabled = isExistingAccessoryPurchase(row) || row.historyCovered || row.excludeCost || isStockOnlyRow(row);
       const option = purchase?.option, price = purchase ? purchase.basePrice : row.price;
-      return '<div class="purchaseVariantPicker"><label>購入時の種類<select data-action="accessoryPurchase" data-i="' + i + '"' + (disabled ? ' disabled' : '') + '>' + purchaseVariantOptionsHtml(item, purchase?.id) + '</select></label><span class="hint">' + (disabled ? '読込済み・所持済みの品は変更しません。新規購入の行で選択します。' : option ? '本体 ' + esc(moneyFormat(price)) + ' ＋ ' + esc(option.label) + ' ' + esc(moneyFormat(option.surcharge)) + (row.price !== price + option.surcharge ? ' ／ 今回単価は手入力' : '') : '購入時の追加費用を合算。辞書の本体価格は変更しません。') + '</span>' + (option?.note ? '<span class="hint">' + esc(option.note) + '</span>' : '') + '</div>';
+      return '<div class="purchaseVariantPicker"><label>購入時の種類<select data-action="accessoryPurchase" data-i="' + i + '">' + purchaseVariantOptionsHtml(item, purchase?.id) + '</select></label>' + (option ? '<span class="hint">本体 ' + esc(moneyFormat(price)) + ' ＋ ' + esc(option.label) + ' ' + esc(moneyFormat(option.surcharge)) + (row.price !== price + option.surcharge ? ' ／ 今回単価は手入力' : '') + '</span>' : '') + (option?.note ? '<span class="hint">' + esc(option.note) + '</span>' : '') + '</div>';
     }
     async function changeAccessoryPurchase(row, id) {
       const snapshot = JSON.stringify(row);
@@ -4143,6 +4233,7 @@
           updateLearnedPriceStatus();
         }
         renderConfirmedPriceTable();
+        renderEquipmentTable();
         closePriceDetails(); showToast(message);
       } catch (err) { el("priceDetailsStatus").textContent = "保存できませんでした：" + err.message; }
     }
@@ -5280,6 +5371,7 @@
       state.confirmedPriceItems = items; rebuildPricePresetCache(); updateLearnedPriceStatus();
       // 買い物中の価格・数量・履歴は再照合しない。候補の自動削除もしない。
       renderConfirmedPriceTable(); updatePriceDictionaryReplacementBackupStatus();
+      renderEquipmentTable();
       const names = new Set(items.map(item => normalizeItemKey(item.name)));
       const retainedCandidates = (state.learnedPriceItems || []).filter(item => names.has(normalizeItemKey(item.name))).length;
       return { replaced: true, count: items.length, previous: plan.oldCount, removed: plan.removed.length, retainedCandidates };
@@ -5358,6 +5450,7 @@
       }
       state.confirmedPriceItems = items; rebuildPricePresetCache();
       pruneLearnedPricesAgainstAuthoritative(); updateLearnedPriceStatus();
+      state.equipment.forEach(row => syncEquipmentProcessRanks(row));
       applyPresetAndCashbookPrices(); renderAll(); generateOutputs();
       return { added: plan.added, updated: selections.size, skipped: plan.skipped + plan.conflicts.length - selections.size,
         details: (plan.detailFills || []).length + detailSelections.size };
@@ -5738,6 +5831,7 @@
         }
         if (count !== state.learnedPriceItems.length) renderLearnedPriceTable();
       }
+      if (confirmed && commit && ["name", "aliases", "rank"].includes(key)) renderEquipmentTable();
       updateLearnedPriceStatus();
     }
     function getAuthoritativePriceItem(name) {
@@ -7057,13 +7151,19 @@
       const notes = [target, honorDefinitionNotes(row), row.freeEligible == null ? "" : row.freeEligible ? "ランク特典対象" : "ランク特典対象外"].filter(Boolean).join(" ／ ");
       return '<div class="catalogReadRow" data-catalog-record="' + esc(row.id) + '"><strong>' + esc(row.name) + '</strong><span>' + (admission ? "入門 " : "") + esc(cost) + '</span>' + (notes ? '<p class="hint">' + esc(notes) + '</p>' : '') + '</div>';
     }
+    // 閲覧のみ：1件ならその内容を直接表示。購入や書き込みの選択には使わない。
+    function selectCatalogBrowseEntry(picker, previous) {
+      const choices = [...picker.options].filter(option => option.value);
+      picker.closest("label").hidden = choices.length < 2;
+      picker.disabled = choices.length === 0;
+      picker.value = choices.length === 1 ? choices[0].value : choices.some(option => option.value === previous) ? previous : "";
+    }
     function renderHonorCatalogBrowser() {
       const browser = el("honorCatalogBrowser"); if (!browser) return;
       const picker = el("honorBrowseSchool"), view = el("honorBrowseView"), selected = picker.value, catalog = state.honorCatalog;
       const schools = catalog.filter(row => row.type === "school"), dedications = catalog.filter(row => row.type === "dedication");
       picker.innerHTML = '<option value="">選択してください</option>' + catalogBrowseOptions(schools.map(row => ({ value:row.id, name:row.name, source:row.source, group:row.browseGroup }))) + (dedications.length ? '<option value="@dedication">専用化</option>' : '');
-      picker.disabled = !catalog.length;
-      if ([...picker.options].some(option => option.value === selected)) picker.value = selected;
+      selectCatalogBrowseEntry(picker, selected);
       if (!browser.open) { view.innerHTML = ""; return; }
       if (!catalog.length) { view.innerHTML = '<p class="hint">CSVが未登録です。</p>'; return; }
       if (picker.value === "@dedication") { view.innerHTML = dedications.map(row => honorCatalogReadRow(row)).join(""); return; }
@@ -7080,13 +7180,12 @@
       const browser = el("generalSkillCatalogBrowser"); if (!browser) return;
       const picker = el("generalSkillBrowsePicker"), view = el("generalSkillBrowseView"), selected = picker.value, catalog = state.generalSkillCatalog;
       picker.innerHTML = '<option value="">選択してください</option>' + catalogBrowseOptions(catalog.map(skill => ({ value:generalSkillKey(skill.name), name:skill.name, source:skill.checks.find(check => check.source)?.source || "" })));
-      picker.disabled = !catalog.length;
-      if ([...picker.options].some(option => option.value === selected)) picker.value = selected;
+      selectCatalogBrowseEntry(picker, selected);
       if (!browser.open) { view.innerHTML = ""; return; }
       if (!catalog.length) { view.innerHTML = '<p class="hint">CSVが未登録です。</p>'; return; }
       const skill = picker.value ? catalog.find(row => generalSkillKey(row.name) === picker.value) : null;
       if (!skill) { view.innerHTML = ""; return; }
-      view.innerHTML = '<div data-catalog-record="' + esc(generalSkillKey(skill.name)) + '">' + (skill.aliases.length ? '<p class="hint">別名：' + esc(skill.aliases.join(" ／ ")) + '</p>' : '') + skill.checks.map((check, index) => {
+      view.innerHTML = '<div data-catalog-record="' + esc(generalSkillKey(skill.name)) + '">' + (catalog.length === 1 ? '<h4 class="catalogReadHeading">' + esc(skill.name) + '</h4>' : '') + (skill.aliases.length ? '<p class="hint">別名：' + esc(skill.aliases.join(" ／ ")) + '</p>' : '') + skill.checks.map((check, index) => {
         const abilities = check.abilities.map(key => GENERAL_SKILL_ABILITIES[key]);
         const notes = [abilities.length > 1 ? abilities.join(" ／ ") + "から選択" : "", check.minLevel > 1 ? "Lv" + check.minLevel + "以上" : "", check.notes, [check.source, check.sourcePage ? "p." + check.sourcePage : ""].filter(Boolean).join(" ")].filter(Boolean).join(" ／ ");
         const ability = abilities.length === 1 ? abilities[0] : abilities.length ? "能力選択" : "能力未指定";
@@ -7250,12 +7349,70 @@
       const key = compact(value), group = PROCESS_NAME_ALIAS_GROUPS.find(names => names.some(name => compact(name) === key));
       return group ? compact(group[0]) : key;
     }
-    function getEquipmentProcessRank(row) {
+    function getEquipmentCatalogRankText(row) {
       if (!row || !String(row.name || "").trim()) return "";
       // カタログから追加した時点の参照値を優先。名前を変えた場合は現辞書を参照する。
       const item = row.name === row.catalogName && row.catalogDetails?.rank
         ? row.catalogDetails : getAuthoritativePriceItem(row.name);
-      return normalizeProcessRank(item?.rank);
+      return String(item?.rank ?? "").trim();
+    }
+    function getEquipmentProcessRank(row) {
+      return normalizeProcessRank(getEquipmentCatalogRankText(row));
+    }
+    function equipmentRankNameKey(row) {
+      return String(row?.name || "").normalize("NFKC").trim();
+    }
+    function equipmentCommonProcessRank(row) {
+      return getEquipmentProcessRank(row) ||
+        (row.processRankName === equipmentRankNameKey(row) ? normalizeProcessRank(row.processCommonRank) : "");
+    }
+    function processRankSelectHtml(action, value, i, p, emptyLabel, retainedLabel = "") {
+      const label = action === "equipProcessRank" ? "今回の加工ランク" : "個別の加工ランク";
+      return '<select data-action="' + action + '" data-i="' + i + '"' +
+        (p === null ? '' : ' data-p="' + p + '"') + ' aria-label="' + label + '">' +
+        (retainedLabel ? '<option value="retained" selected disabled>' + esc(retainedLabel) + '</option>' : '') +
+        [["", emptyLabel], ...PROCESS_RANKS.map(rank => [rank, rank + "ランク"])].map(([rank, text]) =>
+          '<option value="' + rank + '"' + (!retainedLabel && value === rank ? ' selected' : '') + '>' + text + '</option>').join("") + '</select>';
+    }
+    function equipmentProcessRankHtml(row, i) {
+      if (!equipmentRankNameKey(row) && !row.processes.length) return "";
+      const catalogRank = getEquipmentCatalogRankText(row), known = normalizeProcessRank(catalogRank), rank = equipmentCommonProcessRank(row);
+      return known ? '<span class="badge" title="辞書のランクを今回追加する加工に使います">' + known + 'ランク</span>'
+        : '<label class="hint equipmentRankControl">加工ランク' + processRankSelectHtml("equipProcessRank", rank, i, null, "未指定") + '</label>' +
+          (catalogRank ? ' <span class="hint needsReview" title="辞書の表記を保持し、加工に使うランクは自動判定しません">辞書表記：' + esc(catalogRank) + '</span>' : '');
+    }
+    const expandedProcessRanks = new WeakSet();
+    function processRankHtml(proc, row, i, p) {
+      const common = equipmentCommonProcessRank(row);
+      const rank = proc.rankOutput === false ? "" : normalizeProcessRank(proc.rank);
+      const special = proc.rankOutput === false || rank ? "" : String(proc.rank ?? "").trim();
+      const history = proc.sourceProcess || proc.priceFromHistory || proc.historyCovered;
+      if (history) return '<span class="hint' + (common && rank && rank !== common ? ' needsReview' : '') + '">読込時：' +
+        (rank ? rank + 'ランク' : special ? esc(special) + '（特殊表記・保持）' : 'ランク不明') + (common && rank && rank !== common ? '（共通と異なる・保持）' : '') + '</span>';
+      const inherited = proc.inheritEquipmentRank === true;
+      const retainedLabel = inherited && rank !== common ? "今回：" + (rank ? rank + "ランク" : "未指定") : "";
+      const label = inherited ? (retainedLabel || "個別設定") : rank ? "個別：" + rank + "ランク" : special ? "個別：" + esc(special) + "（特殊表記）" : "個別：ランク未確認";
+      const conflict = retainedLabel || (!inherited && Boolean(common && rank && rank !== common));
+      return '<span class="processRankControl"><button class="small" type="button" data-action="editProcessRank" data-i="' + i + '" data-p="' + p + '" aria-expanded="' +
+        expandedProcessRanks.has(proc) + '">' + label + (conflict ? '（共通と異なる）' : '') + '</button>' +
+        (expandedProcessRanks.has(proc) ? processRankSelectHtml("processRank", inherited ? "" : rank, i, p, "共通ランクを使う", retainedLabel) : '') + '</span>';
+    }
+    function syncCurrentProcessRank(proc, row, force = false) {
+      if ((!proc.inheritEquipmentRank && !force) || proc.sourceProcess || proc.priceFromHistory || proc.historyCovered || proc.nameInferred) return;
+      const rank = proc.inheritEquipmentRank ? equipmentCommonProcessRank(row) : normalizeProcessRank(proc.rank);
+      if (!force && proc.rank === rank) return;
+      const replaceNote = proc.note === (proc.rankAutoNote ?? "");
+      proc.rank = rank;
+      proc.rankOutput = Boolean(rank);
+      const definition = getProcessDefinition(proc.name, rank, row);
+      if (!proc.priceManual) { proc.price = definition?.price ?? 0; proc.priceKnown = Boolean(definition); }
+      if (replaceNote) proc.note = proc.rankAutoNote = definition?.note || "";
+      if (getEffectiveProcessStatEffects(definition).scale === "signed") syncNewProcessAdjustment(proc, row);
+    }
+    function syncEquipmentProcessRanks(row, force = false) {
+      row.processes.forEach(proc => {
+        if (proc.inheritEquipmentRank) syncCurrentProcessRank(proc, row, force);
+      });
     }
     function getDistinctProcessNames(target, weaponCategory = "", beforeProcess = null) {
       const names = [...new Set(getAvailableProcessDefinitions(target, weaponCategory, { beforeProcess }).map(d => d.name))];
@@ -7495,6 +7652,9 @@
       if (profile.kind === "item") return { profile, changes, issues };
       (row.processes || []).forEach(proc => {
         if (!processStatsEnabled(proc, row)) return;
+        if (proc.statEffectConfirmed === true && proc.name && proc.name !== "その他" && (proc.rankOutput === false || !normalizeProcessRank(proc.rank))) {
+          issues.push(proc.name + "：加工ランクが未指定のため、この補正は加算しません。"); return;
+        }
         const restriction = processMagicRestrictionMessage(proc, row);
         if (restriction) { issues.push(proc.name + "：" + restriction); return; }
         const definition = selectedProcessDefinition(proc, row);
@@ -7542,9 +7702,11 @@
     }
     function processOptionsHtml(proc, row, i, p, adjustment) {
       const attrs = 'data-i="' + i + '" data-p="' + p + '"';
-      const rank = '<label>ランク' + selectHtml(PROCESS_RANKS, proc.rank, "processRank", attrs + ' aria-label="加工ランク"') + '</label>';
-      const restriction = processMagicRestrictionMessage(proc, row);
-      const definition = selectedProcessDefinition(proc, row), parsed = getEffectiveProcessStatEffects(definition);
+      const rank = processRankHtml(proc, row, i, p);
+      const historicalUnknown = proc.rankOutput === false && (proc.sourceProcess || proc.priceFromHistory || proc.historyCovered);
+      const definition = historicalUnknown ? null : selectedProcessDefinition(proc, row);
+      const restriction = historicalUnknown ? "" : processMagicRestrictionMessage(proc, row, definition);
+      const parsed = getEffectiveProcessStatEffects(definition);
       let summary, apply = "";
       if (restriction) summary = '<span class="hint needsReview" role="status">' + esc(restriction) + '</span>';
       else if (!parsed.known && !parsed.errors.length && !definition?.statEffectsConflict) summary = '<span class="hint">数値補正：' + (parsed.mode === "none" ? 'なし（確認済み）' : parsed.mode === "reference" ? '書籍参照のみ' : '未確認') + '</span>';
@@ -7552,9 +7714,9 @@
       else {
         const factor = parsed.scale === "signed" ? Number(proc.adjustment) : parsed.scale === "count" ? toNumber(proc.count, 1) : null;
         summary = '<span class="hint processStatSummary" title="この加工を反映した場合の登録補正">' + esc(processStatEffectsSummary(definition.statEffects, factor)) + '</span>';
-        apply = '<label class="hint processApply"><input type="checkbox" data-action="processStats" ' + attrs + ' aria-label="性能に反映"' + (processStatsEnabled(proc, row) ? ' checked' : '') + '> 性能に反映</label>';
+        apply = '<label class="hint processApply"><input type="checkbox" data-action="processStats" ' + attrs + ' aria-label="今回加算" title="今回の出力で加工補正を加えます"' + (processStatsEnabled(proc, row) ? ' checked' : '') + '> 今回加算</label>';
       }
-      return '<div class="processOptions"><div class="processParameters">' + rank + (adjustment ? '<label>調整' + adjustment + '</label>' : '') + summary + '</div>' + apply + '</div>';
+      return '<div class="processOptions"><div class="processParameters">' + (adjustment ? '<label>調整' + adjustment + '</label>' : '') + summary + rank + '</div>' + apply + '</div>';
     }
     function getProcessDefinition(name, rank, target = "", weaponCategory = "") {
       if (!name || name === "その他") return null;
@@ -7585,6 +7747,12 @@
     function isProcessPriceUnresolved(proc, target) {
       return Boolean(proc.name && proc.name !== "その他" && !proc.historyCovered && !proc.priceManual &&
         !proc.priceKnown && !proc.priceFromHistory && !toNumber(proc.price, 0) && !getProcessDefinition(proc.name, proc.rank, target));
+    }
+    function processPriceWarningHtml(proc) {
+      const rank = normalizeProcessRank(proc.rank);
+      const message = rank ? rank + 'ランクの費用未登録：対象を確認し、価格を入力してください。'
+        : '費用未登録：装備行で加工ランクを選ぶか、価格を入力してください。';
+      return '<span class="processPriceWarning" role="status">' + message + '</span>';
     }
     function isMultiCountableProcess(name) {
       if (!name || name === "その他") return false;
@@ -7776,15 +7944,17 @@
         const keys = profile.kind === "weapon" ? ["requiredStrength", "accuracy", "power", "critical", "damage", "defense"] : profile.kind === "armor" ? ["requiredStrength", "evasion", "defense"] : ["requiredStrength"];
         return '<li><strong>' + esc(profile.label) + '</strong>：' + esc([profile.category, profile.usage].filter(Boolean).join("／")) + '<div>' + keys.filter(key => profile[key] !== undefined).map(key => {
           const change = changes.find(change => change.key === key);
-          return esc(PROCESS_STAT_LABELS[key]) + (profile.kind === "weapon" && key === "defense" ? '（参考・自動出力なし）' : '') + ' <span data-processed-stat="' + key + '" data-profile-id="' + esc(profile.id) + '"' + (change ? ' class="processedStat" title="基準値 ' + esc(change.before) + '／加工 ' + (change.delta > 0 ? '+' : '') + change.delta + '"' : '') + '>' + esc(profile[key] || "未登録") + '</span>';
+          return esc(PROCESS_STAT_LABELS[key]) + (profile.kind === "weapon" && key === "defense" ? '（参考・自動出力なし）' : '') + ' ' + (change ? esc(change.before) + ' → ' : '') + '<span data-processed-stat="' + key + '" data-profile-id="' + esc(profile.id) + '"' + (change ? ' class="processedStat" title="基準値 ' + esc(change.before) + '／加工 ' + (change.delta > 0 ? '+' : '') + change.delta + '"' : '') + '>' + esc(profile[key] || "未登録") + '</span>';
         }).join(' ／ ') + '</div></li>';
       }).join("");
       const issues = [...new Set(projected.flatMap(result => result.issues))];
-      return '<details class="catalogDetails" data-equipment-disclosure="profiles"><summary title="使い方ごとの性能。確認済みの加工を反映した値です">性能（加工後）' + bases.profiles.length + '形態</summary><p class="hint">基準：' + esc(bases.basis) + '。今回の加工補正を加算します。</p><ul>' + profileHtml + '</ul>' +
-        (parsed.profiles.length ? '<label><input type="checkbox" data-action="equipmentProfilesOutput" data-i="' + i + '"' + (replaceBlocked ? ' disabled' : row.applyEquipmentProfiles ? ' checked' : '') + '> ' + (row.sourcePrefix ? '辞書の性能を明示的に反映・不足形態を追加' : '全形態の基本性能をJSONへ反映') + '</label>' : '') +
+      const changed = projected.some(result => result.changes.length);
+      const status = issues.length ? "要確認" : changed ? "今回加算" : bases.basis === "読込済みの性能" ? "読込値" : "辞書値";
+      return '<details class="catalogDetails" data-equipment-disclosure="profiles"><summary>性能（' + status + '）' + bases.profiles.length + '形態</summary><p class="hint">基準：' + esc(bases.basis) + '。</p><ul>' + profileHtml + '</ul>' +
+        (!replaceBlocked && parsed.profiles.length ? '<label><input type="checkbox" data-action="equipmentProfilesOutput" data-i="' + i + '"' + (row.applyEquipmentProfiles ? ' checked' : '') + '> ' + (row.sourcePrefix ? '辞書の性能を明示的に反映・不足形態を追加' : '全形態の基本性能をJSONへ反映') + '</label>' : '') +
         (replaceBlocked ? '<p class="hint needsReview">読み込んだ形態に対応する辞書登録がないため、辞書からは反映せず元の形態・性能を保持します。</p>' : '') +
         (issues.length ? '<p class="hint needsReview" role="status">' + esc(issues.join(" ")) + '</p>' : '') +
-        '<p class="hint">元JSONの加工は再加算しません。技能・一時効果・未登録の加工順は別途確認。費用は1商品分です。</p></details>';
+        '<p class="hint">読込済みの補正は「今回加算」がOFFなら加えません。技能・一時効果・未登録の加工順は別途確認。費用は1商品分です。</p></details>';
     }
     function equipmentKindsForRow(row) {
       const profiles = equipmentProfilesForRow(row).profiles;
@@ -7865,10 +8035,11 @@
       return [base, profile.note && (total > 1 || base !== profile.note) ? profile.note : ""].filter(Boolean).join("\n");
     }
     function blankProcess(target = "武器", itemRank = "") {
-      const rank = normalizeProcessRank(itemRank) || "B";
+      const rank = normalizeProcessRank(itemRank);
       const first = getDistinctProcessNames(target).find(name => !target?.processes?.some(proc=>proc.nameInferred) || !processSelectionLimitMessage({name,rank},target,name)) || "その他";
       const definition = getProcessDefinition(first, rank, target);
-      const proc = { name: first, customName: "", rank, count: 1, price: definition?.price ?? 0, priceKnown: Boolean(definition), symbolEffectConfirmed: true, statEffectConfirmed: true, excludeCost: false, note: getProcessNote(first, rank, target) };
+      const note = definition?.note || "";
+      const proc = { name: first, customName: "", rank, rankOutput: Boolean(rank), inheritEquipmentRank: true, count: 1, price: definition?.price ?? 0, priceKnown: Boolean(definition), symbolEffectConfirmed: true, statEffectConfirmed: true, excludeCost: false, note, rankAutoNote: note };
       const effects = getEffectiveProcessStatEffects(definition);
       if (effects.known && effects.scale === "signed") proc.adjustment = 1;
       return proc;
@@ -8709,6 +8880,7 @@
       if (closeEntry) characterUrlEntryEditing = false;
       const loaded = Boolean(state.rawJson && characterBaseline);
       const open = !loaded || characterUrlEntryEditing;
+      el("openStockTargets").hidden = !stockTargetKey();
       el("loadedCharacterPanel").hidden = !loaded;
       el("characterUrlEntry").hidden = !open;
       el("characterLoadPanel").classList.toggle("isLoaded", loaded);
@@ -9009,13 +9181,15 @@
         ...state.equipment.flatMap((parent,i) => (parent.processes || []).map((row,p) => ({ row,key:"p:" + honorTargetKey(parent,"e",i) + ":" + p, parentKey:honorTargetKey(parent,"e",i), item:selectedProcessDefinition(row,parent), parentName:parent.name }))),
         ...state.accessories.flatMap((row,i) => !row.sourcePrefix || characterBaseline?.accessories?.find(before => before.sourcePrefix === row.sourcePrefix)?.name !== row.name
           ? [{ row,key:honorTargetKey(row,"a",i) }] : []),
-        ...state.consumables.map((row,i) => ({ row,key:"c:" + i })), ...state.otherSections.flatMap((section,s) => section.items.map((row,i) => ({row,key:"o:" + s + ":" + i}))) ];
+        ...state.consumables.map((row,i) => ({ row,key:"c:" + i })), ...state.otherSections.flatMap((section,s) => section.items.map((row,i) => ({row,key:"o:" + s + ":" + i, previousShopping:isPreviousShoppingRow(row,section)}))) ];
       return rows.filter(({row}) => row.name && !row.rawOnly && !row.stockOnly && !row.historyCovered && !row.excludeCost && row.sign !== 1 && row.sign !== "1" && (!row.transaction || row.transaction === "expense"));
     }
     function honorPurchaseActions() {
       const result = { actions:[], issues:[], rows:[], affectedRows:[] }, entries = honorPurchaseRows();
       const records = readHonorRecords(state.rawJson || {}).records, usedLinks = new Set(entries.map(({row}) => row.honorPayment?.link).filter(Boolean));
       for (const entry of entries) {
+        // 過去明細を今回の支払いにしない。同名品との自動対応の曖昧さを判別する候補一覧には残す。
+        if (entry.previousShopping) continue;
         const { row,key } = entry;
         const derived = row.accessoryPurchase?.option?.appliesTo ? accessoryRuleItem(row) : getAccessoryDerivedPurchaseItem(row.name);
         const item = entry.item || (row.accessoryPurchase?.option?.appliesTo ? derived : getAuthoritativePriceItem(row.name) || derived);
@@ -9023,7 +9197,6 @@
         try { rule = honorPriceRule(item); } catch(error) { result.issues.push(error.message); result.affectedRows.push(entry); continue; }
         if (!rule || rule.cost === 0) continue;
         const typed = Boolean(derived || parseAccessoryExtraSlotRules(item.extraSlotRules).rules.some(extra => extra.skill));
-        // 再読込した収支明細は新規取得ではない。装備を現在も持つかにかかわらず再消費しない。
         if (typed && row.sourceRaw && row.sourceSignature) continue;
         result.affectedRows.push(entry);
         if (!Number.isSafeInteger(Number(row.count)) || Number(row.count) < 1) { result.issues.push(row.name + "：名誉点計算の数量を確認してください"); continue; }
@@ -12968,12 +13141,12 @@
     function priceEditorHtml(row, action, attrs, kind, i, p = "") {
       const unresolved = kind === "process" && isProcessPriceUnresolved(row, state.equipment[i]);
       const quote = row.historyCovered && String(row.name || "").trim()
-        ? (kind === "process" ? getProcessDefinition(row.name, row.rank, state.equipment[i]) : getItemPriceQuote(row.name)) : null;
+        ? (kind === "process" ? (row.rankOutput === false ? null : getProcessDefinition(row.name, row.rank, state.equipment[i])) : getItemPriceQuote(row.name)) : null;
       const reference = row.historyCovered && String(row.name || "").trim()
         ? '<span class="catalogPriceReference" title="辞書の参考価格です。追加支出はありません。実際に購入した金額は収支履歴で確認してください">辞書参考 <span class="referenceAmount">' + (quote && quote.found !== false && Number.isFinite(Number(quote.price)) ? esc(quote.item ? itemPriceText(quote.item) : moneyFormat(Number(quote.price))) : "未登録") + '</span></span>' : '';
       if (row.historyCovered) return '<details class="historyPriceDetails"><summary>' + (String(row.name || "").trim() ? row.importedFromLedger === false ? '所持済み' : '履歴で管理' : '—') + '</summary><div>' + (row.importedFromLedger === false ? '追加支出なし。' : '追加支出なし。購入額は履歴へ。') + reference + purchaseCostControl(row, kind, i, p) + '</div></details>';
       const price = inputHtml(unresolved ? "" : row.price, action, attrs + (unresolved ? ' placeholder="未登録" aria-label="加工費（未登録）"' : ''), "number");
-      return '<div class="priceEditor">' + price + purchaseCostControl(row, kind, i, p) + '</div>' + accountingStatusHtml(row, kind, i, p) + (unresolved ? '<span class="processPriceWarning" role="status">費用未登録：加工名・ランク・対象を確認。価格を入力してください。</span>' : '');
+      return '<div class="priceEditor">' + price + purchaseCostControl(row, kind, i, p) + '</div>' + accountingStatusHtml(row, kind, i, p) + (unresolved ? processPriceWarningHtml(row) : '');
     }
     function accountingStatusText(row) {
       if (row.historyCovered || row.stockOnly) return "";
@@ -13020,10 +13193,9 @@
       return Boolean(cleared && row.type === cleared.previous.type && row.typeManual === cleared.typeManual && !editableRowHasContent(row) &&
         !row.processes.length && !row.honorOwn && !row.priceManual && !row.excludeCost);
     }
-    function equipmentCompactProcessText(row, rank) {
-      const count = row.processes.length, shownRank = row.name && rank;
-      if (!count) return shownRank ? rank + "ランク" : "";
-      return "加工" + count + "件" + (shownRank ? "・" + rank : "");
+    function equipmentCompactProcessText(row) {
+      const rank = getEquipmentProcessRank(row), count = row.processes.length;
+      return count ? "加工" + count + "件" + (rank ? "・" + rank : "") : rank ? rank + "ランク" : "";
     }
     function rememberEquipmentDisclosures(tr, row) {
       if (tr && row && tr.querySelector('.equipmentExtras')) equipmentDisclosureViews.set(row, [...tr.querySelectorAll('.equipmentExtras > details')].map(details => details.open));
@@ -13038,14 +13210,13 @@
       [...tbody.children].forEach(tr => rememberEquipmentDisclosures(tr, tr._equipmentRow));
       tbody.innerHTML = "";
       state.equipment.forEach((row, i) => {
-        const itemRank = getEquipmentProcessRank(row);
-        const compactProcess = equipmentCompactProcessText(row, itemRank);
+        const compactProcess = equipmentCompactProcessText(row);
         const tr = document.createElement("tr");
         tr._equipmentRow = row;
         tr.className = costRowClass(row);
         tr.innerHTML =
           td("種別", equipmentTypeCellHtml(row, i)) +
-          td("アイテム名", `<div class="stack equipmentNameCell"><div class="equipmentNameLine">${rowNameInputHtml(row, "equipField", `data-i="${i}" data-key="name"`, "equipment", i)}<div class="toolbar equipmentToolbar"><button class="small" type="button" data-action="addProcess" data-i="${i}">加工を追加</button>${row.processes.length ? '<span class="badge equipmentProcessCount">加工' + row.processes.length + '件</span>' : ''}<span class="badge equipmentRank"${row.name && itemRank ? '' : ' hidden'} title="加工を追加するときの初期ランク。未登録ならBから選択できます。">${itemRank ? esc(itemRank) + 'ランク' : ''}</span><span class="badge equipmentCompactProcessBadge"${compactProcess ? '' : ' hidden'} title="加工の件数と、加工追加時の初期ランク">${esc(compactProcess)}</span><span class="badge equipmentNameCorrection"${equipmentNameCorrection(row) ? '' : ' hidden'} title="読み込んだ装備の性能・購入履歴を維持します。別の品は行追加、買い直す場合は取消後に入力してください。">名称訂正・支出なし</span></div></div><div class="equipmentExtras">${row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : ''}${equipmentProfilesControlHtml(row, i)}${catalogRowDetailsHtml(row)}</div></div>`, "", 2) +
+          td("アイテム名", `<div class="stack equipmentNameCell"><div class="equipmentNameLine">${rowNameInputHtml(row, "equipField", `data-i="${i}" data-key="name"`, "equipment", i)}<div class="toolbar equipmentToolbar"><button class="small" type="button" data-action="addProcess" data-i="${i}">加工を追加</button>${row.processes.length ? '<span class="badge equipmentProcessCount">加工' + row.processes.length + '件</span>' : ''}<span class="equipmentRank">${equipmentProcessRankHtml(row, i)}</span><span class="badge equipmentCompactProcessBadge"${compactProcess ? '' : ' hidden'} title="加工の件数と、辞書に登録されたランク">${esc(compactProcess)}</span><span class="badge equipmentNameCorrection"${equipmentNameCorrection(row) ? '' : ' hidden'} title="読み込んだ装備の性能・購入履歴を維持します。別の品は行追加、買い直す場合は取消後に入力してください。">名称訂正・支出なし</span></div></div><div class="equipmentExtras">${row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : ''}${equipmentProfilesControlHtml(row, i)}${catalogRowDetailsHtml(row)}</div></div>`, "", 2) +
           td("専用", '<span data-inline-dedication="e" data-i="' + i + '">' + inlineDedicationControlHtml(row,"e",i) + '</span>', "dedicationCell") +
           td("価格", priceEditorHtml(row, "equipField", `data-i="${i}" data-key="price"`, "equipment", i)) +
           td("数量", inputHtml(row.count, "equipField", `data-i="${i}" data-key="count" min="1"`, "number")) +
@@ -13054,18 +13225,23 @@
         tbody.appendChild(tr);
         restoreEquipmentDisclosures(tr, row);
 
-        row.processes.forEach((proc, p) => {
+        row.processes.forEach((proc, p) => tbody.appendChild(renderEquipmentProcessRow(row, proc, i, p)));
+      });
+    }
+    function renderEquipmentProcessRow(row, proc, i, p) {
           const sub = document.createElement("tr");
           sub._equipmentRow = row;
+          sub._processRow = proc;
           sub.className = "subRow " + costRowClass(proc);
           const nameAffixControl = processNameAffixControlHtml(proc, row, i, p);
           if (proc.nameInferred) {
-            const rankText = proc.nameInferredRankUnknown ? "ランク未確認" : "ランク " + esc(proc.rank);
+            const common = equipmentCommonProcessRank(row);
+            const rankText = proc.nameInferredRankUnknown ? "ランク未確認" : "ランク " + esc(proc.rank) +
+              (common && proc.rank !== common ? "（共通と異なる・保持）" : "");
             sub.innerHTML = td("種別", '<div class="partMark">┗ 加工</div>') +
               td("アイテム名", '<div class="stack"><span>' + esc(proc.name) + '</span><span class="hint">名称から判別・計上なし ／ ' + rankText + '</span>' + nameAffixControl + '</div>', "", 2) + td("専用", "", "dedicationCell") +
               td("価格", '<span class="hint">計上なし</span>') + td("数量", '—') + entryNoteAndActions("メモ", "");
-            tbody.appendChild(sub);
-            return;
+            return sub;
           }
           const adjustment = processAdjustmentHtml(proc, row, i, p);
           const editableCount = !adjustment && isMultiCountableProcess(proc.name) && !parseProcessChoices(getProcessDefinition(proc.name,proc.rank,row)?.processChoices).known;
@@ -13079,11 +13255,9 @@
             td("数量", countControl) +
             entryNoteAndActions("メモ", inputHtml(proc.note, "processField", `data-i="${i}" data-p="${p}" data-key="note"`),
               `<button class="small danger deleteBtn" type="button" data-action="removeProcess" data-i="${i}" data-p="${p}" aria-label="この加工を削除" title="この加工を削除">削除</button>`);
-          tbody.appendChild(sub);
-        });
-      });
+          return sub;
     }
-    function refreshEquipmentRowPresentation(row, changedCount = null) {
+    function refreshEquipmentRowPresentation(row, changedCount = null, refreshRanks = false) {
       const i = state.equipment.indexOf(row);
       const tr = [...el("equipmentTable").querySelector("tbody").children].find(node => node._equipmentRow === row && !node.classList.contains("subRow"));
       if (i < 0 || !tr) return;
@@ -13093,10 +13267,14 @@
       if (basis) basis.hidden = kinds.length < 2;
       const select = tr.querySelector('[data-action="equipType"]');
       if (select) select.value = row.type;
-      const rank = tr.querySelector(".equipmentRank"), itemRank = getEquipmentProcessRank(row);
-      if (rank) { rank.textContent = itemRank ? itemRank + "ランク" : ""; rank.hidden = !row.name || !itemRank; }
+      const rank = tr.querySelector(".equipmentRank");
+      if (rank) {
+        const html = equipmentProcessRankHtml(row, i);
+        if (rank._rankHtml !== html) { rank.innerHTML = html; rank._rankHtml = html; }
+        rank.hidden = !html;
+      }
       const compactProcess = tr.querySelector(".equipmentCompactProcessBadge");
-      if (compactProcess) { compactProcess.textContent = equipmentCompactProcessText(row, itemRank); compactProcess.hidden = !compactProcess.textContent; }
+      if (compactProcess) { compactProcess.textContent = equipmentCompactProcessText(row); compactProcess.hidden = !compactProcess.textContent; }
       const correction = tr.querySelector(".equipmentNameCorrection");
       if (correction) correction.hidden = !equipmentNameCorrection(row);
       refreshEquipmentClearButtons(tr, row);
@@ -13107,6 +13285,11 @@
       if (extras) extras.innerHTML = (row.equipmentProfileWarning ? '<p class="hint needsReview">' + esc(row.equipmentProfileWarning) + '</p>' : '') + equipmentProfilesControlHtml(row, i) + catalogRowDetailsHtml(row);
       restoreEquipmentDisclosures(tr, row);
       [...tr.parentElement.children].filter(node => node._equipmentRow === row && node.classList.contains("subRow")).forEach(sub => {
+        if (refreshRanks && sub._processRow) {
+          const p = row.processes.indexOf(sub._processRow);
+          if (p >= 0) sub.replaceWith(renderEquipmentProcessRow(row, sub._processRow, i, p));
+          return;
+        }
         const select = sub.querySelector('[data-action="processName"]'), p = Number(select?.dataset.p);
         const proc = row.processes[p];
         if (!select || !proc) return;
@@ -13579,7 +13762,7 @@
           td("価格", (row.stockOnly ? '<span class="priceState" title="現在の所持数だけを管理し、支出には加えません">所持数のみ</span>' : inputHtml(row.price, "consumableField", `data-i="${i}" data-key="price"`, "number")) + accountingStatusHtml(row, "consumable", i)) +
           td(row.stockOnly ? "現在数" : "数量", inputHtml(row.count, "consumableField", `data-i="${i}" data-key="count" min="${row.stockOnly ? 0 : 1}" step="1" title="${row.stockOnly ? "現在数の訂正・支出なし" : "この行の購入数量"}"`, "number")) +
           td("メモ", inputHtml(row.note, "consumableField", `data-i="${i}" data-key="note"`)) +
-          td("", `<div class="stockActions"><button type="button" class="small" data-action="restockConsumable" data-i="${i}">買い足す</button><button class="small danger deleteBtn" type="button" data-action="removeConsumable" data-i="${i}">削除</button></div>`, "mobileNoLabel deleteCell");
+          td("", `<div class="stockActions"><button type="button" class="small" data-action="restockConsumable" ${String(row.name || "").trim() ? "" : "hidden"} data-i="${i}">買い足す</button><button class="small danger deleteBtn" type="button" data-action="removeConsumable" data-i="${i}">削除</button></div>`, "mobileNoLabel deleteCell");
         tbody.appendChild(tr);
       });
     }
@@ -14471,6 +14654,7 @@
         const selectedItem = getSelectedItem();
         inferEquipmentTypeFromSuggestion(state.equipment[i], selectedItem);
         attachEquipmentProfiles(state.equipment[i], selectedItem);
+        syncEquipmentProcessRanks(state.equipment[i], true);
         if (!isRowPriceProtected(state.equipment[i])) applyPriceQuoteToRow(state.equipment[i], suggestionQuote);
       } else if (action === "accessoryField") {
         detachAccessoryPurchaseForName(state.accessories[i], name);
@@ -14644,7 +14828,9 @@
         const unresolved = row.processes.filter(proc => isProcessPriceUnresolved(proc, row));
         row.type = value;
         row.typeManual = true;
+        syncEquipmentProcessRanks(row, true);
         unresolved.forEach(proc => {
+          if (proc.inheritEquipmentRank) return;
           const def = getProcessDefinition(proc.name, proc.rank, row);
           if (def) { proc.price = def.price; if (!proc.note) proc.note = def.note || ""; }
         });
@@ -14672,8 +14858,20 @@
             delete row.catalogName; delete row.catalogCategory; delete row.catalogDetails;
             delete row.applyEquipmentProfiles; delete row.equipmentGroupId;
           }
-          refreshEquipmentRowPresentation(row);
+          syncEquipmentProcessRanks(row, true);
+          refreshEquipmentRowPresentation(row, null, true);
         }
+      }
+      if (action === "equipProcessRank") {
+        if (!commit) return;
+        const row = state.equipment[i];
+        if (!row || getEquipmentProcessRank(row)) return;
+        row.processRankName = equipmentRankNameKey(row);
+        row.processCommonRank = normalizeProcessRank(value);
+        syncEquipmentProcessRanks(row);
+        refreshEquipmentRowPresentation(row, null, true);
+        el("equipmentTable").querySelector('[data-action="equipProcessRank"][data-i="' + i + '"]')?.focus({preventScroll:true});
+        generateOutputs(); return;
       }
       if (action === "equipmentProfilesOutput") {
         if (!commit) return;
@@ -14696,27 +14894,29 @@
         proc.symbolEffectConfirmed = true;
         if (!proc.sourceProcess) proc.statEffectConfirmed = true;
         proc.customName = "";
-        if (!proc.rankManual) proc.rank = getEquipmentProcessRank(row) || proc.rank || "B";
-        proc.rankOutput = true;
+        if (proc.inheritEquipmentRank) {
+          proc.rank = equipmentCommonProcessRank(row);
+          proc.rankOutput = Boolean(proc.rank);
+        }
         proc.count = isMultiCountableProcess(value) ? Math.min(proc.count || 1, getMaxProcessCount(value)) : 1;
         proc.priceManual = false; proc.priceFromHistory = false;
         const definition = getProcessDefinition(proc.name, proc.rank, row);
         proc.price = definition?.price ?? 0; proc.priceKnown = Boolean(definition);
-        proc.note = getProcessNote(proc.name, proc.rank, row);
+        proc.note = proc.rankAutoNote = definition?.note || "";
         syncNewProcessAdjustment(proc, row);
         renderAll(); generateOutputs(); return;
       }
       if (action === "processRank") {
+        if (!commit || value === "retained") return;
         const row = state.equipment[i], proc = row.processes[p];
-        proc.rank = value;
-        proc.rankManual = true;
-        proc.rankOutput = true;
-        proc.priceManual = false; proc.priceFromHistory = false;
-        const definition = getProcessDefinition(proc.name, proc.rank, row);
-        proc.price = definition?.price ?? 0; proc.priceKnown = Boolean(definition);
-        proc.note = getProcessNote(proc.name, proc.rank, row);
-        if (!proc.sourceProcess || proc.adjustment !== undefined) syncNewProcessAdjustment(proc, row);
-        renderAll(); generateOutputs(); return;
+        if (proc.sourceProcess || proc.priceFromHistory || proc.historyCovered) return;
+        proc.inheritEquipmentRank = !normalizeProcessRank(value);
+        proc.rankManual = !proc.inheritEquipmentRank;
+        if (!proc.inheritEquipmentRank) proc.rank = normalizeProcessRank(value);
+        syncCurrentProcessRank(proc, row, true);
+        refreshEquipmentRowPresentation(row, null, true);
+        el("equipmentTable").querySelector('[data-action="processRank"][data-i="' + i + '"][data-p="' + p + '"]')?.focus({preventScroll:true});
+        generateOutputs(); return;
       }
       if (action === "processAdjustment") {
         if (!commit) return;
@@ -14771,7 +14971,7 @@
             target.placeholder = ""; target.removeAttribute("aria-label");
             if (isProcessPriceUnresolved(proc, state.equipment[i])) {
               target.placeholder = "未登録";
-              cell.insertAdjacentHTML("beforeend", '<span class="processPriceWarning" role="status">費用未登録：加工名・ランク・対象を確認。価格を入力してください。</span>');
+              cell.insertAdjacentHTML("beforeend", processPriceWarningHtml(proc));
             }
           }
         }
@@ -14853,6 +15053,8 @@
         if (key === "name") {
           applyPresetCandidateToRow(state.consumables[i], "consumable");
           syncVisibleRowPrice(target, state.consumables[i]);
+          const restock = target.closest("tr")?.querySelector('[data-action="restockConsumable"]');
+          if (restock) restock.hidden = !String(state.consumables[i].name || "").trim();
         }
         if (key === "name" && commit) {
           commitRowItemName(state.consumables[i], target);
@@ -15370,9 +15572,19 @@
         return;
       }
       if (action === "addProcess") {
-        const row = state.equipment[i], proc = blankProcess(row, getEquipmentProcessRank(row)), limit = processSelectionLimitMessage(proc, row);
+        const row = state.equipment[i], proc = blankProcess(row, equipmentCommonProcessRank(row)), limit = processSelectionLimitMessage(proc, row);
         if (limit) { showToast(limit); return; }
         row.processes.push(proc);
+      }
+      if (action === "editProcessRank") {
+        const row = state.equipment[i], proc = row?.processes[p];
+        if (!proc || proc.sourceProcess || proc.priceFromHistory || proc.historyCovered) return;
+        if (expandedProcessRanks.has(proc)) expandedProcessRanks.delete(proc); else expandedProcessRanks.add(proc);
+        const control = t.closest(".processRankControl");
+        control.outerHTML = processRankHtml(proc, row, i, p);
+        const next = el("equipmentTable").querySelector('[data-action="' + (expandedProcessRanks.has(proc) ? "processRank" : "editProcessRank") + '"][data-i="' + i + '"][data-p="' + p + '"]');
+        next?.focus({preventScroll:true});
+        return;
       }
       if (action === "clearEquipment" || action === "undoClearEquipment") {
         const clearing = action === "clearEquipment";
@@ -17832,10 +18044,11 @@ function formatBuff(entry) {
   return `${targets} ${entry.name} ${effects}${duration}`;
 }
 
-function formatPrivateSummary(result) {
+function formatPrivateSummary(result, missingRows = 0) {
   const lines = [];
-  const unknownMP = result.rows.some(row => row.mp === null);
-  if (result.mp || unknownMP) lines.push(`消費MP${result.mp}${unknownMP ? '＋未確定分' : ''}`);
+  const unknownMP = missingRows > 0 || result.rows.some(row => row.mp === null);
+  if (result.mp) lines.push(`消費MP${result.mp}${unknownMP ? '＋未確定分' : ''}`);
+  else if (unknownMP) lines.push('消費MP未確定');
   if (result.hp) lines.push(`消費HP${result.hp}`);
   if (result.unresolved.includes('消費HPが未確定です。')) lines.push('消費HPに未確定分があります。');
   for (const dice of result.dice) lines.push(`${dice.name} 消費HP${formatDice(dice)}`);
@@ -18093,6 +18306,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   const sessions = new Map();
   const presets = new Map();
   const openRowSettings = new WeakSet();
+  const compact = adapters.compactWorkbench === true;
+  let quickRow, mpTotal, previewSize, previewObserver, fullPreview = false;
   let selected, pc, session, draft, catalog = new Map();
   let markedReduction;
   let spells = [], spellsState = 'idle', selectedPreset = '', copying = false;
@@ -18244,6 +18459,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     for (const message of [status, candidateStatus, presetStatus]) tell('', message);
   }
   function setDraft() {
+    quickRow = undefined;
     draft = session[session.prep ? 'prepDraft' : 'turnDraft'];
     selectedPreset = '';
     candidateQuery = '';
@@ -18365,6 +18581,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       draft.rows.splice(after, 0, row);
     }
     else draft.rows.push(row);
+    if (compact) quickRow = row;
     clearFeedback();
     drawSelection();
     refreshOutput();
@@ -18622,17 +18839,34 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const controls = element('div', undefined, 'dc-row-fields');
     controls.id = `${root.id}-row-settings-${index + 1}`;
     controls.hidden = !openRowSettings.has(row);
-    const settings = button('設定', () => {
-      controls.hidden = !controls.hidden;
-      settings.setAttribute('aria-expanded', String(!controls.hidden));
-      if (controls.hidden) openRowSettings.delete(row);
-      else openRowSettings.add(row);
+    const rowName = rowTitle.querySelector('strong');
+    let more;
+    function syncSettings() {
+      const full = openRowSettings.has(row);
+      const quick = compact && quickRow === row;
+      controls.hidden = !full;
+      settings.setAttribute('aria-expanded', String(full || quick));
+      if (compact) card.classList.toggle('dc-editing', full || quick);
+      if (more) more.hidden = !quick || full;
+    }
+    const settings = button(compact ? undefined : '設定', () => {
+      if (openRowSettings.has(row) || (compact && quickRow === row)) {
+        openRowSettings.delete(row);
+        if (compact && quickRow === row) quickRow = undefined;
+        if (compact && openTargets?.row === row) openTargets.close();
+      } else openRowSettings.add(row);
+      syncSettings();
     }, 'quiet dc-row-settings');
     settings.setAttribute('aria-label', `${index + 1}行目の${item?.name || row.name || '技'}の設定`);
     settings.setAttribute('aria-controls', controls.id);
-    settings.setAttribute('aria-expanded', String(!controls.hidden));
     settings.dataset.dcControl = 'settings';
-    rowTitle.append(settings);
+    if (compact) {
+      settings.classList.add('dc-row-name-toggle');
+      rowName.replaceWith(settings);
+      const triangle = element('span', '', 'dc-row-toggle-mark');
+      triangle.setAttribute('aria-hidden', 'true');
+      settings.append(triangle, rowName);
+    } else rowTitle.append(settings);
     const remove = button('削除', () => {
       draft.rows.splice(index, 1);
       clearFeedback();
@@ -18642,6 +18876,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     actions.append(remove);
     if (!item) {
       card.append(controls);
+      syncSettings();
       return;
     }
     function numberField(key, label, min, max, parent = controls) {
@@ -18652,7 +18887,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       input.min = min;
       if (max != null) input.max = max;
       input.value = row[key] ?? '';
-      if (key === 'count') input.placeholder = '1';
+      if (key === 'count') input.placeholder = label === '対象数' ? '自動' : '1';
       input.addEventListener('input', () => rowContext.update({ [key]: input.value && input.validity.valid ? input.valueAsNumber : undefined }));
       field.append(input);
       parent.append(field);
@@ -18715,6 +18950,24 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     details.dataset.dcResourceDetails = '';
     controls.append(details);
     card.append(controls, note);
+    if (compact) {
+      const basic = [...body.children].filter(field => field !== rowTitle);
+      for (const [position, field] of basic.entries()) field.id = `${controls.id}-basic-${position + 1}`;
+      settings.setAttribute('aria-controls', [controls.id, ...basic.map(field => field.id)].join(' '));
+      if (quickRow === row && !body.querySelector('input, .dc-detail select, .dc-potion-recovery')) quickRow = undefined;
+      if (controls.children.length > 1 || effective.notes?.length || effective.note) {
+        more = button('詳細', () => {
+          if (quickRow === row) quickRow = undefined;
+          openRowSettings.add(row);
+          syncSettings();
+          (controls.querySelector('input:not(:disabled), select:not(:disabled), button:not(:disabled)') || settings).focus();
+        }, 'quiet dc-row-more');
+        more.setAttribute('aria-label', `${index + 1}行目の${item.name}の詳細設定`);
+        more.setAttribute('aria-controls', controls.id);
+        rowTitle.append(more);
+      }
+    }
+    syncSettings();
   }
   function drawSelection(changedIds) {
     if (openTargets && (!changedIds || changedIds.has(openTargets.row.id))) openTargets.close();
@@ -18806,11 +19059,16 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         body.append(targets);
       }
       drawRowOptions(card, body, rowTitle, actions, row, item, effective, fixedTarget, index);
+      if (compact) {
+        const summary = element('span', '', 'dc-row-summary dc-muted');
+        rowTitle.append(summary);
+      }
       if (changedIds) selection.children[index].replaceWith(card);
       else selection.append(card);
     }
   }
   function addTargetPicker(card, controls, input, row, index, actionName) {
+    let pendingUndo;
     const panel = element('div', undefined, 'dc-target-choices');
     panel.id = `${root.id}-target-choices-${index + 1}`;
     panel.hidden = true;
@@ -18829,6 +19087,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     trigger.setAttribute('aria-controls', panel.id);
     controls.append(trigger);
     card.append(panel);
+    card.addEventListener('input', event => {
+      if (!pendingUndo || (event.target !== input && !event.target.matches('.dc-count input'))) return;
+      pendingUndo.remove();
+      pendingUndo = undefined;
+    });
 
     function close() {
       panel.hidden = true;
@@ -18839,20 +19102,91 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const selected = targetParts(input.value);
       const pool = new Set(['自分', ...targetRoster(), ...session.recent]);
       const names = new Set([...Array.from(pool).slice(0, 40), ...selected]);
-      const active = panel.contains(doc.activeElement) ? doc.activeElement.textContent : null;
+      const active = panel.contains(doc.activeElement) ? doc.activeElement : null;
       panel.replaceChildren();
+      // A bulk selection uses the saved party only, not encounter or recent names.
+      const targetKey = name => oneLine(name).normalize('NFKC');
+      const self = targetKey(pc.name);
+      const selfAlias = name => {
+        const key = targetKey(name);
+        return key === '自分' || key === self;
+      };
+      const sameTarget = (a, b) => a === b || (selfAlias(a) && selfAlias(b));
+      const seen = new Set(['自分', self]);
+      const party = ['自分'];
+      for (const name of savedTargets.map(oneLine).filter(Boolean)) {
+        const key = targetKey(name);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        party.push(name);
+      }
+      if (party.length > 1 && row.timing !== 'move' && !catalog.get(row.id)?.movement) {
+        const all = button(`味方全員（${party.length}人）`, () => {
+          const nextTarget = party.join('、');
+          const item = catalog.get(row.id);
+          const countInput = card.querySelector('.dc-count input');
+          const resetCount = countInput && item && resolve(row, item).countLabel === '対象数';
+          if (!pendingUndo && (input.value !== nextTarget || (resetCount && countInput.value))) {
+            const oldTarget = { had: Object.hasOwn(row, 'target'), value: row.target, input: input.value };
+            const oldCount = resetCount ? { had: Object.hasOwn(row, 'count'), value: row.count,
+              input: countInput.value, placeholder: countInput.placeholder } : null;
+            pendingUndo = button('対象を戻す', () => {
+              if (oldTarget.had) row.target = oldTarget.value;
+              else delete row.target;
+              input.value = oldTarget.input;
+              if (oldCount) {
+                if (oldCount.had) row.count = oldCount.value;
+                else delete row.count;
+                countInput.value = oldCount.input;
+                countInput.placeholder = oldCount.placeholder;
+              }
+              pendingUndo = undefined;
+              refresh();
+              refreshOutput();
+              (panel.querySelector('.dc-target-all') || trigger).focus({ preventScroll: true });
+            }, 'quiet dc-target-undo');
+          }
+          input.value = row.target = nextTarget;
+          if (resetCount) {
+            // Use the replacement names as the count, including after individual removals.
+            // Part counts, use counts and manually fixed final MP are separate settings.
+            delete row.count;
+            countInput.value = '';
+            countInput.placeholder = '自動';
+          }
+          refresh();
+          refreshOutput();
+        }, 'quiet dc-target-all');
+        all.title = '対象を自分と「いつもの味方」に置き換え、対象数は名前から数え直します';
+        panel.append(all);
+        if (active?.classList.contains('dc-target-all')) all.focus({ preventScroll: true });
+      }
+      if (pendingUndo) {
+        panel.append(pendingUndo);
+        if (active === pendingUndo) pendingUndo.focus({ preventScroll: true });
+      }
+      const choices = new Map();
+      const pressChoices = targets => {
+        for (const [name, choice] of choices) {
+          choice.setAttribute('aria-pressed', String(targets.some(target => sameTarget(target, name))));
+        }
+      };
       for (const name of names) {
         const choice = button(name, () => {
           const current = targetParts(input.value);
-          const next = current.includes(name) ? current.filter(target => target !== name) : [...current, name];
+          const next = current.some(target => sameTarget(target, name))
+            ? current.filter(target => !sameTarget(target, name)) : [...current, name];
           input.value = row.target = next.join('、');
-          choice.setAttribute('aria-pressed', String(next.includes(name)));
+          pendingUndo?.remove();
+          pendingUndo = undefined;
+          pressChoices(next);
           refreshOutput();
         }, 'quiet dc-target-choice');
-        choice.setAttribute('aria-pressed', String(selected.includes(name)));
+        choices.set(name, choice);
         panel.append(choice);
-        if (name === active) choice.focus({ preventScroll: true });
+        if (active?.classList.contains('dc-target-choice') && name === active.textContent) choice.focus({ preventScroll: true });
       }
+      pressChoices(selected);
     }
     panel.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -18890,14 +19224,29 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const result = resolve(row, item);
         evaluations.set(row, result);
         const card = selection.children[index];
+        if (compact) {
+          const caption = card?.querySelector('.dc-row-summary');
+          const declaredTarget = item.potionMasterUse ? '自身' : (fixedSpellTarget(item, result) || manualTarget(row, item, result));
+          const chosen = targetParts(declaredTarget);
+          const target = chosen.length > 2 ? '対象' + chosen.length + '件' : chosen.join('、');
+          const fallback = card?.querySelector('.dc-target') && !item.movement ? '対象未入力' : '';
+          if (caption) {
+            caption.textContent = [target || fallback, item.cards && row.rank, item.custom && row.actionName,
+              row.distance && row.distance + (item.movement?.unit || ''), row.count > 1 && result.countLabel && result.countLabel + row.count,
+              row.extensions?.length && '拡張' + row.extensions.length].filter(Boolean).join(' · ');
+            caption.title = chosen.join('、');
+          }
+        }
         const markedLabel = markedReduction && `《${markedReduction.name}》`;
         const markedNote = markedLabel && result.notes?.find(message => message.startsWith(markedLabel));
         const hint = card?.querySelector('[data-dc-resource-note]');
         if (hint) {
-          const messages = [formatMPCharge(result), markedNote?.replace(markedLabel, markedReduction.shortLabel),
+          const charge = formatMPCharge(result);
+          const messages = [compact && charge && result.multiplier > 1 && result.mpUnit != null ? charge + '＝' + result.mp : charge, markedNote?.replace(markedLabel, markedReduction.shortLabel),
             ...(result.issues || []), ...(result.unresolved || [])].filter(Boolean);
           hint.textContent = [...new Set(messages)].join('、');
           hint.hidden = !messages.length;
+          if (compact) hint.classList.toggle('dc-warning', Boolean(result.issues?.length || result.unresolved?.length));
         }
         const details = card?.querySelector('[data-dc-resource-details]');
         if (details) {
@@ -18925,7 +19274,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const value = formatDeclaration(draft.rows, catalog, { resolve: row => evaluations.get(row), showMP: draft.showMP === true });
     if (output.value !== value) {
       output.value = value;
-      output.rows = Math.min(8, Math.max(3, value.split('\n').length));
+    }
+    const lineCount = value ? value.split('\n').length : 0;
+    if (!lineCount) fullPreview = false;
+    output.rows = compact ? (fullPreview ? Math.max(3, lineCount) : 3) : Math.min(8, Math.max(3, lineCount));
+    if (previewSize) {
+      output.classList.toggle('dc-preview-expanded', fullPreview);
+      updatePreviewToggle();
+      previewSize.textContent = fullPreview ? '短く表示' : '全文（' + lineCount + '行）';
+      previewSize.setAttribute('aria-expanded', String(fullPreview));
     }
     copyButton.disabled = !output.value || Boolean(problem) || copying;
     newButton.disabled = !draft.rows.length;
@@ -18933,10 +19290,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     mpScope.value = draft.mpDiscountScope || '';
     refreshSeals();
     const summary = summarizeEvaluations([...evaluations.values()]);
-    privateOutput.textContent = formatPrivateSummary(summary);
+    if (mpTotal) {
+      const unknown = draft.rows.length - evaluations.size + summary.rows.filter(entry => entry.mp === null).length;
+      mpTotal.textContent = unknown ? (summary.mp ? '消費MP ' + summary.mp + '＋未確定' : '消費MP 未確定') + '（' + unknown + '件）' : '消費MP ' + summary.mp;
+      mpTotal.classList.toggle('dc-warning', unknown > 0);
+    }
+    privateOutput.textContent = formatPrivateSummary(summary, compact ? draft.rows.length - evaluations.size : 0);
     privateOutput.parentElement.hidden = !privateOutput.textContent;
     hpOutput.value = formatIndependentHPRoll(summary);
     hpCopy.parentElement.hidden = !hpOutput.value;
+  }
+  function updatePreviewToggle() {
+    if (previewSize) previewSize.hidden = !fullPreview && (!output.value ||
+      (output.rows >= output.value.split('\n').length && output.scrollHeight <= output.clientHeight + 1));
   }
   function refresh() {
     if (!pc || !output?.isConnected) return;
@@ -18966,7 +19332,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     name.setAttribute('aria-label', 'プリセット名');
     name.maxLength = 80;
     function updateButtons() {
-      load.disabled = remove.disabled = !picker.value;
+      load.disabled = remove.disabled = exportPreset.disabled = !picker.value;
       save.textContent = forMode.some(p => p.name === oneLine(name.value)) ? 'プリセットを上書き' : 'プリセットを保存';
     }
     const save = button('プリセットを保存', () => {
@@ -19049,6 +19415,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       link.click();
       view.setTimeout(() => view.URL.revokeObjectURL(href), 1000);
     });
+    exportPreset.hidden = !forMode.length;
     const file = element('input');
     file.type = 'file';
     file.accept = 'application/json,.json';
@@ -19189,7 +19556,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (markedReduction) refreshOutput();
     });
     updateSummary();
-    box.append(summary, element('p', '名前は空白・読点・カンマで区切ります。いつもの味方を空にして保存すると、登録を解除できます。', 'dc-muted'),
+    box.append(summary);
+    const fields = compact ? element('div', undefined, 'dc-tool-drawer') : box;
+    if (compact) box.append(fields);
+    fields.append(element('p', '名前は空白・読点・カンマで区切ります。いつもの味方を空にして保存すると、登録を解除できます。', 'dc-muted'),
       savedLabel, save, temporaryLabel, message);
     return box;
   }
@@ -19200,10 +19570,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const existing = titlebar && root.contains(titlebar);
     root.classList.add('declaration-composer');
     if (!pc) {
+      previewObserver?.disconnect();
       root.replaceChildren();
       return;
     }
     if (existing && previousPC === pc) return;
+    previewObserver?.disconnect();
+    fullPreview = false;
     if (!sessions.has(selected)) sessions.set(selected, restoreSession(selected));
     const nextSession = sessions.get(selected);
     const changedPC = session !== nextSession;
@@ -19214,7 +19587,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     candidates = element('div', undefined, 'dc-candidates');
     candidateStatus = feedback();
     selection = element('ol', undefined, 'dc-selection');
-    const selectedSection = element('section', undefined, 'dc-panel');
+    const selectedSection = element('section', undefined, 'dc-panel dc-chosen');
     selectedHeading = element('h3', '選んだ技');
     selectedHeading.setAttribute('aria-live', 'polite');
     const targetBox = targetSettings();
@@ -19237,14 +19610,37 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       draft.annaContinues = checked;
       refreshOutput();
     });
-    sealBox.append(element('summary', '魔法印'),
-      element('p', '登録した対象候補は「印あり」で始まります。実際に魔法印がある対象にチェックしてください。'),
+    sealBox.append(element('summary', '魔法印'));
+    const sealFields = compact ? element('div', undefined, 'dc-tool-drawer') : sealBox;
+    if (compact) sealBox.append(sealFields);
+    sealFields.append(element('p', '登録した対象候補は「印あり」で始まります。実際に魔法印がある対象にチェックしてください。'),
       sealList, continued);
     sealBox.addEventListener('toggle', () => { if (sealBox.open) refreshSeals(); });
     moveStatus = element('span', '', 'dc-move-status');
     moveStatus.setAttribute('role', 'status');
-    selectedSection.append(selectedHead, selectedTools, targetBox, sealBox, selection, moveStatus);
-    const preview = element('section', undefined, 'dc-panel');
+    let strip;
+    if (compact) {
+      strip = element('section', undefined, 'dc-panel dc-compact-tools');
+      mpTotal = element('strong', '', 'dc-mp-total');
+      mpTotal.setAttribute('role', 'status');
+      selectedHead.replaceChildren(element('h3', '選んだ技'), newButton);
+      strip.append(selectedHeading, mpTotal, selectedTools, targetBox, sealBox);
+      // The drawers share a single slot. Escape and outside interaction dismiss
+      // them without taking focus away from the next action.
+      for (const [box, other] of [[targetBox, sealBox], [sealBox, targetBox]]) {
+        box.addEventListener('toggle', () => { if (box.open) other.open = false; });
+        box.addEventListener('focusout', event => {
+          if (box.open && event.relatedTarget && !box.contains(event.relatedTarget)) box.open = false;
+        });
+        box.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && box.open) {
+            event.preventDefault(); box.open = false; box.querySelector('summary').focus();
+          }
+        });
+      }
+      selectedSection.append(selectedHead, selection, moveStatus);
+    } else selectedSection.append(selectedHead, selectedTools, targetBox, sealBox, selection, moveStatus);
+    const preview = element('section', undefined, 'dc-panel dc-preview');
     const previewHeading = element('div', undefined, 'dc-preview-head');
     const options = element('div', undefined, 'dc-controls');
     previewHeading.append(element('h3', '貼り付ける宣言文'), options);
@@ -19253,11 +19649,30 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       draft.showMP = checked;
       refreshOutput();
     });
-    options.append(showMP, copyButton);
+    options.append(showMP);
+    if (compact) {
+      copyButton.classList.add('dc-copy-main');
+      strip.append(copyButton);
+    } else options.append(copyButton);
+    if (compact) {
+      previewSize = button('全文', () => {
+        fullPreview = !fullPreview;
+        refreshOutput();
+      }, 'quiet dc-preview-size');
+      options.prepend(previewSize);
+    }
     output = element('textarea');
     output.rows = 3;
     output.readOnly = true;
     output.setAttribute('aria-label', '貼り付ける宣言文');
+    if (compact) {
+      output.id = root.id + '-preview-text';
+      previewSize.setAttribute('aria-controls', output.id);
+      if (view.ResizeObserver) {
+        previewObserver = new view.ResizeObserver(updatePreviewToggle);
+        previewObserver.observe(output);
+      }
+    }
     validation = element('p', '', 'dc-warning');
     validation.setAttribute('role', 'status');
     status = feedback();
@@ -19298,9 +19713,14 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     details.append(presetArea);
     const panels = element('div', undefined, 'dc-workbench');
     const selectedPanels = element('div', undefined, 'dc-selected-panels');
-    selectedPanels.append(selectedSection, preview, historyPanel, details);
+    if (compact) selectedPanels.append(preview, selectedSection, historyPanel, details);
+    else selectedPanels.append(selectedSection, preview, historyPanel, details);
     panels.append(candidates, selectedPanels);
-    root.replaceChildren(titlebar, panels);
+    if (compact) {
+      root.replaceChildren(titlebar, strip, panels);
+      panels.addEventListener('focusin', () => { targetBox.open = false; sealBox.open = false; });
+      panels.addEventListener('pointerdown', () => { targetBox.open = false; sealBox.open = false; });
+    } else root.replaceChildren(titlebar, panels);
     drawHeader();
     drawCandidates();
     drawSelection();
@@ -19337,17 +19757,20 @@ function bookmarkUrlKey(url) {
   return parsed.origin + parsed.pathname.replace(/\/+$/, '') + parsed.search;
 }
 
-function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = () => false }) {
+function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = () => false, quickRegister = false }) {
   host.classList.add('character-bookmarks');
+  host.classList.toggle('character-bookmarks-quick', quickRegister);
+  const saveButton = '<button type="button" class="character-bookmarks-save" hidden>☆登録</button>';
+  const statusLine = '<span class="character-bookmarks-status" role="status"></span>';
   host.innerHTML = `<details class="character-bookmarks-menu">
     <summary>登録キャラ</summary>
     <div class="character-bookmarks-list">
-    <button type="button" class="character-bookmarks-save" hidden>☆登録</button>
+    ${quickRegister ? '' : saveButton}
     <p class="character-bookmarks-empty">登録キャラはありません。</p>
     <ul></ul>
-    <span class="character-bookmarks-status" role="status"></span>
+    ${quickRegister ? '' : statusLine}
     </div>
-  </details>`;
+  </details>${quickRegister ? saveButton + statusLine : ''}`;
   const menu = host.querySelector('details');
   const list = host.querySelector('ul');
   const save = host.querySelector('button');
@@ -19375,10 +19798,12 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
   function write(entries, message) {
     try {
       localStorage.setItem(storageKey, JSON.stringify([...entries.values()]));
+      status.classList.remove('character-bookmarks-error');
       status.textContent = message;
       refresh({ listChanged: true });
       return true;
     } catch {
+      status.classList.add('character-bookmarks-error');
       status.textContent = 'このブラウザーに登録内容を保存できませんでした。';
       return false;
     }
@@ -19387,11 +19812,14 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
     const entries = read();
     const url = normalizeBookmarkUrl(getCharacter()?.url, normalize);
     const key = url && bookmarkUrlKey(url);
-    if (activeKey !== key) status.textContent = '';
+    if (activeKey !== key) {
+      status.textContent = '';
+      status.classList.remove('character-bookmarks-error');
+    }
     activeKey = key;
     const saved = entries.has(key);
-    save.hidden = !url;
-    save.disabled = Boolean(saved);
+    save.hidden = !url || (quickRegister && saved);
+    save.disabled = Boolean(saved) || (quickRegister && busy());
     save.textContent = saved ? '★登録済み' : '☆登録';
     empty.hidden = entries.size > 0;
     if (!menu.open) return;
@@ -19401,21 +19829,31 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
     }
     list.replaceChildren(...[...entries].map(([key, entry]) => {
       const row = document.createElement('li');
-      const readSheet = button(entry.name + 'を読み込む', () => {
+      const readSheet = button(quickRegister ? entry.name : entry.name + 'を読み込む', () => {
         if (busy()) return;
         menu.open = false;
         menu.querySelector('summary').focus();
         void load(entry.url);
       });
       readSheet.className = 'character-bookmarks-load';
+      if (quickRegister) {
+        readSheet.setAttribute('aria-label', entry.name + 'を読み込む');
+        const verb = document.createElement('span');
+        verb.className = 'character-bookmarks-load-verb';
+        verb.textContent = '読込';
+        const name = document.createElement('span');
+        name.className = 'character-bookmarks-load-name';
+        name.textContent = entry.name;
+        readSheet.replaceChildren(verb, name);
+      }
       readSheet.disabled = busy();
       const open = document.createElement('a');
       open.href = entry.url;
       open.target = '_blank';
       open.rel = 'noopener noreferrer';
-      open.textContent = 'シートを開く';
-      open.setAttribute('aria-label', entry.name + 'のシートを開く');
-      const remove = button('登録解除', () => {
+      open.textContent = quickRegister ? 'URLを開く' : 'シートを開く';
+      open.setAttribute('aria-label', entry.name + (quickRegister ? 'のURLを開く' : 'のシートを開く'));
+      const remove = button(quickRegister ? '解除' : '登録解除', () => {
         const latest = read();
         latest.delete(key);
         if (write(latest, entry.name + 'の登録を解除しました。')) menu.querySelector('summary').focus();
@@ -19426,6 +19864,7 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
     }));
   }
   save.addEventListener('click', () => {
+    if (quickRegister && busy()) return;
     const pc = getCharacter();
     const url = normalizeBookmarkUrl(pc?.url, normalize);
     if (!url) return;
@@ -19436,7 +19875,7 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
   });
   menu.addEventListener('toggle', () => {
     if (menu.open) {
-      status.textContent = '';
+      if (!quickRegister) status.textContent = '';
       refresh({ listChanged: true });
     }
   });
@@ -19795,6 +20234,7 @@ document.addEventListener('DOMContentLoaded', () => {
   placeBookmarks();
   const bookmarks = SessionCharacterBookmarks.mountCharacterBookmarks({
     host, normalize: normalizeCharacterUrl,
+    quickRegister: true,
     getCharacter() {
       if (!state.rawJson || !characterBaseline) return null;
       const raw = state.rawJson;
@@ -19826,7 +20266,7 @@ function ensureDuringPanel() {
   refreshDuringPackIssue();
   duringData.composer=SessionComposer.initDeclarationComposer({
     root:el('duringComposer'), getPC:duringCashPC, showPCName:false,
-    adapters:{catalog:duringCatalog,loadSpells:async()=>[],renderTools:duringTools,
+    adapters:{compactWorkbench:true,catalog:duringCatalog,loadSpells:async()=>[],renderTools:duringTools,
       resourceContext:({pc})=>({casterFeats:pc.feats,spellCost:({item,baseMP})=>duringSpellCost(pc,item,baseMP)})},
   });
   void loadDuringPack();
@@ -20105,7 +20545,21 @@ function refreshDuringPanel() {
       });
       el("postSessionStockRows").innerHTML = rows.length ? '<div class="postTableScroll"><table class="postTable"><thead><tr><th>反映</th><th>駒の項目</th><th>最新の所持品・数量</th><th>更新方法</th></tr></thead><tbody>' + rows.join("") + '</tbody></table></div>' : '<p class="hint">取り込める残数がありません。必要なら手動で増減できます。</p>';
       el("postSessionIgnored").textContent = ignored.join("、");
+      el("postSessionIgnored").closest("details").hidden = !ignored.length;
       el("postManualLossItem").innerHTML = '<option value="">現在の所持品・装備から選択</option>' + (catalog?.manualItems || []).map(item => '<option value="' + esc(item.key) + '">' + esc(item.label) + '（' + esc(item.total ?? "数量不明") + '・' + (item.source === "accessory" ? "装飾品" : item.source === "equipment" ? "装備" : "所持品") + (item.ambiguous ? "・要確認" : "") + '）</option>').join("");
+      updatePostManualChoice();
+    }
+    function updatePostManualChoice() {
+      const picker = el("postManualKind"), gain = picker.value === "gain";
+      const canLose = el("postManualLossItem").options.length > 1;
+      if (!canLose) el("postManualLossItem").options[0].textContent = "減らせる所持品はありません";
+      // 書きかけの「減少」を「入手」に読み替えない。候補消失時は自分で切り替えられる。
+      picker.closest("label").hidden = !canLose && gain;
+      picker.querySelector('[value="loss"]').disabled = !canLose;
+      el("postManualGainLabel").hidden = !gain;
+      el("postManualLossLabel").hidden = gain;
+      el("postManualAdd").disabled = !gain && !canLose;
+      el("postManualCountLabel").textContent = gain ? "入手数（セット品はセット数）" : "減った基準個数（装備は1）";
     }
     function renderPostSessionManual() {
       el("postManualRows").innerHTML = postSessionWorkspace.manual.map((operation, index) => '<li>' + esc(operation.kind === "gain" ? "入手：" : "減少：") + esc(operation.label || operation.name) + ' × ' + esc(operation.count) + (operation.needsSelection ? '（取り消して選び直してください）' : '') + ' <button type="button" class="small" data-post-remove="' + index + '">取り消す</button></li>').join("");
@@ -20366,7 +20820,7 @@ function refreshDuringPanel() {
       readFile("postSessionTokenFile", text => { el("postSessionToken").value = text; postSessionWorkspace.clipboard = []; syncPostSessionClear(); const parsed = parsePostSessionToken(text); if (!parsed.valid) throw new Error(parsed.issues.join(" ")); postSessionWorkspace.token = parsed.data; postSessionMessage("駒JSONを読込済み。「駒から読込」かキャラクターJSONで続けてください。"); });
       readFile("postSessionCsv", text => { postSessionWorkspace.priceItems = parsePriceCsvItems(text, { strict: true }); postSessionWorkspace.catalogPrices = postSessionWorkspace.priceItems; refreshPostSessionItemNames({ reset: true }); if (postSessionWorkspace.raw) { postSessionWorkspace.catalog = getPostSessionStockCatalog(postSessionWorkspace.raw, postSessionPriceItems()); renderPostSessionStockRows(); } postSessionInvalidate(); postSessionMessage("この画面用の辞書を読み込みました。保存済み辞書は変更しません。"); });
       el("postSessionManual").addEventListener("toggle", () => refreshPostSessionItemNames());
-      el("postManualKind").addEventListener("change", () => { const gain = el("postManualKind").value === "gain"; el("postManualGainLabel").hidden = !gain; el("postManualLossLabel").hidden = gain; el("postManualCountLabel").textContent = gain ? "入手数（セット品はセット数）" : "減った基準個数（装備は1）"; });
+      el("postManualKind").addEventListener("change", updatePostManualChoice);
       el("postManualAdd").addEventListener("click", addPostSessionManual);
       el("postManualRows").addEventListener("click", event => { const button = event.target.closest("[data-post-remove]"); if (button) { postSessionWorkspace.manual.splice(Number(button.dataset.postRemove), 1); renderPostSessionManual(); postSessionInvalidate(); } });
       el("postFumbleSource").addEventListener("change", () => {
