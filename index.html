@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.19.4
-  date: 2026-12-04
+  version: v1.19.9
+  date: 2026-12-06
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
 -->
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.19.4</title>
+  <title>収支・所持品｜SW2.5 v1.19.9</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -755,6 +755,8 @@
     .purchaseVariantPicker select { width: auto; min-width: 125px; max-width: 100%; }
     .catalogTable .purchaseVariantPicker select { flex: 1 1 100%; min-width: 0; width: 100%; box-sizing: border-box; }
     .purchaseVariantPicker .hint { display: block; line-height: 1.35; }
+    .purchaseVariantFields { display: flex; flex-wrap: wrap; gap: 3px 8px; min-width: 0; }
+    .purchaseVariantFields select { max-width: 100%; }
     .stockActions { display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; }
     .stockActions button { white-space: nowrap; flex: 0 0 auto; }
     #restockCardChoices[hidden] { display: none; }
@@ -1736,7 +1738,13 @@
 .dc-row-title { min-inline-size: 0; }
 .dc-row-title > strong { min-inline-size: 0; }
 .dc-row-title > .dc-row-settings { flex: none; white-space: nowrap; }
-.dc-row-title select { flex: none; inline-size: 4em; padding-inline: 2px; }
+.dc-row-title select:not(.dc-attack-link) { flex: none; inline-size: 4em; padding-inline: 2px; }
+.dc-row-title:has(> .dc-attack-link) { flex-wrap: wrap; }
+.dc-row-title .dc-attack-link { inline-size: min(15em, 100%); max-inline-size: 100%; min-inline-size: 0; }
+.dc-attack-count { flex: none; padding-inline: 4px; border-radius: 3px; background: #e5edf8; color: #183a64; white-space: nowrap; }
+.dc-manual-feat { flex: none; white-space: nowrap; }
+.dc-attack-feats { font-size: .9em; color: var(--dc-muted, #475569); overflow-wrap: anywhere; }
+.dc-unknown-mystic > .dc-ability-buttons { margin-block-start: 4px; }
 .dc-target-names { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; }
 .dc-target-names input { flex: 1 1 13em; min-inline-size: 0; margin: 0; }
 .dc-target-settings > summary { width: fit-content; cursor: pointer; }
@@ -1831,6 +1839,21 @@
   pointer-events: none;
 }
 .dc-drag-source { opacity: 0; }
+.dc-attack-drop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-block-size: 28px;
+  border: 1px dashed #537099;
+  border-radius: 4px;
+  background: #f1f5ff;
+  color: #183a64;
+  font-size: .9em;
+}
+.dc-attack-drop[hidden] { display: none; }
+.dc-attack-drop-active { border-style: solid; background: #dbeafe; }
 .dc-drag-copy {
   box-sizing: border-box;
   z-index: 100;
@@ -1950,6 +1973,8 @@
   .dc-row.dc-editing { padding-block: 1px; }
   .dc-row-body { row-gap: 1px; }
   .dc-row :is(input, select) { padding-block: 2px; }
+  .dc-row-title:has(> .dc-attack-link) { flex-basis: 25em; }
+  .declaration-composer .dc-row-title:has(> .dc-attack-link) > .dc-row-name-toggle { flex-shrink: 0; }
 }
 
 .character-bookmarks {
@@ -2207,7 +2232,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.19.4</span>
+          <span class="version">v1.19.9</span>
         </div>
       </div>
       <div class="topActions">
@@ -2437,29 +2462,29 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
-            <h3>v1.19.4</h3>
+            <h3>v1.19.9</h3>
             <p class="changelogDate">2026-12-06</p>
-            <ul><li>セッション前のキャラ作成で日付を指定しない買い足しは、武器・防具と装飾品の既存枠へまとめます。装飾品は部位順です。</li></ul>
+            <ul><li>斬り返しの入力を訂正したときに古い振り直しを使わず、特技の適用先が1つなら式をそのまま表示します。ブランド変更時の追加枠と、日付指定だけの場合の収支原文も保持します。</li></ul>
           </div>
           <div class="changelogItem">
-            <h3>v1.19.3</h3>
+            <h3>v1.19.8</h3>
             <p class="changelogDate">2026-12-06</p>
-            <ul><li>履歴付きのキャラクターにも「その他」を表示し、新しい支出行では品名の候補と単価補完を使えるようにしました。</li></ul>
+            <ul><li>マスクなどを通常品として購入すると装飾品の一覧やJSON出力が途中で止まる不具合を修正しました。</li></ul>
           </div>
           <div class="changelogItem">
-            <h3>v1.19.2</h3>
+            <h3>v1.19.7</h3>
             <p class="changelogDate">2026-12-06</p>
-            <ul><li>取引枠の「辞書から追加」で、数量を指定してその枠へ追加できます。装備枠は使いません。</li><li>「技能別アイテム」に表記を統一し、「騎獣用武装」で騎獣用の武器・防具を探せます。装飾品備考に新しく補う基本ルールブックの出典はⅠ・Ⅱ・Ⅲで表記します。</li></ul>
+            <ul><li>装飾品のブランドと多機能・野伏のを併用できます。セッション前の買い足しは武器・防具、装飾品、消耗品、マテリアルカードの既存枠へまとめます。</li></ul>
           </div>
           <div class="changelogItem">
-            <h3>v1.19.1</h3>
-            <p class="changelogDate">2026-12-05</p>
-            <ul><li>行動宣言では、命中数・抵抗数を確認したすぐ下で式をコピーできます。スマホでは技名と対象の入力欄を読みやすくし、上部の「選んだ技」から編集行へ移動できます。</li></ul>
+            <h3>v1.19.6</h3>
+            <p class="changelogDate">2026-12-06</p>
+            <ul><li>斬り返しは初回と振り直しの命中別にダメージ式を表示。必殺攻撃Ⅲは武器行の技能を確認し、式に反映しない特技は選んだ行に表示します。</li></ul>
           </div>
           <div class="changelogItem">
-            <h3>v1.19.0</h3>
-            <p class="changelogDate">2026-12-05</p>
-            <ul><li>行動宣言で、弾丸を撃つ銃を選んで命中・ダメージ・回復の式をコピーできます。生成した武器での攻撃や、条件を選ぶ魔法、手番終了時に振る魔法にも対応しました。</li></ul>
+            <h3>v1.19.5</h3>
+            <p class="changelogDate">2026-12-06</p>
+            <ul><li>行動宣言で同名武器の用法を表示し、宣言特技を使う攻撃と補正する命中を選べます。習得済みの種別未確認の秘伝は、候補の折りたたみから追加できます。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -3057,7 +3082,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.19.4";
+    const VERSION = "v1.19.9";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -3560,16 +3585,19 @@
       if (!source) return null;
       if (purchaseVariantSymbolCache?.source !== source) {
         const items = new Map();
-        source.forEach(base => accessoryPurchaseVariants(base).forEach(option => {
-          const key = purchaseVariantSymbolNameKey(option.prefix + base.name);
+        source.forEach(base => accessoryPurchaseChoiceIds(base).forEach(id => {
+          const options = accessoryPurchaseSelection(base, id);
+          const brand = options.find(option => !option.appliesTo);
+          const craft = options.find(option => option.appliesTo);
+          const key = purchaseVariantSymbolNameKey((craft?.prefix || "") + (brand?.prefix || "") + base.name);
           if (!key) return;
           // 別々の定義から同じ完成品名になる場合、記号だけでも推測しない。
           let item;
-          try { item = option.appliesTo ? makeAccessoryPurchaseItem(base, option.id) : { magic: option.magic, ...(base.damageTypes ? { damageTypes: base.damageTypes } : {}) }; }
+          try { item = craft ? makeAccessoryPurchaseItem(base, id) : { magic: brand.magic, ...(base.damageTypes ? { damageTypes: base.damageTypes } : {}) }; }
           catch { return; }
           item.derivedSheetNoteItem = { category: base.category, sheetNote: base.sheetNote,
             sheetRefSource: base.sheetRefSource, sheetRefPage: base.sheetRefPage,
-            variantSheetNote: accessoryVariantSheetNote(base, option.id) };
+            selectedVariantNotes: options.map(option => accessoryVariantSheetNote(base, option.id)).filter(Boolean) };
           items.set(key, items.has(key) ? null : item);
         }));
         purchaseVariantSymbolCache = { source, items };
@@ -3888,10 +3916,27 @@
       const parsed = parsePurchaseVariants(item?.purchaseVariants);
       return parsed.errors.length ? "要確認（選択不可）" : parsed.variants.map(option => option.label + " ＋" + moneyFormat(option.surcharge)).join(" ／ ") || "未登録";
     }
+    function accessoryPurchaseSelection(base, id = "") {
+      if (!id) return [];
+      const choices = String(id).split("+"), available = accessoryPurchaseVariants(base);
+      const selected = choices.map(choice => available.find(option => option.id === choice));
+      if (selected.some(option => !option) || selected.length > 2 ||
+          new Set(selected.map(option => Boolean(option.appliesTo))).size !== selected.length)
+        throw new Error("この品では、そのブランド・加工を選べません。");
+      return selected.sort((a, b) => Number(Boolean(a.appliesTo)) - Number(Boolean(b.appliesTo)));
+    }
+    function accessoryPurchaseChoiceIds(base) {
+      const options = accessoryPurchaseVariants(base);
+      const brands = options.filter(option => !option.appliesTo), crafts = options.filter(option => option.appliesTo);
+      return [...options.map(option => option.id), ...brands.flatMap(brand => crafts.map(craft => brand.id + "+" + craft.id))];
+    }
     function makeAccessoryPurchaseItem(base, id = "") {
-      if (!id) return clonePlain(base);
-      const option = accessoryPurchaseVariants(base).find(option => option.id === id);
-      if (!option || base.price === undefined || base.price === null || String(base.price).trim() === "" || !Number.isFinite(Number(base.price)) || Number(base.price) < 0) throw new Error("この品に選べる購入時の種類・本体価格がありません。");
+      const options = accessoryPurchaseSelection(base, id);
+      if (!options.length) return clonePlain(base);
+      if (base.price === undefined || base.price === null || String(base.price).trim() === "" || !Number.isFinite(Number(base.price)) || Number(base.price) < 0) throw new Error("本体の購入単価を入力してください。");
+      return options.reduce(applyAccessoryPurchaseOption, base);
+    }
+    function applyAccessoryPurchaseOption(base, option) {
       const item = { ...clonePlain(base), name: option.prefix + base.name, price: Number(base.price) + option.surcharge,
         aliases: [], effectSummary: [...new Set([base.effectSummary, option.effectSummary].filter(Boolean))].join(" ／ ") };
       if (!Number.isFinite(item.price)) throw new Error("購入単価が扱える範囲を超えています。");
@@ -3945,7 +3990,9 @@
       const item = purchase?.baseItem || state.accessoryPresetByName?.get(row.name) ||
         getPurchaseVariantSymbolItem(row.name)?.derivedSheetNoteItem || accessoryRuleItem(row);
       if (!item || getPriceCategoryInfo(item.category).major !== "装飾品") return "";
-      const extra = purchase?.id ? accessoryVariantSheetNote(item, purchase.id) : item.variantSheetNote;
+      // 辞書の variantSheetNotes は全候補のJSON文字列。完成品名からの復元には選択済みの備考だけを使う。
+      const extras = purchase?.id ? String(purchase.id).split("+").map(id => accessoryVariantSheetNote(item, id))
+        : item.selectedVariantNotes || [item.variantSheetNote];
       const notesByReference = new Map();
       const add = (note, source, page) => {
         note = String(note ?? "").trim();
@@ -3955,7 +4002,7 @@
         notesByReference.get(ref).add(note);
       };
       add(item.sheetNote, item.sheetRefSource, item.sheetRefPage);
-      add(extra?.note, extra?.source, extra?.page);
+      extras.forEach(extra => add(extra?.note, extra?.source, extra?.page));
       // 異なる出典は、どの効果を指すか分かるようそれぞれの短文の直前に置く。
       return [...notesByReference].map(([ref, notes]) => (ref ? ref + " " : "") + [...notes].join(" / ")).join(" / ");
     }
@@ -3968,8 +4015,27 @@
       if (row.autoSheetNote && row.note === row.autoSheetNote) row.note = "";
       if (!row.note) delete row.autoSheetNote;
     }
-    function purchaseVariantOptionsHtml(item, selected = "") {
-      return '<option value="">通常品</option>' + accessoryPurchaseVariants(item).map(option => '<option value="' + esc(option.id) + '"' + (option.id === selected ? ' selected' : '') + '>' + esc(option.label) + '（＋' + esc(moneyFormat(option.surcharge)) + (option.appliesTo ? '・＋' + option.appliesTo.honorCost + '名誉点' : '') + '）</option>').join("");
+    function purchaseVariantOptionsHtml(options, selected = "", none = "通常品") {
+      return '<option value="">' + esc(none) + '</option>' + options.map(option => '<option value="' + esc(option.id) + '"' + (option.id === selected ? ' selected' : '') + '>' + esc(option.label) + '（＋' + esc(moneyFormat(option.surcharge)) + (option.appliesTo ? '・＋' + option.appliesTo.honorCost + '名誉点' : '') + '）</option>').join("");
+    }
+    function purchaseVariantFieldsHtml(item, choice, attributes, catalog = false) {
+      const options = accessoryPurchaseVariants(item), selected = String(choice || "").split("+");
+      const brands = options.filter(option => !option.appliesTo), crafts = options.filter(option => option.appliesTo);
+      const field = (label, entries, kind = "") => '<label>' + label + '<select ' + attributes +
+        (kind ? ' data-purchase-kind="' + kind + '"' : '') +
+        (catalog ? ' aria-label="' + esc(item.name + 'の' + label) + '"' : '') + '>' +
+        purchaseVariantOptionsHtml(entries, selected.find(id => entries.some(entry => entry.id === id)), kind ? "なし" : "通常品") + '</select></label>';
+      return brands.length && crafts.length ? '<div class="purchaseVariantFields">' +
+        field("ブランド", brands, "brand") + field("加工", crafts, "craft") + '</div>' : field("購入時の種類", options);
+    }
+    function purchaseChoiceFromControl(select) {
+      if (!select.dataset.purchaseKind) return select.value;
+      const picker = select.closest(".purchaseVariantPicker");
+      return ["brand", "craft"].map(kind => picker.querySelector('[data-purchase-kind="' + kind + '"]')?.value).filter(Boolean).join("+");
+    }
+    function setPurchaseControlChoice(select, choice) {
+      select.value = select.dataset.purchaseKind ? String(choice || "").split("+").find(
+        id => [...select.options].some(option => option.value === id)) || "" : choice || "";
     }
     function accessoryPurchasePriceText(item, variantId) {
       const price = (variantId ? "合計 " : "") + itemPriceText(item);
@@ -3982,23 +4048,25 @@
       if (!accessoryPurchaseVariants(item).length) return "";
       const sourceIndex = catalogSession?.rows[index]?.index, choice = catalogSession?.purchaseChoices?.get(sourceIndex) || "";
       const derived = makeAccessoryPurchaseItem(item, choice);
-      return '<div class="purchaseVariantPicker"><label>購入時の種類<select data-catalog-purchase="' + index + '" aria-label="' + esc(item.name) + 'の購入時の種類">' + purchaseVariantOptionsHtml(item, choice) + '</select></label><span class="hint" data-purchase-preview>' + esc(derived.name) + ' ／ ' + esc(accessoryPurchasePriceText(derived, choice)) + '</span></div>';
+      return '<div class="purchaseVariantPicker">' + purchaseVariantFieldsHtml(item, choice, 'data-catalog-purchase="' + index + '"', true) +
+        '<span class="hint" data-purchase-preview>' + esc(derived.name) + ' ／ ' + esc(accessoryPurchasePriceText(derived, choice)) + '</span></div>';
     }
     function updateCatalogPurchaseChoice(target) {
       const session = catalogSession, row = session?.rows[Number(target.dataset.catalogPurchase)];
       if (!row || itemSearchResultsPending("catalogResults")) return;
       try {
-        const item = makeAccessoryPurchaseItem(row.item, target.value);
+        const choice = purchaseChoiceFromControl(target);
+        const item = makeAccessoryPurchaseItem(row.item, choice);
         if (!session.purchaseChoices) session.purchaseChoices = new Map();
-        session.purchaseChoices.set(row.index, target.value);
+        session.purchaseChoices.set(row.index, choice);
         // 複数部位・技能の入口に同じ商品が出る場合も、選択内容を一致させる。
         el("catalogResults").querySelectorAll("[data-catalog-purchase]").forEach(select => {
           if (session.rows[Number(select.dataset.catalogPurchase)]?.index !== row.index) return;
-          select.value = target.value;
-          select.closest(".purchaseVariantPicker").querySelector("[data-purchase-preview]").textContent = item.name + " ／ " + accessoryPurchasePriceText(item, target.value);
+          setPurchaseControlChoice(select, choice);
+          select.closest(".purchaseVariantPicker").querySelector("[data-purchase-preview]").textContent = item.name + " ／ " + accessoryPurchasePriceText(item, choice);
         });
         session.selected = null; el("catalogSelected").hidden = true; el("catalogAddBtn").disabled = true;
-      } catch (err) { target.value = session.purchaseChoices?.get(row.index) || ""; el("catalogStatus").textContent = err.message; }
+      } catch (err) { setPurchaseControlChoice(target, session.purchaseChoices?.get(row.index)); el("catalogStatus").textContent = err.message; }
     }
     const ACCESSORY_PURCHASE_ROW_KEYS = ["name", "price", "catalogName", "catalogCategory", "catalogDetails", "magic", "symbolOverrideName", "exportName", "learnedName", "priceManual", "priceKnown", "priceSource", "priceFromHistory", "priceNeedsConfirmation", "honorPayment"];
     function restoreAccessoryPurchase(row) {
@@ -4034,23 +4102,33 @@
       const original = current?.original || Object.fromEntries(ACCESSORY_PURCHASE_ROW_KEYS.filter(key => Object.hasOwn(row, key) && row[key] !== undefined).map(key => [key, clonePlain(row[key])]));
       const basePrice = current ? current.basePrice : Number(row.price);
       if (row.price === undefined || row.price === null || String(row.price).trim() === "" || !Number.isFinite(basePrice) || basePrice < 0 || (!row.priceKnown && !row.priceManual && !baseItem)) throw new Error("本体の購入単価を入力してください。");
-      const item = makeAccessoryPurchaseItem({ ...base, price: basePrice }, id), option = accessoryPurchaseVariants(base).find(option => option.id === id);
+      const options = accessoryPurchaseSelection(base, id), brand = options.find(option => !option.appliesTo);
+      const craft = options.find(option => option.appliesTo);
+      id = options.map(option => option.id).join("+");
+      const item = makeAccessoryPurchaseItem({ ...base, price: basePrice }, id);
+      const option = options.length === 1 ? options[0] : { id, label: options.map(option => option.label).join(" ＋ "),
+        surcharge: options.reduce((sum, option) => sum + option.surcharge, 0), note: options.map(option => option.note).filter(Boolean).join(" "),
+        ...(craft ? { appliesTo: craft.appliesTo } : {}) };
       const price = totalPrice === undefined ? item.price : Number(totalPrice);
       if (!Number.isFinite(price) || price < 0) throw new Error("購入単価を確認してください。");
       row.accessoryPurchase = { original, baseItem: clonePlain(base), basePrice, id, option: clonePlain(option), appliedName: item.name };
       row.name = item.name; row.exportName = item.name; row.learnedName = item.name;
       row.catalogName = item.name; row.catalogCategory = item.category; row.catalogDetails = itemDetails(item);
       row.price = price; row.priceKnown = true; row.priceManual = price !== item.price; row.priceSource = row.priceManual ? "manual" : "purchaseVariant"; row.priceFromHistory = false; row.priceNeedsConfirmation = false;
-      if (item.magic !== undefined && (!option.appliesTo || !Object.hasOwn(original, "magic"))) row.magic = item.magic;
+      if (brand || !Object.hasOwn(original, "magic")) {
+        if (item.magic !== undefined) row.magic = item.magic;
+        else delete row.magic;
+      } else row.magic = clonePlain(original.magic);
       row.symbolOverrideName = item.name;
-      if (current?.id !== id) delete row.honorPayment;
+      if (current?.id !== id && !String(current?.id || "").split("+").includes(craft?.id)) delete row.honorPayment;
     }
     function accessoryPurchaseControlHtml(row, i) {
       if (!canChangeAccessoryPurchase(row)) return "";
       const purchase = row.accessoryPurchase, item = purchase?.baseItem || accessoryRuleItem(row);
       if (!item || !accessoryPurchaseVariants(item).length) return "";
       const option = purchase?.option, price = purchase ? purchase.basePrice : row.price;
-      return '<div class="purchaseVariantPicker"><label>購入時の種類<select data-action="accessoryPurchase" data-i="' + i + '">' + purchaseVariantOptionsHtml(item, purchase?.id) + '</select></label>' + (option ? '<span class="hint">本体 ' + esc(moneyFormat(price)) + ' ＋ ' + esc(option.label) + ' ' + esc(moneyFormat(option.surcharge)) + (row.price !== price + option.surcharge ? ' ／ 今回単価は手入力' : '') + '</span>' : '') + (option?.note ? '<span class="hint">' + esc(option.note) + '</span>' : '') + '</div>';
+      return '<div class="purchaseVariantPicker">' + purchaseVariantFieldsHtml(item, purchase?.id, 'data-action="accessoryPurchase" data-i="' + i + '"') +
+        (option ? '<span class="hint">本体 ' + esc(moneyFormat(price)) + ' ＋ 加工等 ' + esc(moneyFormat(option.surcharge)) + (row.price !== price + option.surcharge ? ' ／ 今回単価は手入力' : '') + '</span>' : '') + (option?.note ? '<span class="hint">' + esc(option.note) + '</span>' : '') + '</div>';
     }
     async function changeAccessoryPurchase(row, id) {
       const snapshot = JSON.stringify(row);
@@ -4060,7 +4138,14 @@
           if (!await showConfirm("今回単価は手入力されています。購入時の種類を変更すると、本体単価と追加費用から計算し直します。", { confirmText: "種類を変更", danger: false })) { renderAccessoryTable(); return; }
           if (!state.accessories.includes(row) || JSON.stringify(row) !== snapshot) throw new Error("確認中に購入行が変わりました。選び直してください。");
         }
-        setAccessoryPurchaseVariant(row, id); clearUntouchedAccessoryDraft(row); syncAccessoryExtraSlots(row);
+        const previousName = row.name;
+        const oldRules = parseAccessoryExtraSlotRules(accessoryRuleItem(row)?.extraSlotRules);
+        setAccessoryPurchaseVariant(row, id);
+        const newRules = parseAccessoryExtraSlotRules(accessoryRuleItem(row)?.extraSlotRules);
+        const sameFrames = previousName !== row.name && oldRules.known && newRules.known && oldRules.rules.length > 0 &&
+          JSON.stringify(oldRules.rules) === JSON.stringify(newRules.rules);
+        clearUntouchedAccessoryDraft(row);
+        syncAccessoryExtraSlots(row, { previousVariantName: sameFrames ? previousName : "" });
         renderAccessoryTable(); generateOutputs();
       } catch (err) { showToast(err.message); renderAccessoryTable(); }
     }
@@ -4910,6 +4995,18 @@
       const target = catalogAccessoryTarget(row.part, row);
       return !target.occupied && !target.reserved ? target.slot : null;
     }
+    function initialCatalogPurchaseSection() {
+      if (characterBaseline?.postSession || el("cashbookShoppingSession")?.value || el("cashbookPurchaseDate")?.value) return null;
+      const raw = state.rawJson;
+      if (hasSessionPurchaseHistory(raw, decodeYutoText(raw?.cashbook || ""))) return null;
+      // 既定の購入先に限る。任意の見出しへは利用者がその枠から追加したときだけ入れる。
+      for (const title of ["今回の購入（辞書）", "今回の購入"]) {
+        const found = state.otherSections.find(section => section.title === title && canAddDictionaryToOtherSection(section) &&
+          initialPurchaseLineGroups(section.items.map(row => cashbookLineForCommon(row, section.memoOutput)), "other"));
+        if (found) return found;
+      }
+      return null;
+    }
     function addCatalogItem() {
       const session = catalogSession, selected = session?.selected; if (!selected) return;
       try {
@@ -4949,7 +5046,8 @@
         else if (destination === "consumable") addCatalogStockItem(item, { price, count, owned });
         else if (destination === "other") {
           const title = owned ? "辞書から追加した所持品" : "今回の購入（辞書）";
-          let section = targetSection || state.otherSections.find(section => section.catalogSection === (owned ? "owned" : "purchase"));
+          let section = targetSection || state.otherSections.find(section => section.catalogSection === (owned ? "owned" : "purchase")) ||
+            (!owned && initialCatalogPurchaseSection());
           if (!section) { section = { ...blankOtherSection(title, true), items: [], catalogSection: owned ? "owned" : "purchase", ledger: !owned && state.ledgerMode }; state.otherSections.push(section); }
           section.open = true; section.items.push({ ...common, sign: -1, stockOnly: owned, includeItemList: true, isTransaction: !owned && state.ledgerMode });
         } else throw new Error("追加先を選択してください。");
@@ -8421,11 +8519,14 @@
     function removableAutomaticAccessoryFrame(row) {
       return row.extraSlotAuto && !row.sourcePrefix && !row.name && !row.note && !row.price && !row.hasExtraSlot && !row.extraSlotCustom;
     }
-    function syncAccessoryExtraSlots(row, { create = true } = {}) {
+    function syncAccessoryExtraSlots(row, { create = true, previousVariantName = "" } = {}) {
       ensureAccessorySlotLinks();
       if (!row) return;
       if (create) syncAccessoryOccupancy(row);
-      if (row.extraSlotConfiguredName !== row.name) { row.extraSlotsDisabled = false; row.extraSlotConfiguredName = row.name; }
+      if (row.extraSlotConfiguredName !== row.name) {
+        if (!previousVariantName || row.extraSlotConfiguredName !== previousVariantName) row.extraSlotsDisabled = false;
+        row.extraSlotConfiguredName = row.name;
+      }
       const item = accessoryRuleItem(row), parsed = parseAccessoryExtraSlotRules(item?.extraSlotRules);
       row.extraSlotRulesInvalid = parsed.errors.length > 0;
       row.extraSlotAutoWarning = parsed.errors.length ? "辞書の追加枠情報を読み取れません。既存の枠は保持しています。" : "";
@@ -8438,8 +8539,16 @@
         state.rawJson && Number(state.rawJson[rule.skill] || 0) < rule.level));
       if (unmet) { row.extraSlotAutoWarning = "部位・技能の条件を満たしていないため、追加枠を作成していません。" + (unmet.note ? " " + unmet.note : ""); return; }
       const owned = state.accessories.filter(child => child.child && child.extraSlotSourceId === row.accessoryId && (child.extraSlotAuto || child.extraSlotKey !== undefined));
+      // 同じ購入品で枠の条件が変わらないときだけ、旧名の有効な枠も引き継ぐ。
+      const carried = new Map();
+      if (previousVariantName) for (const child of owned) {
+        const key = Number(child.extraSlotKey);
+        if (!child.extraSlotInactive && child.extraSlotOriginName === previousVariantName && !carried.has(key)) carried.set(key, child);
+      }
+      const sameOrigin = child => carried.has(Number(child.extraSlotKey))
+        ? carried.get(Number(child.extraSlotKey)) === child : child.extraSlotOriginName === row.name;
       if (create && desired.length) {
-        const reusable = owned.filter(child => child.extraSlotOriginName === row.name && Number(child.extraSlotKey) < desired.length);
+        const reusable = owned.filter(child => sameOrigin(child) && Number(child.extraSlotKey) < desired.length);
         const adoptable = state.accessories.filter(child => child.child && child.extraSlotSourceId === row.accessoryId && child.extraSlotKey === undefined);
         // 古い提供元の装備済み枠は残るため、再利用できる枠とは別に数える。
         const occupied = state.accessories.filter(child => child.child && getAccessoryAnchorPart(child) === getAccessoryAnchorPart(row) && !reusable.includes(child) && !adoptable.includes(child) && !(owned.includes(child) && removableAutomaticAccessoryFrame(child)));
@@ -8448,7 +8557,7 @@
         }
       }
       owned.forEach(child => {
-        if (child.extraSlotOriginName !== row.name || Number(child.extraSlotKey) >= desired.length) {
+        if (!sameOrigin(child) || Number(child.extraSlotKey) >= desired.length) {
           if (removableAutomaticAccessoryFrame(child)) state.accessories.splice(state.accessories.indexOf(child), 1);
           else child.extraSlotInactive = true;
         }
@@ -8456,7 +8565,7 @@
       if (!desired.length) { if (row.extraSlotAutoEnabled) row.hasExtraSlot = false; return; }
       if (!create && !row.hasExtraSlot) return;
       desired.forEach((rule, index) => {
-        let child = state.accessories.find(candidate => candidate.child && candidate.extraSlotSourceId === row.accessoryId && Number(candidate.extraSlotKey) === index && candidate.extraSlotOriginName === row.name);
+        let child = state.accessories.find(candidate => candidate.child && candidate.extraSlotSourceId === row.accessoryId && Number(candidate.extraSlotKey) === index && sameOrigin(candidate));
         if (!child) child = state.accessories.find(candidate => candidate.child && candidate.extraSlotSourceId === row.accessoryId && candidate.extraSlotKey === undefined);
         if (!child && create) {
           child = { ...blankAccessory(getAccessoryAnchorPart(row), true, getAccessoryAnchorPart(row)), extraSlotAuto: true };
@@ -14687,6 +14796,15 @@
       const history = equipmentCancelledHistory();
       return history && previous===history.canonical ? history.text : previous;
     }
+    let originalLedgerComparison = null;
+    function matchesOriginalLedger(previous, raw = state.rawJson?.cashbook || "") {
+      if (characterBaseline?.raw?.cashbook === raw && previous === characterBaseline.cashbook) return true;
+      if (originalLedgerComparison?.raw !== raw) {
+        originalLedgerComparison = { raw, canonical: parseLedgerSections(raw).map(section => buildSection(section.title,
+          section.items.map(row => cashbookLineForCommon(row, section.memoOutput)))).filter(Boolean).join("\n\n") };
+      }
+      return originalLedgerComparison.canonical === previous;
+    }
     function cashbookWithDatedPurchases(groups, date, session = null) {
       const otherPurchases = [], stockPurchases = [], cardPurchases = [];
       const previous = state.otherSections.map(section => {
@@ -14710,23 +14828,28 @@
         const body = entries.filter(Boolean);
         return body.length ? ["// " + group, ...body] : [];
       });
-      if (!lines.length) return null;
       // 過去の行に変更がなければ、見出し・区切り・空行を含め読込原文の順序を保つ。
-      const original = characterBaseline && previous === characterBaseline.cashbook
+      const original = characterBaseline && matchesOriginalLedger(previous, characterBaseline.raw.cashbook || "")
         ? decodeYutoText(characterBaseline.raw.cashbook || "") : preserveCancelledHistory(previous);
+      if (!lines.length) return original;
       const separator = original ? original.endsWith("\n\n") ? "" : original.endsWith("\n") ? "\n" : "\n\n" : "";
       if (!session) return original + separator + buildSection(date + " 購入", lines);
       const label = shoppingSessionLabel(session), appended = appendSessionShoppingAtTail(original, session, lines);
       return appended ?? original + separator + buildSection(label, [shoppingSessionMarker(session), ...lines]);
     }
     function hasSessionPurchaseHistory(raw, cashbook) {
-      if (String(raw?.historyNum ?? "").trim() && Number(raw.historyNum) !== 0) return true;
-      if (Object.entries(raw || {}).some(([key, value]) => /^history\d*[1-9]\d*[^\d]/.test(key) &&
-        String(value ?? "").trim())) return true;
+      // ゆとシートの行数・空の行・初期作成（0番）だけでは、遊んだ履歴とみなさない。
+      if (Object.entries(raw || {}).some(([key, value]) => {
+        const field = /^history(\d+)(\D.*)$/.exec(key);
+        if (!field || Number(field[1]) === 0 || value == null || field[2] === "HonorType") return false;
+        const text = String(value).normalize("NFKC").trim();
+        return Boolean(text) && !(/^(?:Exp|Money|Honor|Grow|Fumble|Pinzoro)(?:\d+)?$/i.test(field[2]) &&
+          /^[+\-]?0+(?:\.0+)?$/.test(text.replace(/,/g, "")));
+      })) return true;
       return cashbook.split("\n").some(rawLine => {
         const line = rawLine.trim();
         return line.startsWith(shoppingMarkerPrefix) ||
-          /^\[[>vV]\]\s*\d.*(?:買い物|購入)$/.test(line.normalize("NFKC"));
+          /^\[[>vV]\]\s*\d.*買い物$/.test(line.normalize("NFKC"));
       });
     }
     function initialPurchaseSections(lines) {
@@ -14747,64 +14870,123 @@
       }
       return active ? null : sections;
     }
-    function initialPurchaseLineGroups(lines, accessory) {
+    function initialPurchaseLineGroups(lines, kind) {
       const leading = [], blocks = [];
       for (const raw of lines) {
         const line = raw.trim(), parent = blocks.at(-1);
         if (!line) { (parent ? parent.lines : leading).push(raw); continue; }
+        if (/^\/\/|^\||^\*+/.test(line)) return null;
         const transaction = parseLedgerLine(line);
         if (!transaction || transaction.transferAccount || !(transaction.sign < 0 || isDatedFreePurchase(line))) return null;
         const label = line.split(/\s+|[：:]/u, 1)[0];
-        if (label === "┗") {
+        if (label === "┗" && (kind === "equipment" || kind === "accessory")) {
           if (!parent) return null;
           parent.lines.push(raw);
         } else {
-          const part = accessory ? ACCESSORY_PARTS.indexOf(label) : 0;
-          if (part < 0 || !accessory && !/^(?:武器|防具|金属鎧|非金属鎧|盾|その他)$/.test(label)) return null;
+          const part = kind === "accessory" ? ACCESSORY_PARTS.indexOf(label) : 0;
+          if (part < 0 || label === "┗" || kind === "equipment" && !/^(?:武器|防具|金属鎧|非金属鎧|盾|その他)$/.test(label) ||
+              kind === "card" && !/^(?:マテリアルカード|マテカ|カード)?[赤緑黒白金](?:SS|S|A|B)$/i.test(
+                String(transaction.name || "").normalize("NFKC").replace(/\s/g, ""))) return null;
           blocks.push({ part, lines: [raw] });
         }
       }
       return { leading, blocks };
     }
+    // 追加だけなら、元の見出し・コメント・空行を保ち、選択された枠の閉じ記号の手前に差し込める。
+    function appendOnlyInitialLedger(original, sections) {
+      const lines = original.split("\n"), bounds = initialPurchaseSections(lines);
+      if (!bounds) return null;
+      const source = parseLedgerSections(state.rawJson?.cashbook || "");
+      const edits = [], newSections = [];
+      let sourceIndex = 0;
+      for (const { section, records } of sections) {
+        if (!records.length) continue;
+        const old = records.filter(({ row }) => Number.isSafeInteger(row.sourceLine));
+        if (!old.length) {
+          newSections.push(buildSection(section.title, records.map(({ line }) => line)));
+          continue;
+        }
+        const before = source[sourceIndex++];
+        if (!before || before.title !== section.title || before.noHeading !== section.noHeading ||
+            old.length !== before.items.length || old.some(({ row, line }, i) =>
+              row.sourceLine !== before.items[i].sourceLine || records[i].row !== row || lines[row.sourceLine] !== line)) return null;
+        if (records.length === old.length) continue;
+        const first = old[0].row.sourceLine, last = old.at(-1).row.sourceLine;
+        const sectionBound = bounds.find(bound => bound.title === section.title && bound.start < first && last < bound.end);
+        if (!sectionBound) return null;
+        edits.push({ at: sectionBound.end, lines: records.slice(old.length).map(record => record.line) });
+      }
+      if (sourceIndex !== source.length) return null;
+      edits.sort((a, b) => b.at - a.at).forEach(edit => lines.splice(edit.at, 0, ...edit.lines));
+      return [lines.join("\n"), ...newSections].filter(Boolean).join("\n\n");
+    }
     function initialCashbookWithPurchases(groups, previous, equipmentStandalone, accessoriesStandalone) {
-      if (characterBaseline?.postSession || !groups.slice(0, 2).some(([, lines]) => lines.some(Boolean))) return null;
+      if (characterBaseline?.postSession) return null;
       const raw = state.rawJson;
       const original = decodeYutoText(raw?.cashbook || "");
-      if (!original || hasSessionPurchaseHistory(raw, original) || hasSessionPurchaseHistory(null, previous)) return null;
-      // 他の明細を編集していないなら、元の見出し・空行・記号のまま差し込む。
-      const useOriginal = characterBaseline && previous === characterBaseline.cashbook;
-      const separate = () => useOriginal ? [
-        ...groups.map(([title, rows]) => buildSection(title, rows)), original
+      if (hasSessionPurchaseHistory(raw, original) || hasSessionPurchaseHistory(null, previous)) return null;
+      const projected = groups.map(([title, rows]) => [title, [...rows]]);
+      let stockMoved = false;
+      const other = state.otherSections.map(section => {
+        const bucket = section.stockPurchaseKind === "consumable:new" ? 2 : section.stockPurchaseKind === "card:new" ? 3 : -1;
+        const records = section.items.flatMap(row => {
+          const line = cashbookLineForCommon(row, section.memoOutput);
+          if (!line) return [];
+          if (bucket >= 0 && row.stockPurchaseCurrent === true && !isPreviousShoppingRow(row, section)) {
+            projected[bucket][1].push(line);
+            stockMoved = true;
+            return [];
+          }
+          return [{ row, line }];
+        });
+        return { section, records };
+      });
+      const canonical = stockMoved
+        ? preserveCancelledHistory(other.map(({ section, records }) => buildSection(section.title, records.map(record => record.line))).filter(Boolean).join("\n\n"))
+        : previous;
+      const keptRaw = original && (matchesOriginalLedger(canonical) ? original : appendOnlyInitialLedger(original, other));
+      const ledger = keptRaw || canonical;
+      const separate = () => keptRaw || stockMoved ? [
+        ...projected.map(([title, rows]) => buildSection(title, rows)), ledger
       ].filter(Boolean).join("\n\n") : null;
-      let lines = (useOriginal ? original : previous).split("\n");
+      let lines = ledger.split("\n");
       const sections = initialPurchaseSections(lines);
-      const sourceSections = useOriginal ? sections : initialPurchaseSections(original.split("\n"));
-      if (!sections || !sourceSections) return separate();
-      const matches = [
-        ["武器・防具等", "武器・防具", "武器防具"],
-        ["装飾品"]
+      const sourceSections = initialPurchaseSections(original.split("\n"));
+      if (!original || !sections || !sourceSections) return separate();
+      const targets = [
+        [equipmentStandalone, "equipment", ["武器・防具等", "武器・防具", "武器防具"]],
+        [accessoriesStandalone, "accessory", ["装飾品"]],
+        [true, "consumable", ["消耗品", "今回の購入（消耗品）"]],
+        [true, "card", ["マテリアルカード", "今回の購入（マテリアルカード）"]]
       ];
-      const merged = new Map();
-      for (const [i, standalone] of [equipmentStandalone, accessoriesStandalone].entries()) {
-        if (!standalone) continue;
-        const newLines = groups[i][1].filter(Boolean);
+      const changes = [], merged = new Set();
+      for (const [i, [standalone, kind, titles]] of targets.entries()) {
+        if (!standalone || !sourceSections.some(section => titles.includes(section.title))) continue;
+        const newLines = projected[i][1].filter(Boolean);
         if (!newLines.length) continue;
-        const candidates = sections.filter(section => matches[i].includes(section.title));
-        const sources = sourceSections.filter(section => matches[i].includes(section.title));
-        if (candidates.length !== 1 || sources.length !== 1) continue;
-        const { start, end } = candidates[0], accessory = i === 1;
-        const before = initialPurchaseLineGroups(lines.slice(start + 1, end), accessory);
-        const added = initialPurchaseLineGroups(newLines, accessory);
-        if (!before || !added) continue;
-        const body = accessory
-          ? [...before.leading, ...[...before.blocks, ...added.blocks].sort((a, b) => a.part - b.part).flatMap(block => block.lines)]
-          : [...lines.slice(start + 1, end), ...newLines];
-        merged.set(i, { start, end, body });
+        const added = initialPurchaseLineGroups(newLines, kind);
+        const candidates = sections.filter(section => titles.includes(section.title)).map(section => ({
+          ...section, parsed: initialPurchaseLineGroups(lines.slice(section.start + 1, section.end), kind)
+        })).filter(section => section.parsed);
+        if (!added || !candidates.length) continue;
+        // 隣接する同分類は畳む。間に別の枠や手書きがあれば、既存の枠は動かさず最初の安全な枠へ追記する。
+        const run = [candidates[0]];
+        for (const section of candidates.slice(1)) {
+          if (lines.slice(run.at(-1).end + 1, section.start).some(line => line.trim())) break;
+          run.push(section);
+        }
+        const start = run[0].start, end = run.at(-1).end;
+        const body = kind === "accessory"
+          ? [...run.flatMap(section => section.parsed.leading), ...run.flatMap(section => section.parsed.blocks).concat(added.blocks)
+            .sort((a, b) => a.part - b.part).flatMap(block => block.lines)]
+          : [...run.flatMap(section => lines.slice(section.start + 1, section.end)), ...newLines];
+        changes.push({ start, end, body });
+        merged.add(i);
       }
-      if (!merged.size) return separate();
-      for (const { start, end, body } of [...merged.values()].sort((a, b) => b.start - a.start))
+      if (!changes.length) return separate();
+      for (const { start, end, body } of changes.sort((a, b) => b.start - a.start))
         lines = lines.slice(0, start + 1).concat(body, lines.slice(end));
-      return [...groups.map(([title, rows], i) => merged.has(i) ? "" : buildSection(title, rows)), lines.join("\n")].filter(Boolean).join("\n\n");
+      return [...projected.map(([title, rows], i) => merged.has(i) ? "" : buildSection(title, rows)), lines.join("\n")].filter(Boolean).join("\n\n");
     }
     let lastGeneratedCashbook = "", lastGeneratedItems = "";
     function generateOutputs({ importedStockNames = null, preserveManualOutput = false } = {}) {
@@ -15387,7 +15569,7 @@
         refreshAccessoryCancelUndo();
       }
       if (action === "accessoryPurchase") {
-        if (commit && state.accessories[i]) changeAccessoryPurchase(state.accessories[i], value);
+        if (commit && state.accessories[i]) changeAccessoryPurchase(state.accessories[i], purchaseChoiceFromControl(target));
         return;
       }
       if (action === "accessoryOccupancyChoice") {
@@ -17712,13 +17894,6 @@ function sheetList(data, prefix, max) {
   });
 }
 
-function learnedMysticArt(pc, name) {
-  const data = pc?.sourceData;
-  const key = referenceName(name);
-  return Boolean(key) && sheetList(data, 'mysticArts', safeCount(data?.mysticArtsNum) ?? Infinity)
-    .some(value => referenceName(value) === key);
-}
-
 function hasDeclarationEquipment(pc, equipmentName) {
   const key = referenceName(equipmentName);
   if (!key) return false;
@@ -17734,10 +17909,52 @@ function hasDeclarationEquipment(pc, equipmentName) {
   });
 }
 
-function mysticArtRows(pc, rule) {
-  if (!rule || !learnedMysticArt(pc, rule.name)) return [];
-  const { id, name, kind, timings, omitTarget, source } = rule;
-  return [{ id, name, kind, timings, omitTarget, source, markedReduction: rule }];
+const mysticTimingMarks = { 宣: 'declare', 主: 'main', 補: 'minor', 準: 'prep', 常: 'passive' };
+const activeMysticTimings = ['declare', 'main', 'minor', 'prep'];
+const dedicatedMysticKey = referenceName('戦域魔導術アンナマリーア');
+
+function readMysticName(value) {
+  const timings = [];
+  const name = plainText(value).replace(/^(?:(?:[\[［][常主補準宣][\]］]|[○☑△▶☆≫]|[《〈【])\s*)+/, prefix => {
+    for (const [, mark] of prefix.matchAll(/[\[［]([常主補準宣])[\]］]/g)) timings.push(mysticTimingMarks[mark]);
+    return '';
+  }).replace(/[》〉】]+$/g, '').trim();
+  return { name, key: referenceName(name), timings };
+}
+
+function learnedMysticNames(pc) {
+  const data = pc?.sourceData;
+  return sheetList(data, 'mysticArts', safeCount(data?.mysticArtsNum) ?? Infinity).map(readMysticName);
+}
+
+function learnedMysticArt(pc, name) {
+  const { key } = readMysticName(name);
+  return Boolean(key) && learnedMysticNames(pc).some(value => value.key === key);
+}
+
+function mysticArtRows(pc, rule, metadata = []) {
+  const result = [];
+  const learned = learnedMysticNames(pc);
+  const ruleKey = readMysticName(rule?.name).key;
+  if (ruleKey && learned.some(value => value.key === ruleKey)) {
+    const { id, name, kind, timings, omitTarget, source } = rule;
+    result.push({ id, name, kind, timings, omitTarget, source, markedReduction: rule });
+  }
+  const known = new Map(metadata.map(row => [readMysticName(row.name).key, row]));
+  const seen = new Set([dedicatedMysticKey, ruleKey]);
+  for (const { key, name, timings: markedTimings } of learned) {
+    if (seen.has(key) || /入門(?:料)?(?:$|[:：／/])|^入門(?:料)?[（(]/.test(key)) continue;
+    seen.add(key);
+    const row = known.get(key);
+    if (!name || row?.passive || (row?.timings == null && markedTimings.includes('passive'))) continue;
+    const timings = Array.isArray(row?.timings)
+      ? [...new Set(row.timings.filter(timing => activeMysticTimings.includes(timing)))] : [...new Set(markedTimings)];
+    if (Array.isArray(row?.timings) && !timings.length) continue;
+    result.push({ id: row?.id ?? 'mystic-art:learned:' + key, name, kind: '秘伝', omitTarget: true,
+      ...(row?.summary ? { summary: row.summary } : {}), ...(row?.source ? { source: row.source } : {}),
+      ...(timings.length ? { timings } : { timings: ['declare'], unclassifiedMystic: true }) });
+  }
+  return result;
 }
 
 const levelOf = (pc, key) => numeric(pc.skills?.[key]) ?? numeric(pc.sourceData?.['lv' + key]) ?? 0;
@@ -17976,7 +18193,7 @@ function spellRows(pc, pack) {
 }
 
 function attackRows(pc) {
-  return (pc.weapons ?? []).flatMap((weapon, index) => {
+  const rows = (pc.weapons ?? []).flatMap((weapon, index) => {
     if (!weapon.name || weapon.mediaOnly || !Number.isFinite(weapon.accuracy)) return [];
     const gun = weapon.category === 'ガン';
     // Enhancer weapon rows are the helper attacks supplied by the techniques,
@@ -17990,6 +18207,26 @@ function attackRows(pc) {
       condition: gun ? '装填済みで魔法をかけた弾が必要' : '', weapon,
     }];
   });
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.name)) groups.set(row.name, []);
+    groups.get(row.name).push(row);
+  }
+  for (const sameName of groups.values()) {
+    if (sameName.length < 2) continue;
+    const usages = new Map();
+    for (const row of sameName) {
+      const usage = plainText(row.weapon.usage);
+      if (!usages.has(usage)) usages.set(usage, []);
+      usages.get(usage).push(row);
+    }
+    for (const [usage, sameUsage] of usages) {
+      sameUsage.forEach((row, index) => {
+        row.displayName = row.name + '（' + (usage || '用法未記入') + (sameUsage.length > 1 ? '・' + (index + 1) : '') + '）';
+      });
+    }
+  }
+  return rows;
 }
 
 // These are sheet-based declaration candidates, not a rules validator:
@@ -17999,7 +18236,7 @@ function declarationCatalogFromPack(pc, pack, options = {}) {
   if (!pc) return [];
   const rules = pack.runtimeRules ?? {};
   return [...movementRows(pc, options), ...geographRows(pc, rules.geograph ?? []), ...raceRows(pc, pack.races ?? []),
-    ...referenceRows(pc, pack, options), ...mysticArtRows(pc, rules.markedReduction),
+    ...referenceRows(pc, pack, options), ...mysticArtRows(pc, rules.markedReduction, pack.mysticArts ?? []),
     ...spellRows(pc, pack), ...attackRows(pc), ...potionRows(pc, options, rules.potionMaster)];
 }
 
@@ -18120,6 +18357,13 @@ function validateDeclarationPack(pack) {
           .every(key => nonempty(marked.labels[key])));
   };
   return pack?.version === 2 && runtimeRules(pack.runtimeRules)
+    && (pack.mysticArts == null || list(pack.mysticArts, row => record(row) && nonempty(row.name)
+      && (row.id == null || nonempty(row.id))
+      && (row.timings == null || list(row.timings, timing => activeMysticTimings.includes(timing)))
+      && (row.passive == null || typeof row.passive === 'boolean')
+      && optText(row.summary) && (row.source == null || source(row.source)))
+      && distinct(pack.mysticArts, row => readMysticName(row.name).key)
+      && distinct(pack.mysticArts.filter(row => row.id != null), row => row.id))
     && list(pack.references, row => identified(row) && fields(row) && cards(row) && timings(row.timings)
       && (row.secondaryAction == null || list(row.secondaryAction, isText))
       && (row.skillRoll == null || skillRoll(row, row.skillRoll))
@@ -18324,11 +18568,97 @@ function potionRows(pc, options, rule) {
         selfOnly: true, target: '自身', condition: rule.condition }))];
 }
 
-return {cardCount, learnedMysticArt, hasDeclarationEquipment, declarationSpellNames, spellTargetFields, declarationCatalogFromPack, defaultDeclarationTiming, emptyDeclarationPack, validateDeclarationPack, declarationPcFromSheet};
+return {cardCount, hasDeclarationEquipment, learnedMysticArt, declarationSpellNames, spellTargetFields, declarationCatalogFromPack, defaultDeclarationTiming, emptyDeclarationPack, validateDeclarationPack, declarationPcFromSheet};
 })();
 const SessionResources = (() => {
 const normalize = value => String(value ?? '').normalize('NFKC').trim();
 const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/gu, ' ').trim();
+
+const declarationFeatName = value => normalize(typeof value === 'string' ? value : value?.name)
+  .replace(/^《\s*|\s*》$/gu, '');
+const magicUseFeats = new Set([
+  'クリティカルキャストI', 'クリティカルキャストII', 'ダブルキャスト',
+  'バイオレントキャストI', 'バイオレントキャストII',
+  '魔法拡大/威力確実化', '魔法拡大/確実化', '魔法拡大/数', '魔法拡大/距離',
+  '魔法拡大/時間', '魔法拡大/範囲', '魔法拡大すべて', '魔法収束', '魔法制御',
+]);
+const nonMagicUseFeats = new Set([
+  'マルチアクション', '魔力撃', 'ディフェンススタンス', 'かばうI', 'かばうII',
+  '全力攻撃I', '全力攻撃II', '全力攻撃III', '必殺攻撃I', '必殺攻撃II', '必殺攻撃III',
+  '薙ぎ払いI', '薙ぎ払いII', '斬り返しI', '斬り返しII', '牽制攻撃I', '牽制攻撃II', '牽制攻撃III',
+]);
+
+// BM pp.26–32: only known declaration feat usage fields, not spell names,
+// combat feat prerequisites, or base names found in a secret technique.
+function declarationFeatUsesMagic(name) {
+  const key = declarationFeatName(name);
+  if (magicUseFeats.has(key)) return true;
+  if (nonMagicUseFeats.has(key)) return false;
+  return undefined;
+}
+
+const battleMasterSkills = ['Fig', 'Gra', 'Bat'];
+const runeMasterSkills = ['Sor', 'Con', 'Pri', 'Mag', 'Fai', 'Dru', 'Dem', 'Aby', 'Bib'];
+const freeDeclarations = new Set(['かばうII', '掠め取り']);
+const flexibleAttackSkills = new Set(['グラップラー', 'バトルダンサー', 'フェンサー']);
+const knownOtherAttackSkills = new Set([
+  'ファイター', 'シューター', 'サムライ', 'ニンジャ', 'エンハンサー',
+  'ソーサラー', 'コンジャラー', 'プリースト', 'マギテック', 'フェアリーテイマー',
+  'ドルイド', 'デーモンルーラー', 'アビスゲイザー', 'ビブリオマンサー',
+]);
+
+function autoDeclarationFeat(pc, names, feat, skills, required) {
+  if (names.has(feat)) return true;
+  const raw = pc?.sourceData;
+  const knownSkills = pc?.skills && typeof pc.skills === 'object' && !Array.isArray(pc.skills);
+  if (skills.some(skill => (wholeNumber(pc?.skills?.[skill]) ?? wholeNumber(raw?.['lv' + skill]) ?? 0) >= required)) return true;
+  const adventureLevel = wholeNumber(pc?.level ?? raw?.level);
+  if (adventureLevel != null && adventureLevel < required) return false;
+  if (knownSkills && (!raw || Object.keys(pc.skills).length > 0)
+    || raw && Object.keys(raw).some(key => /^lv[A-Z][A-Za-z]+$/u.test(key))) return false;
+  return undefined;
+}
+
+// BM pp.11–12, 25, 35. This checks count only. Each increase is a separate
+// way to qualify, and none may be added to another. Never blocks output.
+function declarationLimitNotice(pc, declarations, { prep = false } = {}) {
+  // These two declarations have their own once-per-round limit (BM pp.27, 35).
+  declarations = declarations.filter(row => !freeDeclarations.has(declarationFeatName(row.name)));
+  const count = declarations.length;
+  if (count <= 1) return '';
+  const phase = prep ? '戦闘準備' : 'この手番';
+  const featsKnown = Array.isArray(pc?.feats);
+  const names = new Set(featsKnown ? pc.feats.map(declarationFeatName) : []);
+  const battleMaster = autoDeclarationFeat(pc, names, 'バトルマスター', battleMasterSkills, 13);
+  const runeMaster = autoDeclarationFeat(pc, names, 'ルーンマスター', runeMasterSkills, 11);
+  const magic = declarations.map(row => row.useMagic ?? declarationFeatUsesMagic(row.name));
+  const magicPresent = magic.includes(true);
+  const magicPossible = magicPresent || magic.includes(undefined);
+  const flexibleRank = names.has('変幻自在II') ? 2 : names.has('変幻自在I') ? 1 : 0;
+  const ambiguousRank = names.has('変幻自在') || names.has('変幻自在I/II');
+  const attackSkills = declarations.map(row => normalize(row.attackSkill));
+  const allFlexible = !magicPresent && attackSkills.every(skill => flexibleAttackSkills.has(skill));
+  const possiblyFlexible = !attackSkills.some(skill => knownOtherAttackSkills.has(skill))
+    && !magicPresent;
+
+  const confirmedLimit = Math.max(1, battleMaster === true ? 2 : 1, runeMaster === true && magicPresent ? 2 : 1,
+    allFlexible && flexibleRank > 0 ? flexibleRank + 1 : 1);
+  if (count <= confirmedLimit) return '';
+
+  const possibleLimit = Math.max(confirmedLimit, battleMaster !== false ? 2 : 1,
+    runeMaster !== false && magicPossible ? 2 : 1,
+    possiblyFlexible ? !featsKnown || ambiguousRank ? 3 : flexibleRank + 1 : 1);
+  if (count <= possibleLimit) {
+    const details = [];
+    if (!featsKnown || battleMaster === undefined || runeMaster === undefined || ambiguousRank) details.push('習得特技・技能');
+    if (runeMaster !== false && magicPossible && !magicPresent && count === 2) details.push('宣言特技の使用欄');
+    if (possiblyFlexible && !allFlexible && (flexibleRank || ambiguousRank || !featsKnown)) details.push('宣言に使う攻撃技能');
+    return `${phase}の宣言${count}回が上限内か確認できません。${details.join('・')}を確認してください。`;
+  }
+  const condition = runeMaster === true && !magicPossible && count === 2
+    ? '《ルーンマスター》の2回宣言には「使用：魔法使い系技能」の特技が1つ以上必要です。' : '';
+  return `${phase}の宣言${count}回は、適用できる上限（${possibleLimit}回）を超えています。${condition}`;
+}
 
 function fixedSpellTarget(item, { selfOnly = item.selfOnly, targetLabel = item.target } = {}) {
   if (item.kind !== '魔法' || selfOnly === false) return '';
@@ -18713,7 +19043,7 @@ function formatPrivateSummary(result, missingRows = 0) {
   return lines.join('\n');
 }
 
-return {fixedSpellTarget, splitTargets, usesParts, repeatableHpAction, partTargetMode, targetPartDetails, actionCountLabel, formatMPCharge, potionRecoveryDetails, standardMPCost, getGodRank, rememberGodRank, evaluateRow, summarizeEvaluations, summarize, formatIndependentHPRoll, formatPrivateSummary};
+return {declarationFeatUsesMagic, declarationLimitNotice, fixedSpellTarget, splitTargets, usesParts, repeatableHpAction, partTargetMode, targetPartDetails, actionCountLabel, formatMPCharge, potionRecoveryDetails, standardMPCost, getGodRank, rememberGodRank, evaluateRow, summarizeEvaluations, summarize, formatIndependentHPRoll, formatPrivateSummary};
 })();
 const SessionSpellRolls = (() => {
 const RULE_SYMBOLS = {"part": {"label": "能力の部位"}, "passive": {"label": "常時"}, "main": {"label": "主動作"}, "auxiliary": {"label": "補助動作"}, "preparation": {"label": "戦闘準備"}, "declaration": {"label": "宣言"}, "vagrant": {"label": "放浪者"}, "Sor": {"label": "真語魔法"}, "Con": {"label": "操霊魔法"}, "Wiz": {"label": "深智魔法"}, "Pri": {"label": "神聖魔法"}, "Mag": {"label": "魔動機術"}, "Fai": {"label": "妖精魔法"}, "Dru": {"label": "森羅魔法"}, "Dem": {"label": "召異魔法"}, "Aby": {"label": "奈落魔法"}, "Bib": {"label": "秘奥魔法"}, "Enh": {"label": "練技"}, "Alch": {"label": "賦術"}, "Song": {"label": "呪歌"}, "Finale": {"label": "終律"}, "Rider": {"label": "騎芸"}, "Geo": {"label": "相域"}, "Command": {"label": "鼓咆"}, "Tactic": {"label": "陣率"}, "Dark": {"label": "操気"}};
@@ -18929,6 +19259,15 @@ const nameText = value => String(value ?? '').normalize('NFKC').trim();
 const sweepSkills = ['ファイター', 'バトルダンサー'];
 const fullPowerDamage = [0, 4, 12, 20];
 const ranks = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
+const magicStrikeParameters = new Set(['Sor', 'Con', 'Wiz', 'Pri', 'Mag', 'Fai', 'Dru', 'Dem', 'Aby', 'Bib']
+  .map(school => RULE_SYMBOLS[school].label));
+
+function magicStrikeTerm(value) {
+  if (!empty(value) && typeof value === 'object') {
+    return Object.hasOwn(value, 'parameter') && magicStrikeParameters.has(value.parameter) ? `{${value.parameter}}` : null;
+  }
+  return modifier(value);
+}
 
 function armorPiercingRank(technique) {
   return Number(/^armorPiercing([123])$/.exec(technique)?.[1] ?? 0);
@@ -18964,7 +19303,7 @@ function physicalRollWeapon(pc, item) {
 }
 
 function isTwoHanded(weapon) {
-  return /^2H[相両]?(?:\s*\([^()]+\))?$/i.test(weapon.usage);
+  return /^2H(?:[振突]|[相両]?(?:\s*\([^()]+\))?)$/i.test(nameText(weapon.usage));
 }
 
 function eligiblePhysicalTechnique(weapon, technique) {
@@ -18987,19 +19326,40 @@ function eligibleFullPower(weapon, rank) {
   return rank === 3 && weapon.skill === 'ファイター' && isTwoHanded(weapon);
 }
 
+function eligibleKillerAttack(weapon, rank) {
+  return Boolean(weapon && !weapon.ranged && (rank === 1 || rank === 2 ||
+    (rank === 3 && ['バトルダンサー', 'フェンサー'].includes(weapon.skill))));
+}
+
+function eligibleCounterstrike(weapon, rank) {
+  return Boolean(weapon && !weapon.ranged && (rank === 1 || rank === 2) &&
+    [...sweepSkills, 'フェンサー'].includes(weapon.skill) && isTwoHanded(weapon));
+}
+
 function physicalRollCommands({ pc, item, count, attemptedCount = count, resisted = 0, usePawn = spellRollUsesPawn(pc), extraDamage, criticalOverride,
   targetGroups, physicalOptions = {} }) {
   const weapon = physicalRollWeapon(pc, item);
   if (!weapon) return unavailable('この攻撃の威力・C値・追加ダメージを武器欄から取得できません。');
   const { technique = '', fullPower: fullPowerValue = 0, armorPiercing = 0, specialGroupIndex = 0,
-    armorGroupIndex = specialGroupIndex } = physicalOptions;
+    armorGroupIndex = specialGroupIndex, killerBonus, criticalRayBonus, magicStrikeBonus,
+    killerGroupIndex = 0, rayGroupIndex = 0, magicStrikeGroupIndex = 0, killerRank: killerRankValue,
+    counterstrikeRank: counterstrikeRankValue = 0, firstHits: firstHitsValue, counterstrikeGroupIndex } = physicalOptions;
   const fullPower = integer(fullPowerValue);
   const explicitArmor = integer(armorPiercing);
   const legacyArmor = armorPiercingRank(technique);
   const armor = explicitArmor || legacyArmor;
+  const killerRank = killerRankValue === undefined ? 0 : integer(killerRankValue);
+  const counterstrikeRank = integer(counterstrikeRankValue);
+  const killer = killerRank && empty(killerBonus) ? 1 : modifier(killerBonus);
+  const ray = modifier(criticalRayBonus);
+  const strike = magicStrikeTerm(magicStrikeBonus);
+  if ([killer, ray, strike].includes(null)) return unavailable('威力表と魔力撃の補正は整数か、対応する魔法系統の魔力を指定してください。');
   if (typeof technique !== 'string' || !eligiblePhysicalTechnique(weapon, technique) || fullPower === null ||
       (fullPower !== 0 && !eligibleFullPower(weapon, fullPower)) || explicitArmor === null ||
       (legacyArmor && explicitArmor && legacyArmor !== explicitArmor) ||
+      (killerRankValue !== undefined && !eligibleKillerAttack(weapon, killerRank)) ||
+      (counterstrikeRank !== 0 && !eligibleCounterstrike(weapon, counterstrikeRank)) ||
+      (weapon.ranged && (killer || strike)) ||
       (armor && !eligiblePhysicalTechnique(weapon, 'armorPiercing' + armor))) {
     return unavailable('この武器・技能で使える戦闘特技を選んでください。');
   }
@@ -19009,13 +19369,38 @@ function physicalRollCommands({ pc, item, count, attemptedCount = count, resiste
     : technique === 'sweep1' || technique.startsWith('tailSwing') ? 3 : 1;
   if (!Number.isInteger(attemptedCount) || attemptedCount < count) return unavailable('対象数と命中数を確認してください。');
   if (attemptedCount > maxHits) return unavailable(`この攻撃で指定できる対象は${maxHits}体までです。`);
-  const groups = resisted === 0 ? groupedTargets(count, 0, targetGroups) : null;
+  const firstHits = counterstrikeRank ? integer(firstHitsValue) : 0;
+  // attemptedCount >= count above caps retry hits at attemptedCount - firstHits.
+  if (counterstrikeRank && (firstHits === null || firstHits < 0 || firstHits > count)) {
+    return unavailable('初回の命中数と、初回に外れた対象への再判定の命中数を確認してください。');
+  }
+  const effectiveGroups = counterstrikeRank && targetGroups == null ? [
+    { count: firstHits, resistance: 'normal', phase: 'first' },
+    { count: count - firstHits, resistance: 'normal', phase: 'retry' },
+  ].filter(group => group.count) : targetGroups;
+  const groups = resisted === 0 ? groupedTargets(count, 0, effectiveGroups) : null;
   if (!groups) return unavailable('命中数と対象ごとの補正を確認してください。');
+  if (counterstrikeRank && (groups.some(group => !['first', 'retry'].includes(group.phase)) ||
+      groups.reduce((total, group) => total + (group.phase === 'first' ? group.count : 0), 0) !== firstHits)) {
+    return unavailable('初回と再判定の命中数が対象ごとの内訳と一致しているか確認してください。');
+  }
   if (!count) return unavailable('命中が0回のため、振る式はありません。');
-  const groupIndex = value => targetGroups == null ? 0 : groups.findIndex(group => group.originalIndex === integer(value));
+  const groupIndex = value => effectiveGroups == null ? 0 : groups.findIndex(group => group.originalIndex === integer(value));
+  const effectGroupIndex = value => effectiveGroups == null && integer(value) !== 0 ? -1 : groupIndex(value);
   const fullPowerGroup = fullPower ? groupIndex(specialGroupIndex) : null;
   const armorGroup = armor ? groupIndex(armorGroupIndex) : null;
+  const killerGroup = killer || killerRank ? effectGroupIndex(killerGroupIndex) : null;
+  const rayGroup = ray ? effectGroupIndex(rayGroupIndex) : null;
+  const strikeGroup = strike ? effectGroupIndex(magicStrikeGroupIndex) : null;
+  const counterstrikeGroup = counterstrikeRank === 2 && (firstHits || counterstrikeGroupIndex !== undefined)
+    ? effectGroupIndex(counterstrikeGroupIndex === undefined ? 0 : counterstrikeGroupIndex) : null;
+  if (counterstrikeGroup !== null && groups[counterstrikeGroup]?.phase !== 'first') {
+    return unavailable('斬り返しⅡの追加ダメージを適用する初回の命中先を選んでください。');
+  }
   if (fullPowerGroup === -1 || armorGroup === -1) return unavailable('戦闘特技を適用する命中先を選んでください。');
+  if ([killerGroup, rayGroup, strikeGroup].includes(-1)) {
+    return unavailable('補正を適用する命中先を選んでください。');
+  }
   const critical = empty(criticalOverride) ? weapon.critical : integer(criticalOverride);
   const bonus = modifier(extraDamage);
   if (critical === null || critical < 3 || critical > 13 || bonus === null) {
@@ -19024,7 +19409,16 @@ function physicalRollCommands({ pc, item, count, attemptedCount = count, resiste
   const pawnDamage = usePawn && spellRollUsesPawn(pc) && enabled(pc?.sourceData?.paletteUseVar);
   const damage = pawnDamage ? `{追加D${weapon.id}}` : String(weapon.damage);
   const pawnBonus = usePawn ? '+{追加D修正}' : '';
-  const pawnDice = usePawn ? '{出目修正}' : '';
+  const managedKiller = Boolean(killerRank) || !empty(killerBonus);
+  const managedRay = !empty(criticalRayBonus);
+  function diceModifiers(hitKiller, hitRay) {
+    if (!managedKiller && !managedRay) return usePawn ? '{出目修正}' : '';
+    // The official aggregate is $+{クリレイ}#{必殺効果}. Replace only the
+    // managed axes so the pawn never adds the same modifier twice.
+    const first = managedRay ? (hitRay ? '$' + plus(String(hitRay)) : '') : usePawn ? '$+{クリレイ}' : '';
+    const persistent = managedKiller ? (hitKiller ? '#' + hitKiller : '') : usePawn ? '#{必殺効果}' : '';
+    return first + persistent;
+  }
   const sweepPenalty = technique === 'sweep1' ? -3 : 0;
   const commands = [];
   const notes = [];
@@ -19032,28 +19426,39 @@ function physicalRollCommands({ pc, item, count, attemptedCount = count, resiste
   for (const [index, group] of groups.entries()) {
     const appliedFullPower = index === fullPowerGroup ? fullPower : 0;
     const appliedArmor = index === armorGroup ? armor : 0;
-    const special = Boolean(appliedFullPower || appliedArmor);
-    const label = group.label ? `ダメージ／${group.label}` : 'ダメージ';
+    const appliedKiller = index === killerGroup ? killer : 0;
+    const appliedRay = index === rayGroup ? ray : 0;
+    const appliedStrike = index === strikeGroup ? strike : 0;
+    const appliedKillerRank = index === killerGroup ? killerRank : 0;
+    const appliedCounterstrike = index === counterstrikeGroup;
+    const special = Boolean(appliedFullPower || appliedArmor || appliedKiller || appliedRay || appliedStrike || appliedKillerRank || appliedCounterstrike);
+    const phaseLabel = !counterstrikeRank ? '' : group.phase === 'first' ? '初回命中' : '振り直し命中';
+    const label = ['ダメージ', phaseLabel, group.label].filter(Boolean).join('／');
     // BM pp.28–29, 31, 37: the penalty of Sweep I applies to all hits.
-    // Power Attack and Armor Piercing affect only one selected hit.
-    function add(hits, powerRank, rank) {
+    // Each selected group identifies one hit, even if it aggregates several
+    // identical targets. Effects assigned to the same group share that hit.
+    function add(hits, powerRank, rank, hitKiller = 0, hitRay = 0, hitStrike = 0, hitKillerRank = 0, hitCounterstrike = false) {
       const increase = fullPowerDamage[powerRank];
       const crit = Math.min(13, critical + (rank === 1 || rank === 2 ? 1 : 0));
       const critText = usePawn && empty(criticalOverride) && critical !== 13 ? `(${crit}+{C修正})` : String(crit);
       const reduction = rank === 1 ? Math.ceil(group.reduction / 2) : rank > 1 ? 0 : group.reduction;
-      const amount = bonus + sweepPenalty + increase;
+      const amount = bonus + sweepPenalty + increase + (hitCounterstrike ? 4 : 0);
       const roll = `k${weapon.power}[${critText}]${plus(damage)}${pawnBonus}${plus(String(amount))}`
-        + plus(String(group.weakness)) + plus(String(-reduction)) + pawnDice + weapon.rateIncrease;
-      const effects = [powerRank && '全力攻撃' + ranks[powerRank], rank && '鎧貫き' + ranks[rank]].filter(Boolean);
+        + plus(String(hitStrike)) + plus(String(group.weakness)) + plus(String(-reduction))
+        + diceModifiers(hitKiller, hitRay) + weapon.rateIncrease;
+      const effects = [powerRank && '全力攻撃' + ranks[powerRank], rank && '鎧貫き' + ranks[rank],
+        (hitKiller || hitKillerRank) && '必殺攻撃' + ranks[hitKillerRank], hitRay && 'クリティカルレイ',
+        hitStrike && '魔力撃', hitCounterstrike && '斬り返しⅡ'].filter(Boolean);
       const conditionalDefense = rank > 1 ? '防護点は未適用。C時は0、通常時は'
         + (group.reduction ? `${Math.ceil(group.reduction / 2)}点を引く` : '半分（切り上げ）を引く')
         + '（負数は0点）' + (rank === 3 ? '。対象のC無効・C値悪化は無視' : '') : '';
       commands.push(rollCommand(effects.length ? [label, ...effects].join('／') : label, hits, roll, {
-        reduction, reductionLabel: '防護', instruction: conditionalDefense,
+        reduction, reductionLabel: '防護', instruction: [conditionalDefense,
+          hitKillerRank === 3 && rank !== 3 && '対象のC無効・C値悪化は無視'].filter(Boolean).join('。'),
       }));
       if (conditionalDefense) notes.push(`鎧貫き${ranks[rank]}の対象に対する${conditionalDefense}。`);
     }
-    if (special) add(1, appliedFullPower, appliedArmor);
+    if (special) add(1, appliedFullPower, appliedArmor, appliedKiller, appliedRay, appliedStrike, appliedKillerRank, appliedCounterstrike);
     const ordinaryHits = group.count - Number(special);
     if (ordinaryHits) add(ordinaryHits, 0, 0);
   }
@@ -19300,7 +19705,7 @@ function damageRollCommands(options) {
   return options.item?.weapon ? physicalRollCommands(options) : spellRollCommands(options);
 }
 
-return {sheetSpellPower, spellRollUsesPawn, spellRollCommands, physicalRollWeapon, eligiblePhysicalTechnique, eligibleFullPower, physicalRollCommands, psychokinesisWeapons, gunRollWeapons, temporaryRollSkills, damageRollCommands};
+return {sheetSpellPower, spellRollUsesPawn, spellRollCommands, physicalRollWeapon, eligiblePhysicalTechnique, eligibleFullPower, eligibleKillerAttack, eligibleCounterstrike, physicalRollCommands, psychokinesisWeapons, gunRollWeapons, temporaryRollSkills, damageRollCommands};
 })();
 const SessionInventory = (() => {
 const countPattern = '(?:[×xX*@]\\s*(\\d+)|(\\d+)\\s*(?:個|こ|本|つ))';
@@ -19437,8 +19842,8 @@ const declarationCatalog = () => [];
 const loadDeclarationSpells = async () => [];
 const {dismissSuccess, showSuccess} = SessionNotifications;
 const RULE_SYMBOLS = {"part": {"label": "能力の部位"}, "passive": {"label": "常時"}, "main": {"label": "主動作"}, "auxiliary": {"label": "補助動作"}, "preparation": {"label": "戦闘準備"}, "declaration": {"label": "宣言"}, "vagrant": {"label": "放浪者"}, "Sor": {"label": "真語魔法"}, "Con": {"label": "操霊魔法"}, "Wiz": {"label": "深智魔法"}, "Pri": {"label": "神聖魔法"}, "Mag": {"label": "魔動機術"}, "Fai": {"label": "妖精魔法"}, "Dru": {"label": "森羅魔法"}, "Dem": {"label": "召異魔法"}, "Aby": {"label": "奈落魔法"}, "Bib": {"label": "秘奥魔法"}, "Enh": {"label": "練技"}, "Alch": {"label": "賦術"}, "Song": {"label": "呪歌"}, "Finale": {"label": "終律"}, "Rider": {"label": "騎芸"}, "Geo": {"label": "相域"}, "Command": {"label": "鼓咆"}, "Tactic": {"label": "陣率"}, "Dark": {"label": "操気"}};
-const {actionCountLabel, evaluateRow, fixedSpellTarget, formatMPCharge, repeatableHpAction, summarizeEvaluations, formatPrivateSummary, formatIndependentHPRoll, potionRecoveryDetails, getGodRank, rememberGodRank} = SessionResources;
-const {sheetSpellPower, damageRollCommands, eligibleFullPower, eligiblePhysicalTechnique, physicalRollWeapon, psychokinesisWeapons, spellRollUsesPawn, gunRollWeapons, temporaryRollSkills} = SessionSpellRolls;
+const {actionCountLabel, evaluateRow, fixedSpellTarget, formatMPCharge, repeatableHpAction, summarizeEvaluations, formatPrivateSummary, formatIndependentHPRoll, potionRecoveryDetails, getGodRank, rememberGodRank, declarationLimitNotice, declarationFeatUsesMagic} = SessionResources;
+const {sheetSpellPower, damageRollCommands, eligibleFullPower, eligiblePhysicalTechnique, eligibleKillerAttack, eligibleCounterstrike, physicalRollWeapon, psychokinesisWeapons, spellRollUsesPawn, gunRollWeapons, temporaryRollSkills} = SessionSpellRolls;
 
 const TIMINGS = {
   minor: { label: '補助動作', symbol: '[補]' },
@@ -19472,6 +19877,39 @@ const variantLabels = { godRank: '神格', distance: '対象までの距離', sp
 const rollTimingLabels = { targetTurnEnd: '対象の手番終了時', casterTurnEnd: '術者の手番終了時',
   targetTurnStart: '対象の手番開始時', casterNextTurnStart: '術者の次の手番開始時', duringEffect: '効果中' };
 const weaponCaption = ({ name, usage }) => [name, usage].filter(Boolean).join(' ');
+const strikeTechniques = { '薙ぎ払いI': 'sweep1', '薙ぎ払いII': 'sweep2',
+  'テイルスイングI': 'tailSwing1', 'テイルスイングII': 'tailSwing2' };
+const featName = item => oneLine(item?.name).normalize('NFKC').replace(/^[《〈]|[》〉]$/gu, '');
+const rankOf = name => (name.match(/I{1,3}$/u)?.[0].length) || 0;
+const featureFamily = name => name.replace(/I{1,3}$/u, '');
+const attackFeatFamilies = new Set(['薙ぎ払い', 'テイルスイング', '全力攻撃', '鎧貫き', '必殺攻撃', '魔力撃', '斬り返し']);
+const attackFeat = (row, item) => row.timing === 'declare' && !item?.markedReduction &&
+  (attackFeatFamilies.has(featureFamily(featName(item))) || item?.kind === '秘伝');
+const spellRowFeats = new Set(['魔法拡大/数', '魔法拡大/距離', '魔法拡大すべて']);
+function formulaFeatBadge(row, item) {
+  if (item?.unclassifiedMystic) return '種別未確認';
+  if (item?.kind === '秘伝' && !item.markedReduction && row.timing === 'declare') return '宣言のみ';
+  if (item?.kind !== '戦闘特技') return '';
+  const name = featName(item);
+  if (attackFeatFamilies.has(featureFamily(name)) || item.potionMasterUse || item.potionMasterControl) return '';
+  if (spellRowFeats.has(name)) return '魔法行で設定';
+  return row.timing === 'declare' ? '宣言のみ' : '式は手動';
+}
+function featFitsWeapon(item, weapon) {
+  const name = featName(item), rank = rankOf(name);
+  if (strikeTechniques[name]) return eligiblePhysicalTechnique(weapon, strikeTechniques[name]);
+  if (featureFamily(name) === '全力攻撃') return eligibleFullPower(weapon, rank);
+  if (featureFamily(name) === '鎧貫き') return eligiblePhysicalTechnique(weapon, 'armorPiercing' + rank);
+  if (featureFamily(name) === '必殺攻撃') return eligibleKillerAttack(weapon, rank);
+  if (featureFamily(name) === '斬り返し') return eligibleCounterstrike(weapon, rank);
+  if (name === '魔力撃') return !weapon.ranged;
+  return item?.kind === '秘伝';
+}
+function orderedAttackDeclarations(rows, links) {
+  if (!links?.size) return rows;
+  const attached = new Set([...links.values()].flat());
+  return rows.flatMap(row => attached.has(row) ? [] : [...(links.get(row) || []), row]);
+}
 function selectedValue(options, value, fallback) {
   const choice = [value, fallback].find(candidate => options.some(option => String(option.id) === String(candidate)));
   return choice != null ? String(choice) : options.length === 1 ? String(options[0].id) : '';
@@ -19495,6 +19933,15 @@ const reusableRows = rows => rows.map(({ roll, rolled, rollResult, rolledResult,
 const presetKey = pc => [...new Set([pcKey(pc), pc.source, pc.id].filter(Boolean).map(String))];
 const signature = value => JSON.stringify(value, (_, entry) => entry && typeof entry === 'object' && !Array.isArray(entry)
   ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]])) : entry);
+function comparableRows(rows) {
+  if (!Array.isArray(rows)) return rows;
+  const indexes = new Map(rows.flatMap((row, index) => row?.actionKey ? [[row.actionKey, index]] : []));
+  return rows.map(row => {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return row;
+    const { actionKey, attackKey, ...rest } = row;
+    return attackKey === undefined ? rest : { ...rest, attackKey: indexes.get(attackKey) ?? '' };
+  });
+}
 const isAllowedTiming = (item, row) => item && (item.timings.includes(row.timing) ||
   item.extensions?.some(option => row.extensions?.includes(option.id) && option.timings?.includes(row.timing)));
 
@@ -19510,9 +19957,9 @@ function mpOptions(draft) {
 function archiveDeclaration(history, rows, date = new Date().toISOString(), showMP = false, draft = {}) {
   const savedRows = reusableRows(rows);
   const options = mpOptions(draft);
-  const key = signature([savedRows, options, showMP]);
+  const key = signature([comparableRows(savedRows), options, showMP]);
   return rows.length ? [{ date, rows: savedRows, ...options, ...(showMP ? { showMP } : {}) },
-    ...history.filter(entry => signature([entry.rows, mpOptions(entry), Boolean(entry.showMP)]) !== key)].slice(0, HISTORY_LIMIT) : history;
+    ...history.filter(entry => signature([comparableRows(entry.rows), mpOptions(entry), Boolean(entry.showMP)]) !== key)].slice(0, HISTORY_LIMIT) : history;
 }
 
 function mergeDeclarationPresets(existing, incoming) {
@@ -19523,7 +19970,7 @@ function mergeDeclarationPresets(existing, incoming) {
     const base = oneLine(name) || 'プリセット';
     const related = merged.filter(other => other.mode === mode);
     const sameName = other => other.name === base || new RegExp('^（\\d+）$').test(other.name.slice(base.length)) && other.name.startsWith(base);
-    if (related.some(other => sameName(other) && signature(other.rows) === signature(rows))) continue;
+    if (related.some(other => sameName(other) && signature(comparableRows(other.rows)) === signature(comparableRows(rows)))) continue;
     let available = base;
     for (let index = 2; related.some(other => other.name === available); index++) available = `${base}（${index}）`;
     merged.push({ ...rest, name: available, mode, rows });
@@ -19542,8 +19989,8 @@ function initialDeclarationRank(pc, cards) {
   })) || effectiveRanks[0] || legalRanks[0] || 'B';
 }
 
-function formatDeclaration(rows, catalog, { resolve = () => ({}), showMP = false } = {}) {
-  return rows.flatMap(row => {
+function formatDeclaration(rows, catalog, { resolve = () => ({}), showMP = false, attackLinks } = {}) {
+  return orderedAttackDeclarations(rows, attackLinks).flatMap(row => {
     const item = catalog.get(row.id);
     if (!isAllowedTiming(item, row) || !TIMINGS[row.timing]) return [];
     const resolved = resolve(row, item);
@@ -19592,6 +20039,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   let spells = [], spellsState = 'idle', selectedPreset = '', copying = false;
   let titlebar, candidates, selection, selectedHeading, moveStatus, presetArea, output, status, candidateStatus, presetStatus, validation, copyButton;
   let candidateQuery = '', targetNames = '', savedTargets = [], encounterKey = '';
+  let seeUnknownMystic = false, nextAttackId = 0, limitWarning;
   let targetGroups = new Map();
   let registeredBodies = new Map();
   let selectedTools, historyPanel;
@@ -19600,6 +20048,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   let newButton, showMP, privateOutput, hpOutput, hpCopy, historyPicker, historyLoad;
   const spellRollCards = new Map();
   const selectedShotBullets = new WeakMap();
+  const physicalHitCounts = new WeakMap();
+  let rayManaged = false;
   let spellRolls, spellRollList, spellRollDraft, spellRollPawn;
   const draftPrefix = adapters.storagePrefix || 'sw25-declaration-draft-v1:';
   const activeMode = () => session.prep ? 'prep' : 'turn';
@@ -19963,6 +20413,42 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     drawSelection();
     refreshOutput();
   }
+  function attackBindings() {
+    const attacks = new Map(), choices = new Map(), links = new Map(), attached = new Map();
+    const keys = new Set(draft.rows.flatMap(row => [row.actionKey, row.attackKey]).filter(Boolean));
+    for (const [index, row] of draft.rows.entries()) {
+      const item = catalog.get(row.id);
+      const weapon = row.timing === 'main' && physicalRollWeapon(pc, item);
+      if (!weapon) continue;
+      if (typeof row.actionKey !== 'string' || !row.actionKey || attacks.has(row.actionKey)) {
+        do { row.actionKey = 'attack-' + ++nextAttackId; } while (keys.has(row.actionKey));
+        keys.add(row.actionKey);
+      }
+      attacks.set(row.actionKey, { row, weapon, caption: `${index + 1}行目・${item.displayName || item.name}` });
+    }
+    // Explicit choices take precedence so an automatic match cannot displace one.
+    const feats = draft.rows.filter(row => attackFeat(row, catalog.get(row.id)));
+    const family = row => featureFamily(featName(catalog.get(row.id)));
+    const compatible = (feat, target) => target && featFitsWeapon(catalog.get(feat.id), target.weapon);
+    for (const feat of feats) {
+      if (feat.attackKey && !compatible(feat, attacks.get(feat.attackKey))) feat.attackKey = '';
+    }
+    for (const feat of [...feats.filter(row => row.attackKey), ...feats.filter(row => row.attackKey === undefined)]) {
+      const candidates = [...attacks].filter(([, target]) => compatible(feat, target));
+      const key = feat.attackKey || (candidates.length === 1 && catalog.get(feat.id)?.kind !== '秘伝' ? candidates[0][0] : '');
+      const attack = attacks.get(key)?.row;
+      if (!attack) continue;
+      const current = links.get(attack) || [];
+      if (current.some(other => family(other) === family(feat))) continue;
+      current.push(feat);
+      links.set(attack, current);
+      attached.set(feat, key);
+    }
+    for (const linked of links.values()) linked.sort((a, b) => draft.rows.indexOf(a) - draft.rows.indexOf(b));
+    for (const feat of feats) choices.set(feat, [...attacks].filter(([, target]) => compatible(feat, target) &&
+      !(links.get(target.row) || []).some(other => other !== feat && family(other) === family(feat))));
+    return { attacks, choices, links, attached };
+  }
   function drawCandidates() {
     const active = doc.activeElement;
     const focusId = active?.dataset.dcAbility;
@@ -19970,10 +20456,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const oldScroll = candidates.querySelector('.dc-candidate-list')?.scrollTop || 0;
     const groups = new Map();
     const potionChoices = [];
+    const unknownMystic = [];
     let masterPotionName;
     for (const [id, item] of catalog) {
       if (id !== item.id) continue;
       const timing = defaultDeclarationTiming(item, session.prep);
+      if (item.unclassifiedMystic) {
+        if (timing) unknownMystic.push({ item, timing });
+        continue;
+      }
       if (item.potionMasterUse) {
         masterPotionName ||= item.potionMasterName;
         if (timing) potionChoices.push({ item, timing });
@@ -20017,7 +20508,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const group = element('section', undefined, 'dc-candidate-group');
       const buttons = element('div', undefined, 'dc-ability-buttons');
       for (const { item, timing, extension } of entries) {
-        const option = button(extension ? `${item.name}（${extension.label}・${TIMINGS[timing].label}）` : item.name,
+        const option = button(extension ? `${item.name}（${extension.label}・${TIMINGS[timing].label}）` : item.displayName || item.name,
           () => appendAbility(item, timing, extension), 'quiet');
         option.dataset.dcAbility = extension?.id || item.id;
         candidateNames.set(option, [option.textContent, ...(item.aliases || [])].map(searchName));
@@ -20028,6 +20519,24 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       total += entries.length;
       group.append(element('h4', label), buttons);
       list.append(group);
+    }
+    if (unknownMystic.length) {
+      const extra = element('details', undefined, 'dc-candidate-group dc-unknown-mystic');
+      extra.open = seeUnknownMystic;
+      extra.addEventListener('toggle', () => { seeUnknownMystic = extra.open; });
+      const buttons = element('div', undefined, 'dc-ability-buttons');
+      for (const { item, timing } of unknownMystic) {
+        const add = button(item.name, () => appendAbility(item, timing), 'quiet');
+        add.title = '宣言に追加（種別未確認）';
+        add.setAttribute('aria-label', item.name + 'を宣言に追加');
+        add.dataset.dcAbility = item.id;
+        candidateNames.set(add, [item.name].map(searchName));
+        buttons.append(add);
+        if (focusId === item.id) focusButton = add;
+      }
+      extra.append(element('summary', `秘伝・種別未確認（${unknownMystic.length}）`), buttons);
+      list.append(extra);
+      total += unknownMystic.length;
     }
     if (masterPotionName) {
       const group = element('section', undefined, 'dc-candidate-group');
@@ -20088,6 +20597,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       || titlebar.querySelector('input');
     nextFocus?.focus();
   }
+  function setAttackLink(row, key) {
+    row.attackKey = key;
+    redrawRows(draft.rows.indexOf(row), 'attack-link');
+  }
   function moveRow(from, to) {
     if (to === from || to < 0 || to >= draft.rows.length) return;
     const [row] = draft.rows.splice(from, 1);
@@ -20116,10 +20629,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (!event.isPrimary || event.button !== 0 || draft.rows.length < 2) return;
       const list = selection, source = list.children[index], sourceRect = source.getBoundingClientRect();
       const others = [...list.children].filter(node => node !== source);
+      const feat = draft.rows[index];
+      const allowedTargets = new Set((attackBindings().choices.get(feat) || []).map(([key]) => key));
+      const slots = others.filter(node => allowedTargets.has(node.dataset.dcAttack)).map(node => node.querySelector('.dc-attack-drop'));
       const guide = element('li', '', 'dc-drop-slot');
       guide.setAttribute('aria-hidden', 'true');
       guide.style.height = sourceRect.height + 'px';
-      let x = event.clientX, y = event.clientY, next = index, ghost, frame;
+      let x = event.clientX, y = event.clientY, next = index, ghost, frame, over;
       handle.setPointerCapture(event.pointerId);
       function midpoint(node) {
         const rect = node.getBoundingClientRect();
@@ -20129,6 +20645,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const left = sourceRect.left + x - event.clientX;
         const top = sourceRect.top + y - event.clientY;
         ghost.style.transform = `translate(${left}px, ${top}px)`;
+        over = slots.find(slot => {
+          const rect = slot.getBoundingClientRect();
+          return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        });
+        for (const slot of slots) slot.classList.toggle('dc-attack-drop-active', slot === over);
+        if (over) return;
         while (next < others.length && y > midpoint(others[next])) {
           others[next++].after(guide);
         }
@@ -20164,6 +20686,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           root.append(ghost);
           source.before(guide);
           source.classList.add('dc-drag-source');
+          for (const slot of slots) slot.hidden = false;
           frame = view.requestAnimationFrame(scroll);
         }
         place();
@@ -20179,7 +20702,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         guide.remove();
         ghost?.remove();
         source.classList.remove('dc-drag-source');
-        if (commit) moveRow(index, next);
+        for (const slot of slots) slot.hidden = true;
+        if (commit && over) setAttackLink(feat, over.parentElement.dataset.dcAttack);
+        else if (commit) moveRow(index, next);
       }
       function finish(e) {
         if (e.pointerId !== event.pointerId) return;
@@ -20245,6 +20770,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       settings.append(triangle, rowName);
     } else rowTitle.append(settings);
     const remove = button('削除', () => {
+      for (const feat of attackBindings().links.get(row) || []) feat.attackKey = '';
       draft.rows.splice(index, 1);
       clearFeedback();
       redrawRows(index, 'settings');
@@ -20409,12 +20935,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       selection.append(element('li', '技を追加すると、選んだ順に並びます。', 'dc-empty dc-muted'));
       return;
     }
+    const bindings = attackBindings();
     for (const [index, row] of draft.rows.entries()) {
       if (changedIds && !changedIds.has(row.id)) continue;
       const item = catalog.get(row.id);
       const card = element('li', undefined, 'dc-row');
       const body = element('div', undefined, 'dc-row-body');
-      let name = item?.name || row.name || '技を確認中';
+      let name = item?.displayName || item?.name || row.name || '技を確認中';
       if (!item && spellsState === 'loaded') name = row.name ? row.name + '（登録情報なし）' : '登録情報にない技';
       const effective = item ? resolve(row, item) : {};
       const fixedTarget = item && fixedSpellTarget(item, effective);
@@ -20442,8 +20969,32 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         rowTitle.append(element('strong', (TIMINGS[row.timing]?.symbol || '') + name));
       }
       body.append(rowTitle);
+      const targets = bindings.choices.get(row);
+      if (targets) {
+        const key = bindings.attached.get(row) || '';
+        const label = key ? '付け先' : targets.length ? '攻撃を選択' : '適用先なし';
+        const picker = select([['', label], ...targets.map(([id, attack]) => [id, attack.caption])], 'この宣言を付ける攻撃', key);
+        picker.dataset.dcControl = 'attack-link';
+        picker.className = 'dc-attack-link';
+        picker.disabled = !targets.length;
+        picker.addEventListener('change', () => setAttackLink(row, picker.value));
+        rowTitle.append(picker);
+      }
+      const formulaBadge = formulaFeatBadge(row, item);
+      if (formulaBadge) rowTitle.append(element('small', formulaBadge, 'dc-muted dc-manual-feat'));
       const actions = element('div', undefined, 'dc-row-actions');
       card.append(makeHandle(index, name), body, actions);
+      if (row.actionKey && bindings.attacks.has(row.actionKey)) {
+        card.dataset.dcAttack = row.actionKey;
+        const badge = element('small', '', 'dc-attack-count');
+        badge.dataset.dcAttackCount = '';
+        badge.hidden = true;
+        rowTitle.append(badge);
+        const slot = element('span', 'この攻撃に付ける', 'dc-attack-drop');
+        slot.hidden = true;
+        slot.setAttribute('aria-hidden', 'true');
+        card.append(slot);
+      }
       if (item?.cards) {
         const rankField = element('div', undefined, 'dc-detail');
         const labels = item.cards.ranks || ['B', 'A', 'S', 'SS'];
@@ -20756,6 +21307,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     const count = numberField(controls, '対象数（人数・部位数）', { min: 0, max: MAX_SPELL_ROLL_TARGETS });
     const resisted = numberField(controls, '抵抗成功数', { min: 0, max: MAX_SPELL_ROLL_TARGETS });
+    const retried = numberField(controls, '振り直し命中数', { min: 0, max: MAX_SPELL_ROLL_TARGETS, placeholder: '0' });
+    retried.parentElement.hidden = true;
     const holyTarget = checkbox('対象は魔神・アンデッド', false, updateCommands);
     controls.append(holyTarget);
     const triggered = checkbox('ダメージ発生条件を満たした', false, value => {
@@ -20783,29 +21336,36 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     adjustmentFields.append(halfCritical);
     const adjustmentSummary = element('summary', '今回だけの補正');
     adjustments.append(adjustmentSummary, adjustmentFields);
-    const technique = select([['', '適用しない']], 'この攻撃に使う技', '');
-    const techniqueLabel = element('label', 'この攻撃に使う技');
-    techniqueLabel.append(technique);
-    function onHitFeatChange(name, rank, enabled) {
-      if (enabled) {
-        const rankName = name + 'I'.repeat(rank);
-        const allowed = draft.rows.filter(other => catalog.get(other.id)?.name.normalize('NFKC') === rankName &&
-          isAllowedTiming(catalog.get(other.id), other)).length;
-        const others = [...spellRollCards.values()].filter(entry => entry.card !== card && entry.appliedFeat(name) === rank);
-        for (const entry of others.slice(0, Math.max(0, others.length + 1 - allowed))) entry.clearFeat(name);
-      }
-      updateCommands();
-    }
-    const fullPower = checkbox('全力攻撃を命中1回に適用', false, enabled => onHitFeatChange('全力攻撃', fullPowerRank, enabled));
-    const armor = checkbox('鎧貫きを命中1回に適用', false, enabled => onHitFeatChange('鎧貫き', armorRank, enabled));
+    const activeFeats = element('span', '', 'dc-attack-feats');
+    const killerEdit = numberField(adjustmentFields, '必殺の出目補正', { min: -12, max: 12, placeholder: '1' });
+    const rayEdit = numberField(adjustmentFields, 'クリレイの出目補正', { min: -12, max: 12 });
+    const strikeSchool = select([['', '参照する魔力なし']], '魔力撃の魔力', '');
+    const strikeLabel = element('label', '魔力撃の魔力');
+    strikeLabel.append(strikeSchool);
+    strikeSchool.addEventListener('change', updateCommands);
+    const strikeEdit = numberField(adjustmentFields, '魔力撃の加算値', { min: 0, max: 999, placeholder: '自動' });
+    adjustmentFields.append(strikeLabel);
     const specialGroup = select([], '全力攻撃を適用する命中', '');
     const specialGroupLabel = element('label', '全力攻撃を適用する命中');
     specialGroupLabel.append(specialGroup);
     const armorGroup = select([], '鎧貫きを適用する命中', '');
     const armorGroupLabel = element('label', '鎧貫きを適用する命中');
     armorGroupLabel.append(armorGroup);
-    controls.append(techniqueLabel, fullPower, specialGroupLabel, armor, armorGroupLabel);
-    for (const field of [technique, specialGroup, armorGroup]) field.addEventListener('change', updateCommands);
+    const oneHitFields = [['必殺攻撃', 'killerGroupIndex'], ['クリティカルレイ', 'rayGroupIndex'],
+      ['魔力撃', 'magicStrikeGroupIndex']].map(([label, key]) => {
+      const field = select([], label + 'を適用する命中', '');
+      const wrapper = element('label', label + 'を適用する命中');
+      wrapper.append(field);
+      controls.append(wrapper);
+      field.addEventListener('change', updateCommands);
+      return { key, field };
+    });
+    const counterstrikeGroup = select([], '斬り返しⅡの＋4を適用する初回命中', '');
+    const counterstrikeGroupLabel = element('label', '斬り返しⅡの＋4を適用する初回命中');
+    counterstrikeGroupLabel.append(counterstrikeGroup);
+    controls.prepend(activeFeats);
+    controls.append(specialGroupLabel, armorGroupLabel, counterstrikeGroupLabel);
+    for (const field of [specialGroup, armorGroup, counterstrikeGroup]) field.addEventListener('change', updateCommands);
     const exceptions = element('details', undefined, 'dc-spell-roll-adjustments');
     const exceptionSummary = element('summary', '対象別の補正');
     const groupList = element('div', undefined, 'dc-roll-groups');
@@ -20818,6 +21378,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const count = numberField(fields, 'このグループの数', { min: 1, max: MAX_SPELL_ROLL_TARGETS });
       count.required = true;
       count.value = '1';
+      const retry = numberField(fields, 'うち振り直し命中', { min: 0, max: MAX_SPELL_ROLL_TARGETS, placeholder: '0' });
       const resistance = select([['normal','通常'],['half','抵抗成功（半減）']], 'このグループの抵抗', 'normal');
       resistance.addEventListener('change', updateCommands);
       const resistanceLabel = element('label', 'このグループの抵抗');
@@ -20837,7 +21398,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       variantLabel.append(variant);
       for (const field of [targetState, variant]) field.addEventListener('change', updateCommands);
       fields.append(targetStateLabel, variantLabel);
-      const group = { id: 'group-' + nextGroupId++, box, legend, count, resistance, holy, weakness, reduction,
+      const group = { id: 'group-' + nextGroupId++, box, legend, count, retry, resistance, holy, weakness, reduction,
         distance: groupDistance, targetState, variant };
       groups.push(group);
       box.append(legend, fields, button('グループを削除', () => {
@@ -20857,7 +21418,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const commands = element('div', undefined, 'dc-spell-roll-commands');
     const copyStatus = feedback();
     card.append(title, controls, note, commands, copyStatus, adjustments, exceptions, healingNotes);
-    let row, item, heals, weapon, fullPowerRank, armorRank, recipientsKey, commandsKey;
+    let row, item, heals, weapon, fullPowerRank, armorRank, killerRank, counterstrikeRank, hasMagicStrike, rayRank, manageKiller, technique, recipientsKey, commandsKey;
+    let strikeChoices = [];
     let psychokinesisChoices = [], psychokinesisMode = '', bulletChoices = [], gunShot, roll, isAttack, hasDefense;
     function updateCommands() {
       const total = count.valueAsNumber;
@@ -20866,7 +21428,16 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         && !psychokinesisChoices.some(weapon => String(weapon.id) === wielded.value && weapon.mightyShot > 0);
       holyTarget.lastChild.textContent = groups.length && psychokinesisMode ? 'ほかの対象は魔神・アンデッド' : '対象は魔神・アンデッド';
       const number = field => field.value && !field.parentElement.hidden ? field.valueAsNumber : undefined;
-      const successful = number(resisted) ?? 0;
+      const firstSuccessful = number(resisted) ?? 0;
+      const canRetry = Boolean(counterstrikeRank && resisted.value && resisted.validity.valid && count.validity.valid && total > firstSuccessful);
+      retried.max = canRetry ? String(total - firstSuccessful) : '0';
+      retried.parentElement.hidden = !canRetry;
+      if (!canRetry) {
+        retried.value = '';
+        for (const group of groups) group.retry.value = '';
+      }
+      const retrySuccessful = number(retried) ?? 0;
+      const successful = firstSuccessful + retrySuccessful;
       const undeadOrDaemon = !holyTarget.hidden && holyTarget.querySelector('input').checked;
       const valid = field => {
         const okay = field.parentElement.hidden || field.validity.valid && (!field.value || Number.isSafeInteger(field.valueAsNumber));
@@ -20875,17 +21446,26 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       };
       const countValid = valid(count);
       const resistedValid = valid(resisted);
+      const retryValid = valid(retried);
       const powerValid = valid(power);
       const commonField = defense.parentElement.hidden ? magicReduction : defense;
       const commonReduction = number(commonField) ?? 0;
       const commonValid = valid(commonField);
-      const adjustmentsValid = [extraPower, extraEffect, critical].map(valid).every(Boolean);
+      const adjustmentsValid = [extraPower, extraEffect, critical, killerEdit, rayEdit, strikeEdit].map(valid).every(Boolean);
       const attack = isAttack;
       const ordinary = attack ? successful : total - successful;
       const extension = item.extensions?.findLast(option => option.spellRoll && row.extensions?.includes(option.id));
       const targets = { normal: ordinary, half: attack ? 0 : successful };
       const targetGroups = [];
       let groupError = '';
+      let assignedRetry = 0;
+      function addTargetGroup(group, retry = 0) {
+        if (!counterstrikeRank) targetGroups.push(group);
+        else {
+          if (group.count > retry) targetGroups.push({ ...group, id: group.id + '-first', count: group.count - retry, phase: 'first' });
+          if (retry > 0) targetGroups.push({ ...group, id: group.id + '-retry', count: retry, phase: 'retry' });
+        }
+      }
       for (const [index, group] of groups.entries()) {
         const label = 'グループ' + (index + 1);
         group.legend.textContent = label;
@@ -20894,29 +21474,47 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         group.distance.parentElement.hidden = roll?.mode !== 'distance';
         group.targetState.parentElement.hidden = roll?.mode !== 'fixedTarget';
         group.variant.parentElement.hidden = roll?.mode !== 'split';
+        group.retry.parentElement.hidden = !counterstrikeRank || !retrySuccessful || !firstSuccessful;
         group.reduction.parentElement.firstChild.textContent = hasDefense ? '防護点' : '魔法ダメージの軽減';
         group.reduction.placeholder = '共通値 ' + commonReduction;
         if (![group.count, group.weakness, group.reduction, group.distance].map(valid).every(Boolean)) groupError = label + 'の人数・補正を確認してください。';
         const resistance = group.resistance.parentElement.hidden ? 'normal' : group.resistance.value;
         const n = group.count.valueAsNumber;
+        group.retry.max = Number.isInteger(n) ? String(n) : '0';
+        const retry = counterstrikeRank && retrySuccessful ? (!firstSuccessful ? n : number(group.retry) ?? 0) : 0;
+        if (!valid(group.retry)) groupError = label + 'の振り直し命中数を確認してください。';
+        assignedRetry += retry;
         targets[resistance] -= n;
-        targetGroups.push({ id: group.id, label, resistance, undeadOrDaemon: group.holy.hidden ? undeadOrDaemon : group.holy.querySelector('input').checked,
+        addTargetGroup({ id: group.id, label, resistance, undeadOrDaemon: group.holy.hidden ? undeadOrDaemon : group.holy.querySelector('input').checked,
           count: n, weakness: number(group.weakness) || 0, reduction: number(group.reduction) ?? commonReduction,
           distance: number(group.distance), fixedTarget: group.targetState.value ? group.targetState.value === 'yes' : undefined,
-          variant: group.variant.value });
+          variant: group.variant.value }, retry);
       }
       if (Object.values(targets).some(value => value < 0)) groupError = 'グループの数が、該当するロールの回数を超えています。';
-      for (const [resistance, n] of Object.entries(targets)) {
-        if (n > 0) targetGroups.push({ id: 'other-' + resistance, label: groups.length ? 'その他' : '',
-          resistance, undeadOrDaemon, count: n, reduction: commonReduction });
+      const ungroupedRetry = retrySuccessful - assignedRetry;
+      if (counterstrikeRank && (ungroupedRetry < 0 || ungroupedRetry > targets.normal)) {
+        groupError ||= '対象別の補正で、初回と振り直しの命中数を合わせてください。';
       }
-      const appliesFullPower = !fullPower.hidden && fullPower.querySelector('input').checked;
-      const appliesArmor = !armor.hidden && armor.querySelector('input').checked;
-      const options = targetGroups.map(group => [group.id, group.label || '命中した対象']);
-      for (const [field, applies] of [[specialGroup, appliesFullPower], [armorGroup, appliesArmor]]) {
+      for (const [resistance, n] of Object.entries(targets)) {
+        if (n > 0) addTargetGroup({ id: 'other-' + resistance, label: groups.length ? 'その他' : '',
+          resistance, undeadOrDaemon, count: n, reduction: commonReduction }, Math.min(n, Math.max(0, ungroupedRetry)));
+      }
+      if (counterstrikeRank) targetGroups.sort((a, b) => Number(a.phase === 'retry') - Number(b.phase === 'retry'));
+      const appliesFullPower = Boolean(fullPowerRank);
+      const appliesArmor = Boolean(armorRank);
+      const appliesCounterstrikeBonus = counterstrikeRank === 2 && firstSuccessful > 0;
+      const specialOptions = [[specialGroup, appliesFullPower], [armorGroup, appliesArmor],
+        ...oneHitFields.map(({field}, index) => [field, [killerRank, rayRank, hasMagicStrike][index]]),
+        [counterstrikeGroup, appliesCounterstrikeBonus, 'first']];
+      const optionRows = phase => targetGroups.filter(group => !phase || group.phase === phase).map(group => {
+        const phaseLabel = group.phase === 'first' ? '初回命中' : group.phase === 'retry' ? '振り直し命中' : '';
+        return [group.id, [group.label, phaseLabel].filter(Boolean).join('・') || '命中した対象'];
+      });
+      for (const [field, applies, phase] of specialOptions) {
+        const options = optionRows(phase);
         if (signature(options) !== field.dataset.options) {
           const previous = field.value;
-          const chooseAgain = applies && field.options.length > 0 && !options.some(([key]) => key === previous);
+          const chooseAgain = applies && previous && options.length > 1 && !options.some(([key]) => key === previous);
           field.replaceChildren(...[['', '適用先を選択'], ...options].map(([value, caption]) => {
             const option = element('option', caption);
             option.value = value;
@@ -20925,17 +21523,18 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           field.value = chooseAgain ? '' : options.some(([key]) => key === previous) ? previous : options[0]?.[0] || '';
           field.dataset.options = signature(options);
         }
-        field.parentElement.hidden = !applies || (options.length < 2 && Boolean(field.value));
+        field.parentElement.hidden = !applies || !options.length || options.length === 1 && Boolean(field.value);
       }
       adjustmentSummary.textContent = '今回だけの補正' + ([extraPower, extraEffect, critical, magicReduction].some(field => number(field) != null && (field === critical || number(field) !== 0)) ||
         !halfCritical.hidden && halfCritical.querySelector('input').checked || heals && successful > 0 ? '（設定中）' : '');
       exceptionSummary.textContent = '対象別の補正' + (groups.length ? `（${groups.length}グループ設定中）` : '');
       const error = !countValid ? `対象数は0～${count.max}の整数で入力してください。`
         : !resistedValid ? `${resisted.parentElement.firstChild.textContent}は0から対象数までの整数で入力してください。`
+        : !retryValid ? '振り直し命中数は、初回に外れた数までです。'
         : !powerValid ? power.parentElement.firstChild.textContent + 'は整数で入力してください。'
         : !valid(distance) ? '距離は0以上の整数で入力してください。'
         : !commonValid ? commonField.parentElement.firstChild.textContent + 'は0～999の整数で入力してください。'
-        : successful > 0 && (appliesFullPower && !specialGroup.value || appliesArmor && !armorGroup.value) ? '戦闘特技を適用する命中先を選んでください。'
+        : successful > 0 && specialOptions.some(([field, applies, phase]) => applies && optionRows(phase).length && !field.value) ? '戦闘特技・効果を適用する命中先を選んでください。'
         : !adjustmentsValid ? '「今回だけの補正」を確認してください。増減は整数、C値は3～13です。' : groupError;
       const result = error ? { commands: [], note: error } : damageRollCommands({ pc, item, extension,
         count: attack ? successful : total, resisted: attack ? 0 : successful, usePawn: spellRollPawn.checked, powerOverride: number(power),
@@ -20945,10 +21544,17 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         variant: gunShot ? spellVariant(gunShot.row, gunShot.item) : spellVariant(row, item),
         distance: number(distance), fixedTarget: !fixedTarget.hidden && fixedTarget.querySelector('input').checked,
         effectTriggered: !triggered.hidden && triggered.querySelector('input').checked,
-        targetGroups: groups.length || commonReduction || undeadOrDaemon ? targetGroups : undefined,
-        physicalOptions: { technique: technique.value, fullPower: appliesFullPower ? fullPowerRank : 0,
+        targetGroups: groups.length || commonReduction || undeadOrDaemon || counterstrikeRank ? targetGroups : undefined,
+        physicalOptions: { technique, fullPower: fullPowerRank || 0,
           armorPiercing: appliesArmor ? armorRank : 0, armorGroupIndex: Math.max(0, targetGroups.findIndex(group => group.id === armorGroup.value)),
-          specialGroupIndex: Math.max(0, targetGroups.findIndex(group => group.id === specialGroup.value)) },
+          specialGroupIndex: Math.max(0, targetGroups.findIndex(group => group.id === specialGroup.value)),
+          ...(weapon && manageKiller ? { killerBonus: killerRank ? number(killerEdit) ?? 1 : 0 } : {}),
+          ...(killerRank ? { killerRank } : {}),
+          ...(counterstrikeRank ? { counterstrikeRank, firstHits: firstSuccessful } : {}),
+          ...(appliesCounterstrikeBonus ? { counterstrikeGroupIndex: targetGroups.findIndex(group => group.id === counterstrikeGroup.value) } : {}),
+          ...(weapon && rayManaged ? { criticalRayBonus: rayRank ? number(rayEdit) ?? ({ B: 1, A: 2, S: 3, SS: 6 })[rayRank] : 0 } : {}),
+          ...(hasMagicStrike ? { magicStrikeBonus: number(strikeEdit) ?? strikeBonus() ?? 0 } : {}),
+          ...Object.fromEntries(oneHitFields.map(({field, key}) => [key, Math.max(0, targetGroups.findIndex(group => group.id === field.value))])) },
         extraPower: number(extraPower), extraDamage: heals ? undefined : number(extraEffect),
         extraHealing: heals ? number(extraEffect) : undefined, criticalOverride: number(critical),
         halfCritical: !halfCritical.hidden && halfCritical.querySelector('input').checked });
@@ -20957,7 +21563,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       note.classList.toggle('dc-warning', Boolean(error));
       note.classList.toggle('dc-muted', !error);
       const healingNote = heals && roll?.note || '';
-      const visibleNote = healingNote && result.note?.includes(healingNote) ? result.note.replace(healingNote, '').trim() : result.note || '';
+      const visibleNote = [healingNote && result.note?.includes(healingNote) ? result.note.replace(healingNote, '').trim() : result.note,
+        hasMagicStrike && number(strikeEdit) == null && strikeBonus() == null ? '魔力撃の魔力を指定してください。' : '',
+        !error && canRetry && !retried.value ? '外れた' + (total - firstSuccessful) + '体に、同じ命中判定を振り直せます。' : ''].filter(Boolean).join(' ');
       healingNotes.hidden = !healingNote;
       healingNoteText.textContent = healingNote;
       if (note.textContent !== visibleNote) tell(visibleNote, note);
@@ -21001,14 +21609,32 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     count.addEventListener('change', () => {
       if (count.validity.valid && resisted.valueAsNumber > count.valueAsNumber) resisted.value = count.value;
       updateCommands();
+      updateHitCount();
     });
+    resisted.addEventListener('input', updateHitCount);
+    retried.addEventListener('input', updateHitCount);
+    function rememberHits() {
+      if (!weapon) return;
+      const initial = resisted.valueAsNumber;
+      const canRetry = Boolean(counterstrikeRank && !retried.parentElement.hidden);
+      const retry = canRetry && retried.value ? retried.valueAsNumber : 0;
+      // A blank retry after a total miss does not resolve a pending first-damage-roll effect.
+      const known = !canRetry || retried.validity.valid && (initial > 0 || retried.value !== '');
+      const hits = known && count.validity.valid && resisted.validity.valid && Number.isInteger(initial) &&
+        Number.isInteger(retry) && initial + retry <= count.valueAsNumber ? initial + retry : null;
+      physicalHitCounts.set(row, { key: recipientsKey, counterstrike: Boolean(counterstrikeRank), hits });
+    }
+    function updateHitCount() {
+      if (!weapon) return;
+      rememberHits();
+      if (rayManaged) refreshOutput();
+    }
+    function strikeBonus() {
+      const choice = strikeChoices.find(([name]) => name === strikeSchool.value);
+      return choice && (spellRollPawn.checked ? { parameter: choice[0] } : choice[1]);
+    }
     return { card, updateCommands,
-      appliedFeat(name) {
-        const [field, rank] = name === '鎧貫き' ? [armor, armorRank] : [fullPower, fullPowerRank];
-        return !field.hidden && field.querySelector('input').checked ? rank : 0;
-      },
-      clearFeat(name) { (name === '鎧貫き' ? armor : fullPower).querySelector('input').checked = false; updateCommands(); },
-      update(nextRow, nextItem, index, result, declared, resolvedWeapon, weaponChoices, nextPsychokinesisMode = '', shot, shots = []) {
+      update(nextRow, nextItem, index, result, declared, resolvedWeapon, nextPsychokinesisMode = '', shot, shots = [], effects = {}) {
       row = nextRow;
       item = nextItem;
       weapon = resolvedWeapon;
@@ -21045,7 +21671,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const shotLabel = shot && [shot.item.name, shotVariant?.label].filter(Boolean).join('・');
       const alteration = psychokinesisMode === 'dual' ? '（双操法）' : psychokinesisMode === 'line' ? '（気旋法）'
         : shotLabel ? `（${shotLabel}）` : timingLabel ? `（${timingLabel}）` : '';
-      title.textContent = `${index + 1}行目・${item.name}${alteration}`;
+      title.textContent = `${index + 1}行目・${item.displayName || item.name}${alteration}`;
       isAttack = Boolean(weapon || item.psychokinesisWeapon || gun || roll?.kind === 'temporaryWeapon');
       hasDefense = roll?.damageType === 'physical' || isAttack && !gun;
       const attack = isAttack;
@@ -21085,54 +21711,76 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       critical.parentElement.hidden = heals || Boolean(roll?.bands);
       halfCritical.hidden = critical.parentElement.hidden || roll?.resist !== 'half' || Boolean(bonus);
       exceptions.hidden = heals;
-      const techniques = { '薙ぎ払いI':'sweep1', '薙ぎ払いII':'sweep2', 'テイルスイングI':'tailSwing1', 'テイルスイングII':'tailSwing2' };
-      const declaredTechniques = weapon ? declared.filter(name => techniques[name] && eligiblePhysicalTechnique(weapon, techniques[name])) : [];
-      if (signature(declaredTechniques) !== technique.dataset.options) {
-        const sole = declaredTechniques.length === 1 && techniques[declaredTechniques[0]];
-        const uniqueAttack = sole && weaponChoices.filter(candidate => eligiblePhysicalTechnique(candidate, sole)).length === 1;
-        const previous = !technique.dataset.options || technique.dataset.options === '[]'
-          ? (uniqueAttack ? sole : '') : technique.value;
-        technique.replaceChildren(...[['', '適用しない'], ...declaredTechniques.map(name => [techniques[name], name])].map(([key, caption]) => {
-          const opt = element('option', caption);
-          opt.value = key;
-          opt.selected = key === previous;
-          return opt;
-        }));
-        technique.dataset.options = signature(declaredTechniques);
+      const names = declared.map(featName);
+      const findFeat = family => names.find(name => featureFamily(name) === family) || '';
+      technique = strikeTechniques[names.find(name => strikeTechniques[name])] || '';
+      armorRank = rankOf(findFeat('鎧貫き'));
+      fullPowerRank = rankOf(findFeat('全力攻撃'));
+      killerRank = rankOf(findFeat('必殺攻撃'));
+      const hadCounterstrike = Boolean(counterstrikeRank);
+      counterstrikeRank = rankOf(findFeat('斬り返し'));
+      resisted.required = Boolean(counterstrikeRank);
+      if (counterstrikeRank) resisted.parentElement.firstChild.textContent = '初回命中数';
+      hasMagicStrike = Boolean(findFeat('魔力撃'));
+      ({ rayRank, manageKiller } = effects);
+      const featCaption = [...declared.map(feat => feat.name + (feat.kind === '秘伝' ? '（式は未対応）' : '')),
+        ...(rayRank ? ['クリレイ' + rayRank] : [])].join('・');
+      activeFeats.textContent = featCaption;
+      activeFeats.hidden = !featCaption;
+      for (const [input, active] of [[killerEdit, killerRank], [rayEdit, rayRank], [strikeEdit, hasMagicStrike]]) {
+        input.parentElement.hidden = !active;
+        if (!active) input.value = '';
       }
-      techniqueLabel.hidden = !declaredTechniques.length;
-      armorRank = weapon ? [3, 2, 1].find(rank => declared.includes('鎧貫き' + 'I'.repeat(rank)) && eligiblePhysicalTechnique(weapon, 'armorPiercing' + rank)) : 0;
-      armor.hidden = !armorRank;
-      if (!armorRank) armor.querySelector('input').checked = false;
-      else armor.lastChild.textContent = '鎧貫き' + ['','Ⅰ','Ⅱ','Ⅲ'][armorRank] + 'を命中1回に適用';
-      fullPowerRank = weapon ? [3, 2, 1].find(rank => declared.includes('全力攻撃' + 'I'.repeat(rank)) && eligibleFullPower(weapon, rank)) : 0;
-      fullPower.hidden = !fullPowerRank;
-      if (!fullPowerRank) fullPower.querySelector('input').checked = false;
-      else fullPower.lastChild.textContent = '全力攻撃を命中1回に適用（＋' + [0, 4, 12, 20][fullPowerRank] + '）';
+      rayEdit.placeholder = rayRank ? String(({ B: 1, A: 2, S: 3, SS: 6 })[rayRank]) : '';
+      strikeChoices = hasMagicStrike ? ['Sor','Con','Wiz','Pri','Mag','Fai','Dru','Dem','Aby','Bib'].flatMap(school => {
+        const level = key => Number(pc.skills?.[key] ?? pc.sourceData?.['lv' + key] ?? 0);
+        const learned = school === 'Wiz' ? level('Wiz') > 0 || level('Sor') > 0 && level('Con') > 0 : level(school) > 0;
+        if (!learned) return [];
+        const power = sheetSpellPower(pc, { school });
+        return power == null ? [] : [[RULE_SYMBOLS[school].label, power]];
+      }).sort((a, b) => b[1] - a[1]) : [];
+      strikeLabel.hidden = !hasMagicStrike || !strikeChoices.length;
+      if (strikeSchool.dataset.options !== signature(strikeChoices)) {
+        const previous = strikeSchool.value;
+        strikeSchool.replaceChildren(...strikeChoices.map(([name, power]) => {
+          const option = element('option', `${name} ${power}`);
+          option.value = name;
+          return option;
+        }));
+        strikeSchool.value = strikeChoices.some(([name]) => name === previous) ? previous : strikeChoices[0]?.[0] || '';
+        strikeSchool.dataset.options = signature(strikeChoices);
+      }
       const recipients = spellRollRecipients(row, item, result);
       const nextKey = signature([recipients.count, recipients.key, psychokinesisMode, shot?.item.id, shot?.index]);
       if (recipientsKey !== nextKey) {
         recipientsKey = nextKey;
         const defaultCount = roll?.requiredTargets ?? (psychokinesisMode === 'dual' ? 2 : recipients.count);
         count.value = String(manualTarget(row, item, result) ? recipients.count : defaultCount);
-        resisted.value = attack ? count.value : '0';
+        resisted.value = counterstrikeRank ? '' : attack ? count.value : '0';
+        retried.value = '';
         holyTarget.querySelector('input').checked = false;
         defense.value = '';
         magicReduction.value = '';
         groups.length = 0;
         groupList.replaceChildren();
-        fullPower.querySelector('input').checked = false;
-        armor.querySelector('input').checked = false;
-        for (const field of [specialGroup, armorGroup]) {
+        for (const field of [specialGroup, armorGroup, counterstrikeGroup, ...oneHitFields.map(({field}) => field)]) {
           field.replaceChildren();
           delete field.dataset.options;
         }
         tell('', copyStatus);
+      } else if (hadCounterstrike !== Boolean(counterstrikeRank)) {
+        const first = resisted.valueAsNumber;
+        const retry = !retried.parentElement.hidden && retried.validity.valid ? retried.valueAsNumber : NaN;
+        resisted.value = counterstrikeRank || !resisted.validity.valid || !Number.isInteger(first)
+          ? '' : String(first + (Number.isInteger(retry) ? retry : 0));
+        retried.value = '';
+        for (const group of groups) group.retry.value = '';
       }
       updateCommands();
+      rememberHits();
     } };
   }
-  function refreshSpellRolls(evaluations) {
+  function refreshSpellRolls(evaluations, bindings) {
     if (spellRollDraft !== draft) {
       spellRollDraft = draft;
       spellRolls.open = false;
@@ -21140,11 +21788,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       spellRollCards.clear();
       spellRollPawn.checked = spellRollUsesPawn(pc);
     }
-    const allDeclared = [...evaluations.keys()].filter(row => isAllowedTiming(catalog.get(row.id), row))
-      .map(row => catalog.get(row.id).name.normalize('NFKC'));
-    const declared = [...new Set(allDeclared)];
-    const usesLeft = new Map(['全力攻撃', '鎧貫き'].map(name => [name, [0, 1, 2, 3].map(rank =>
-      allDeclared.filter(declared => declared === name + 'I'.repeat(rank)).length)]));
+    const managedKiller = draft.rows.some(row => row.timing === 'declare' && featureFamily(featName(catalog.get(row.id))) === '必殺攻撃');
     const eligible = new Map();
     const psychokinesisModes = new Map();
     const preparedBullets = new Map();
@@ -21189,19 +21833,41 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         spellRollCards.delete(row);
       }
     }
-    const weaponChoices = [...eligible.values()].filter(Boolean);
+    const rayEffects = new Map();
+    let pendingRay;
+    rayManaged = false;
+    for (const row of draft.rows) {
+      const item = catalog.get(row.id), result = evaluations.get(row);
+      if (item?.kind === '賦術' && featName(item) === 'クリティカルレイ' && result &&
+          ['B', 'A', 'S', 'SS'].includes(row.rank) && !session.prep) {
+        const [target, ...others] = targetParts(fixedSpellTarget(item, result) || manualTarget(row, item, result));
+        if (target && !others.length && ['自分', '自身', pc.name].includes(target)) {
+          pendingRay = row.rank;
+          rayManaged = true;
+        }
+      }
+      if (pendingRay && eligible.get(row)) {
+        const recipients = spellRollRecipients(row, item, result);
+        const key = signature([recipients.count, recipients.key, '', undefined, undefined]);
+        // A change of recipients resets the editable outcome, as it does for other spells and attacks.
+        const previous = physicalHitCounts.get(row);
+        const usingCounterstrike = (bindings.links.get(row) || []).some(feat => featureFamily(featName(catalog.get(feat.id))) === '斬り返し');
+        const hits = previous?.key === key && previous.counterstrike === usingCounterstrike ? previous.hits : usingCounterstrike ? null : undefined;
+        if (hits === 0) continue;
+        // An incomplete count does not let the next attack claim the effect.
+        if (hits !== null) rayEffects.set(row, pendingRay);
+        pendingRay = undefined;
+      }
+    }
     let position = 0;
     for (const [index, row] of draft.rows.entries()) {
       const item = catalog.get(row.id);
       if (!eligible.has(row)) continue;
       if (!spellRollCards.has(row)) spellRollCards.set(row, makeSpellRollCard());
       const entry = spellRollCards.get(row);
-      entry.update(row, item, index, evaluations.get(row), declared, eligible.get(row), weaponChoices, psychokinesisModes.get(row),
-        gunShots.get(row), gunShotOptions.get(row));
-      for (const [name, uses] of usesLeft) {
-        const rank = entry.appliedFeat(name);
-        if (rank && --uses[rank] < 0) entry.clearFeat(name);
-      }
+      const declared = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id));
+      entry.update(row, item, index, evaluations.get(row), declared, eligible.get(row), psychokinesisModes.get(row),
+        gunShots.get(row), gunShotOptions.get(row), { rayRank: rayEffects.get(row), manageKiller: managedKiller });
       const next = spellRollList.children[position++] || null;
       if (next !== entry.card) spellRollList.insertBefore(entry.card, next);
     }
@@ -21209,6 +21875,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (!position) spellRolls.open = false;
   }
   function refreshOutput() {
+    const bindings = attackBindings();
     saveSession();
     const evaluations = new Map();
     const usage = new Map();
@@ -21218,6 +21885,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const result = resolve(row, item);
         evaluations.set(row, result);
         const card = selection.children[index];
+        const badge = card?.querySelector('[data-dc-attack-count]');
+        if (badge) {
+          const feats = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id).name);
+          badge.textContent = feats.length ? '宣言' + feats.length : '';
+          badge.title = feats.join('・');
+          badge.hidden = !feats.length;
+        }
         if (compact) {
           const caption = card?.querySelector('.dc-row-summary');
           const declaredTarget = item.potionMasterUse ? '自身' : (fixedSpellTarget(item, result) || manualTarget(row, item, result));
@@ -21226,7 +21900,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             ? partDestination(result.groupLabel, result.targetPartDetails)
             : result.groupLabel && chosen.length ? `${result.groupLabel}（${chosen.length}人）`
             : chosen.length > 2 ? '対象' + chosen.length + '件' : chosen.join('、');
-          const fallback = card?.querySelector('.dc-target') && !item.movement ? '対象未入力' : '';
+          const fallback = card?.querySelector('.dc-target') && !item.movement && !bindings.choices.has(row) ? '対象未入力' : '';
           if (caption) {
             const roll = item.spellRoll;
             const variant = roll?.options?.find(option => option.id === spellVariant(row, item));
@@ -21277,7 +21951,22 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     const problem = draftProblem(draft.rows);
     if (validation.textContent !== problem) validation.textContent = problem;
-    const value = formatDeclaration(draft.rows, catalog, { resolve: row => evaluations.get(row), showMP: draft.showMP === true });
+    const boundWeapons = new Map();
+    for (const { row, weapon } of bindings.attacks.values()) {
+      for (const feat of bindings.links.get(row) || []) boundWeapons.set(feat, weapon);
+    }
+    const declarations = draft.rows.filter(row => row.timing === 'declare' && isAllowedTiming(catalog.get(row.id), row));
+    const countNotice = declarationLimitNotice(pc, declarations.map(row => {
+      const name = catalog.get(row.id).name;
+      const weapon = boundWeapons.get(row);
+      return { name, attackSkill: weapon?.skill, useMagic: weapon ? false : declarationFeatUsesMagic(name) };
+    }), { prep: session.prep });
+    const unlinked = !session.prep && [...bindings.choices.keys()].some(row => !bindings.attached.has(row) && catalog.get(row.id)?.kind !== '秘伝');
+    const warning = [unlinked && '適用先のない宣言は式に反映しません。', countNotice].filter(Boolean).join(' ');
+    limitWarning.textContent = warning;
+    limitWarning.hidden = !warning;
+    const value = formatDeclaration(draft.rows, catalog, { resolve: row => evaluations.get(row),
+      showMP: draft.showMP === true, attackLinks: bindings.links });
     if (output.value !== value) {
       output.value = value;
     }
@@ -21305,7 +21994,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     privateOutput.parentElement.hidden = !privateOutput.textContent;
     hpOutput.value = formatIndependentHPRoll(summary);
     hpCopy.parentElement.hidden = !hpOutput.value;
-    refreshSpellRolls(evaluations);
+    refreshSpellRolls(evaluations, bindings);
   }
   function updatePreviewToggle() {
     if (!previewSize) return;
@@ -21354,8 +22043,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (problem) { tell(problem, presetStatus); return; }
       const previous = forMode.find(p => p.name === presetName);
       if (previous && !view.confirm(`「${presetName}」を上書きしますか？`)) return;
-      const rows = draft.rows.map(({ id, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant }) =>
-        ({ id, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant }));
+      const rows = draft.rows.map(({ id, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey }) =>
+        ({ id, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey }));
       if (!writePresets([...stored.filter(p => p.mode !== mode || p.name !== presetName), { name: presetName, mode, rows }])) return;
       selectedPreset = presetName;
       drawPresets();
@@ -21380,13 +22069,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       if (draft.rows.length && !view.confirm('現在の下書きを、選んだプリセットで置き換えますか？')) return;
       const rankNotes = [];
-      draft.rows = rows.map(({ id, timing, rank, extensions, target, loadedGunId, activeBullet, temporarySkill, spellVariant }) => {
+      draft.rows = rows.map(({ id, timing, rank, extensions, target, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey }) => {
         const item = catalog.get(id);
         if (item.cards && !(item.cards.ranks || ['B', 'A', 'S', 'SS']).includes(rank)) {
           rankNotes.push(`${item.name}のランク要確認（保存値 ${rank || 'なし'}）`);
           rank = initialDeclarationRank(pc, item.cards);
         }
-        return { id, name: item.name, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant,
+        return { id, name: item.name, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey,
           target: item.omitTarget && typeof target === 'string' ? target : '' };
       });
       drawSelection();
@@ -21937,6 +22626,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     validation = element('p', '', 'dc-warning');
     validation.setAttribute('role', 'status');
+    limitWarning = element('p', '', 'dc-warning');
+    limitWarning.setAttribute('role', 'status');
+    limitWarning.hidden = true;
     status = feedback();
     const hpTools = element('div', undefined, 'dc-hp-copy');
     hpOutput = element('textarea');
@@ -21978,7 +22670,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     historyLoad = button('履歴を下書きに読込', reuseHistory);
     history.append(historyPicker, historyLoad);
     historyPanel.append(historyHeading, history);
-    preview.append(previewHeading, output, validation, status, hpTools, spellRolls, privateDetails);
+    preview.append(previewHeading, output, validation, limitWarning, status, hpTools, spellRolls, privateDetails);
     const details = element('details', undefined, 'dc-panel dc-presets');
     details.append(element('summary', 'プリセット'));
     presetArea = element('div', undefined, 'dc-preset-area');
@@ -22421,6 +23113,18 @@ function duringApplyPack(pack, origin) {
   refreshDuringPanel();
 }
 
+async function fetchDuringLocalPack() {
+  const folder = './最新取込データ（私用）/';
+  const guide = await fetch(folder + '採用版一覧.txt', { cache: 'no-cache', mode: 'same-origin', redirect: 'error' });
+  if (guide.status === 404) return fetch('./session-declaration.private.json', { cache: 'no-cache', mode: 'same-origin', redirect: 'error' });
+  if (!guide.ok) throw Error();
+  const entries = [...(await guide.text()).matchAll(/^(収支_行動宣言データ_(\d{4}-\d{2}-\d{2}(?:-r(?:[2-9]|[1-9]\d+))?)\.json)　データ版：\2\r?$/gm)];
+  if (entries.length !== 1) throw Error();
+  const pack = await fetch(folder + encodeURIComponent(entries[0][1]), { cache: 'no-cache', mode: 'same-origin', redirect: 'error' });
+  if (!pack.ok) throw Error();
+  return pack;
+}
+
 async function loadDuringPack() {
   if (duringData.loadedLocal) return;
   duringData.loadedLocal = true;
@@ -22442,7 +23146,7 @@ async function loadDuringPack() {
     refreshDuringPackIssue();
   }, 2000);
   try {
-    const response = await fetch('./session-declaration.private.json', {cache:'no-cache'});
+    const response = await fetchDuringLocalPack();
     if (response.status === 404) return;
     if (!response.ok) throw Error();
     const pack = await response.json();
@@ -22475,7 +23179,7 @@ function ensureDuringPackSettings() {
     <div class="sectionBody">
       <div class="toolbar"><button id="duringPackLoadBtn" type="button" aria-describedby="duringPackHelp duringPackStatus">JSONを読み込む</button>
       <input id="duringPackFile" type="file" accept=".json,application/json" hidden></div>
-      <p id="duringPackHelp" class="hint">魔法・技能の候補を登録・更新するには、session-declaration.private.json を選んでください。</p>
+      <p id="duringPackHelp" class="hint">魔法・技能の候補を登録・更新するには、行動宣言データのJSONを選んでください。</p>
       <p id="duringPackStatus" class="hint" role="status">未登録</p>
     </div>`;
   el('pcPaletteDataSection').after(section);
