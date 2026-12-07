@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.19.9
-  date: 2026-12-06
+  version: v1.19.10
+  date: 2026-12-08
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
 -->
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.19.9</title>
+  <title>収支・所持品｜SW2.5 v1.19.10</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -2232,7 +2232,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.19.9</span>
+          <span class="version">v1.19.10</span>
         </div>
       </div>
       <div class="topActions">
@@ -2462,6 +2462,11 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.19.10</h3>
+            <p class="changelogDate">2026-12-08</p>
+            <ul><li>装備名の訂正時に手動の加工ランクを保持します。行動宣言の式とプリセットを修正し、ポーションマスターで所持品にない薬も入力できます。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.19.9</h3>
             <p class="changelogDate">2026-12-06</p>
             <ul><li>斬り返しの入力を訂正したときに古い振り直しを使わず、特技の適用先が1つなら式をそのまま表示します。ブランド変更時の追加枠と、日付指定だけの場合の収支原文も保持します。</li></ul>
@@ -2480,11 +2485,6 @@
             <h3>v1.19.6</h3>
             <p class="changelogDate">2026-12-06</p>
             <ul><li>斬り返しは初回と振り直しの命中別にダメージ式を表示。必殺攻撃Ⅲは武器行の技能を確認し、式に反映しない特技は選んだ行に表示します。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.19.5</h3>
-            <p class="changelogDate">2026-12-06</p>
-            <ul><li>行動宣言で同名武器の用法を表示し、宣言特技を使う攻撃と補正する命中を選べます。習得済みの種別未確認の秘伝は、候補の折りたたみから追加できます。</li></ul>
           </div>
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -3082,7 +3082,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.19.9";
+    const VERSION = "v1.19.10";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -7676,6 +7676,11 @@
     }
     function equipmentRankNameKey(row) {
       return String(row?.name || "").normalize("NFKC").trim();
+    }
+    const equipmentRankNameEdits = new WeakMap();
+    function hasEquipmentDictionaryName(row) {
+      return Boolean(row.catalogName === row.name || state.accessoryPresetByName?.has(row.name) ||
+        getAuthoritativePriceItem(row.name) || getItemPriceQuote(row.name).found);
     }
     function equipmentCommonProcessRank(row) {
       return getEquipmentProcessRank(row) ||
@@ -15194,6 +15199,7 @@
       const s = Number(input.dataset.s);
       const getSelectedItem = () => foundQuote.item?.name === name ? foundQuote.item : getAllPriceItems().find(item => item.name === name);
       if (action === "equipField") {
+        equipmentRankNameEdits.delete(state.equipment[i]);
         state.equipment[i].name = name;
         state.equipment[i].exportName = name;
         const selectedItem = getSelectedItem();
@@ -15393,7 +15399,14 @@
       }
       if (action === "equipField") {
         const row = state.equipment[i];
-        if (key === "name") row.honorNameCorrection = true;
+        if (key === "name") {
+          row.honorNameCorrection = true;
+          if (row.processCommonRank && !equipmentRankNameEdits.has(row)) {
+            const previousKey = equipmentRankNameKey(row);
+            equipmentRankNameEdits.set(row, previousKey && row.processRankName === previousKey &&
+              !hasEquipmentDictionaryName(row) ? previousKey : "");
+          }
+        }
         row[key] = numeric ? toNumber(value, key === "count" ? 1 : 0) : value;
         if (key === "price") markRowManualPrice(row, value);
         refreshEquipmentClearButtons(target.closest("tr"), row);
@@ -15407,6 +15420,16 @@
         }
         if (key === "name" && commit) {
           commitRowItemName(row, target);
+          const previousRankKey = equipmentRankNameEdits.get(row);
+          equipmentRankNameEdits.delete(row);
+          const nextRankKey = equipmentRankNameKey(row);
+          if (!nextRankKey) {
+            delete row.processRankName;
+            delete row.processCommonRank;
+          } else if (previousRankKey && row.processRankName === previousRankKey && !hasEquipmentDictionaryName(row)) {
+            // 同じ未登録行の手入力による名称訂正では、手動で指定した共通ランクを維持する。
+            row.processRankName = nextRankKey;
+          }
           const item = state.accessoryPresetByName?.get(row.name);
           if (item) { inferEquipmentTypeFromSuggestion(row, item); attachEquipmentProfiles(row, item); }
           else if (row.clearedEquipmentSource || equipmentClearUndo.has(row)) {
@@ -17901,7 +17924,9 @@ function hasDeclarationEquipment(pc, equipmentName) {
   const extraSlotLevels = { 2: 1, 3: 6, 4: 16 };
   return Object.entries(data ?? {}).some(([field, value]) => {
     const slot = /^(accessory(?:Head|Face|Ear|Neck|Back|HandR|HandL|Waist|Leg|Other([234])?))(_{0,3})Name$/.exec(field);
-    if (!slot || referenceName(value) !== key) return false;
+    // The cash tool writes this display mark into the yuto-sheet Name field.
+    const name = slot && plainText(value).replace(/^(?:\[魔\]|［魔］)\s*/, '');
+    if (!slot || referenceName(name) !== key) return false;
     const [, root, extra, children] = slot;
     if (extra && (!/[［\[]見えざる手[］\]]/.test(plainText(data.raceAbility)) ||
         (numeric(pc.level ?? data.level) ?? 0) < extraSlotLevels[extra])) return false;
@@ -18561,7 +18586,16 @@ function potionRows(pc, options, rule) {
   for (const [key, item] of mainPotions) {
     if (!potions.has(key)) potions.set(key, { ...item, quantity: null, candidate: false });
   }
-  return [...main, ...[...potions].map(([key, item]) => ({
+  const aliases = new Map(Object.entries(rule.aliases ?? {}).map(([alias, name]) => [canonical(alias), canonical(name)]));
+  const free = { id: 'potion:custom:self', name: 'ポーション（自由入力・自身）', kind: 'ポーション',
+    custom: true, potionMasterUse: true, potionMasterName: rule.name,
+    timings: rule.timings.filter(timing => timing === 'minor' || timing === 'prep'),
+    source: rule.source, selfOnly: true, target: '自身', condition: rule.condition,
+    recoveryForName(value) {
+      const key = canonical(value);
+      return potionRecovery(aliases.get(key) ?? key, pc, recovery);
+    } };
+  return [...main, free, ...[...potions].map(([key, item]) => ({
         ...properties(item), id: 'potion:' + key + ':self', name: item.name + '（自身）', potionName: item.name,
         potionMasterUse: true, potionMasterName: rule.name, recovery: potionRecovery(key, pc, recovery),
         timings: rule.timings, source: rule.source,
@@ -19090,11 +19124,15 @@ function adjustedMind(raw) {
   return values.includes(null) ? null : values.reduce((a, b) => a + b);
 }
 
-function spellRollUsesPawn(pc) {
+function spellRollUsesPreset(pc) {
   const raw = pc?.sourceData ?? {};
   const replacedPreset = typeof raw.chatPalette === 'string' && raw.chatPalette.trim()
     && !['begin', 'end'].includes(raw.paletteInsertType);
-  return /^(1|on|true)$/i.test(String(raw.paletteUseBuff ?? '')) && !replacedPreset;
+  return !replacedPreset;
+}
+
+function spellRollUsesPawn(pc) {
+  return /^(1|on|true)$/i.test(String(pc?.sourceData?.paletteUseBuff ?? '')) && spellRollUsesPreset(pc);
 }
 
 function sum(constant, parameter = '') {
@@ -19510,8 +19548,23 @@ function psychokinesisWeapons(pc) {
   return choices;
 }
 
+function singleRayCommands(groups, { criticalRayBonus, rayGroupIndex = 0 } = {}) {
+  const bonus = modifier(criticalRayBonus);
+  if (bonus === null || (bonus && groups.length && !groups[rayGroupIndex])) return null;
+  return groups.flatMap((group, index) => {
+    if (!bonus || index !== rayGroupIndex) return [{ group, hits: group.count, ray: 0 }];
+    const first = { group, hits: 1, ray: bonus };
+    return group.count > 1 ? [first, { group, hits: group.count - 1, ray: 0 }] : [first];
+  }).map(entry => ({
+    ...entry,
+    dice: buff => empty(criticalRayBonus) ? (buff ? '{出目修正}' : '')
+      : (entry.ray ? '$' + plus(String(entry.ray)) : '') + (buff ? '#{必殺効果}' : ''),
+  }));
+}
+
 function psychokinesisCommands({ pc, item, weaponId, count, attemptedCount = count, resisted = 0, targetGroups,
-  extraDamage, criticalOverride, usePawn = spellRollUsesPawn(pc), powerOverride, extraPower, psychokinesisMode = '' }) {
+  extraDamage, criticalOverride, usePawn = spellRollUsesPawn(pc), powerOverride, extraPower, psychokinesisMode = '',
+  physicalOptions }) {
   const weapon = psychokinesisWeapons(pc).find(entry => entry.id === integer(weaponId));
   if (!weapon) return unavailable('気操法に使う武器を選んでください。武器欄の用法・威力・C値・個別修正を使います。');
   const groups = groupedTargets(count, 0, targetGroups);
@@ -19536,13 +19589,16 @@ function psychokinesisCommands({ pc, item, weaponId, count, attemptedCount = cou
   const base = buff && empty(powerOverride) && integer(raw.lvDar) > 0 ? '{理力}' + plus(String(add + change)) : String(power + change);
   const hit = '2d' + plus(base) + plus(String(weapon.acc)) + (buff ? '+{命中修正}' : '');
   const commands = [{ ...rollCommand('気操法の命中力', 1, hit), kind: 'check' }];
-  for (const group of groups) {
+  const damageGroups = singleRayCommands(groups, physicalOptions);
+  if (!damageGroups) return unavailable('クリティカルレイの出目修正と適用先を確認してください。');
+  for (const { group, hits, ray, dice } of damageGroups) {
     const crit = buff && empty(criticalOverride) && critical !== 13 ? `(${critical}+{C修正})` : String(critical);
     const special = group.undeadOrDaemon && weapon.mightyShot > 0 ? 1 : 0;
     const roll = `k${weapon.power}[${crit}]` + plus(base) + plus(String(weapon.damage + damage + special))
       + (buff ? '+{追加D修正}' : '') + plus(String(group.weakness)) + plus(String(-group.reduction))
-      + (buff ? '{出目修正}' : '') + weapon.rateIncrease;
-    commands.push(rollCommand(group.label ? 'ダメージ／' + group.label : 'ダメージ', group.count, roll, { reduction: group.reduction, reductionLabel: '防護' }));
+      + dice(buff) + weapon.rateIncrease;
+    const label = ['ダメージ', group.label, ray && 'クリティカルレイ'].filter(Boolean).join('／');
+    commands.push(rollCommand(label, hits, roll, { reduction: group.reduction, reductionLabel: '防護' }));
   }
   const requirement = weapon.checkRequirement ? '必要筋力と精神力、' : '';
   const modeNote = dual ? '双操法には同じ武器が2つ必要です。' : line ? '気旋法の貫通に巻き込まれた対象について命中を確認してください。' : '';
@@ -19647,7 +19703,7 @@ function temporaryRollSkills(pc, item) {
 }
 
 function temporaryRollCommands({ pc, item, temporarySkill, variant, count, attemptedCount = count, resisted = 0,
-  targetGroups, powerOverride, extraPower, extraDamage, criticalOverride, usePawn = spellRollUsesPawn(pc) }) {
+  targetGroups, powerOverride, extraPower, extraDamage, criticalOverride, usePawn = spellRollUsesPawn(pc), physicalOptions }) {
   const base = item.spellRoll;
   const skills = temporaryRollSkills(pc, item);
   const selectedSkill = temporarySkill || base.defaultSkill;
@@ -19686,11 +19742,13 @@ function temporaryRollCommands({ pc, item, temporarySkill, variant, count, attem
   const crit = hasPhysicalParameters && empty(criticalOverride) && critical !== 13 ? `(${critical}+{C修正})` : String(critical);
   const damagePool = chosen?.damagePool ?? (chosen?.id === 'mp' ? 'MP' : base.damagePool);
   const commands = [{ ...rollCommand('命中力／' + skill.name, 1, hit), kind: 'check' }];
-  for (const group of groups) {
+  const damageGroups = singleRayCommands(groups, physicalOptions);
+  if (!damageGroups) return unavailable('クリティカルレイの出目修正と適用先を確認してください。');
+  for (const { group, hits, ray, dice } of damageGroups) {
     const roll = `k${base.power}[${crit}]` + plus(damageBase) + (hasPhysicalParameters ? '+{追加D修正}' : '')
-      + plus(String(damageChange)) + plus(String(group.weakness)) + plus(String(-group.reduction)) + (hasPhysicalParameters ? '{出目修正}' : '');
+      + plus(String(damageChange)) + plus(String(group.weakness)) + plus(String(-group.reduction)) + dice(hasPhysicalParameters);
     const label = damagePool === 'MP' ? 'MPダメージ' : chosen?.id === 'hp' ? 'HPダメージ' : '物理ダメージ';
-    commands.push(rollCommand(group.label ? label + '／' + group.label : label, group.count, roll, {
+    commands.push(rollCommand([label, group.label, ray && 'クリティカルレイ'].filter(Boolean).join('／'), hits, roll, {
       reduction: group.reduction, reductionLabel: '防護・物理軽減',
     }));
   }
@@ -19705,7 +19763,7 @@ function damageRollCommands(options) {
   return options.item?.weapon ? physicalRollCommands(options) : spellRollCommands(options);
 }
 
-return {sheetSpellPower, spellRollUsesPawn, spellRollCommands, physicalRollWeapon, eligiblePhysicalTechnique, eligibleFullPower, eligibleKillerAttack, eligibleCounterstrike, physicalRollCommands, psychokinesisWeapons, gunRollWeapons, temporaryRollSkills, damageRollCommands};
+return {sheetSpellPower, spellRollUsesPreset, spellRollUsesPawn, spellRollCommands, physicalRollWeapon, eligiblePhysicalTechnique, eligibleFullPower, eligibleKillerAttack, eligibleCounterstrike, physicalRollCommands, psychokinesisWeapons, gunRollWeapons, temporaryRollSkills, damageRollCommands};
 })();
 const SessionInventory = (() => {
 const countPattern = '(?:[×xX*@]\\s*(\\d+)|(\\d+)\\s*(?:個|こ|本|つ))';
@@ -19843,7 +19901,7 @@ const loadDeclarationSpells = async () => [];
 const {dismissSuccess, showSuccess} = SessionNotifications;
 const RULE_SYMBOLS = {"part": {"label": "能力の部位"}, "passive": {"label": "常時"}, "main": {"label": "主動作"}, "auxiliary": {"label": "補助動作"}, "preparation": {"label": "戦闘準備"}, "declaration": {"label": "宣言"}, "vagrant": {"label": "放浪者"}, "Sor": {"label": "真語魔法"}, "Con": {"label": "操霊魔法"}, "Wiz": {"label": "深智魔法"}, "Pri": {"label": "神聖魔法"}, "Mag": {"label": "魔動機術"}, "Fai": {"label": "妖精魔法"}, "Dru": {"label": "森羅魔法"}, "Dem": {"label": "召異魔法"}, "Aby": {"label": "奈落魔法"}, "Bib": {"label": "秘奥魔法"}, "Enh": {"label": "練技"}, "Alch": {"label": "賦術"}, "Song": {"label": "呪歌"}, "Finale": {"label": "終律"}, "Rider": {"label": "騎芸"}, "Geo": {"label": "相域"}, "Command": {"label": "鼓咆"}, "Tactic": {"label": "陣率"}, "Dark": {"label": "操気"}};
 const {actionCountLabel, evaluateRow, fixedSpellTarget, formatMPCharge, repeatableHpAction, summarizeEvaluations, formatPrivateSummary, formatIndependentHPRoll, potionRecoveryDetails, getGodRank, rememberGodRank, declarationLimitNotice, declarationFeatUsesMagic} = SessionResources;
-const {sheetSpellPower, damageRollCommands, eligibleFullPower, eligiblePhysicalTechnique, eligibleKillerAttack, eligibleCounterstrike, physicalRollWeapon, psychokinesisWeapons, spellRollUsesPawn, gunRollWeapons, temporaryRollSkills} = SessionSpellRolls;
+const {sheetSpellPower, damageRollCommands, eligibleFullPower, eligiblePhysicalTechnique, eligibleKillerAttack, eligibleCounterstrike, physicalRollWeapon, psychokinesisWeapons, spellRollUsesPawn, spellRollUsesPreset, gunRollWeapons, temporaryRollSkills} = SessionSpellRolls;
 
 const TIMINGS = {
   minor: { label: '補助動作', symbol: '[補]' },
@@ -19930,6 +19988,23 @@ function partDestination(group, details) {
 }
 
 const reusableRows = rows => rows.map(({ roll, rolled, rollResult, rolledResult, hpRoll, hpResult, result, ...row }) => ({ ...row }));
+// Presets describe what to do, not who was targeted or what happened last turn.
+function presetRow(row, item) {
+  const result = { id: row.id, timing: row.timing };
+  for (const key of ['rank', 'extensions', 'loadedGunId', 'activeBullet', 'temporarySkill', 'spellVariant', 'actionKey', 'attackKey']) {
+    if (row[key] !== undefined) result[key] = Array.isArray(row[key]) ? [...row[key]] : row[key];
+  }
+  if (typeof row.actionName === 'string') result.actionName = declarationLine(row.actionName).slice(0, 80);
+  const number = (key, min, max) => {
+    const value = row[key];
+    if (Number.isSafeInteger(value) && value >= min && (max == null || value <= max)) result[key] = value;
+  };
+  if (item.movement?.unit === 'm') number('distance', 0, item.movement.limit);
+  if (repeatableHpAction(item, row.timing)) number('count', 1, MAX_ACTION_COUNT);
+  number('extraMultiplier', 1, 99);
+  number('rangeExpansion', 1, 10);
+  return result;
+}
 const presetKey = pc => [...new Set([pcKey(pc), pc.source, pc.id].filter(Boolean).map(String))];
 const signature = value => JSON.stringify(value, (_, entry) => entry && typeof entry === 'object' && !Array.isArray(entry)
   ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]])) : entry);
@@ -19996,7 +20071,7 @@ function formatDeclaration(rows, catalog, { resolve = () => ({}), showMP = false
     const resolved = resolve(row, item);
     if (resolved.line) return declarationLine(resolved.line);
     const timing = resolved.timing || row.timing;
-    const name = declarationLine(resolved.name || item.potionName || item.name) + (item.cards && row.rank ? row.rank : '');
+    const name = declarationLine(resolved.name || (item.custom && row.actionName) || item.potionName || item.name) + (item.cards && row.rank ? row.rank : '');
     const names = manualTarget(row, item, resolved);
     const target = (item.potionMasterUse ? '自身' : '') || fixedSpellTarget(item, resolved)
       || (names && (partDestination(resolved.groupLabel, resolved.targetPartDetails) || names));
@@ -20412,6 +20487,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     clearFeedback();
     drawSelection();
     refreshOutput();
+    if (item.potionMasterUse && item.custom) selection.lastElementChild?.querySelector('.dc-potion-name')?.focus();
   }
   function attackBindings() {
     const attacks = new Map(), choices = new Map(), links = new Map(), attached = new Map();
@@ -20456,6 +20532,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const oldScroll = candidates.querySelector('.dc-candidate-list')?.scrollTop || 0;
     const groups = new Map();
     const potionChoices = [];
+    let freePotion;
     const unknownMystic = [];
     let masterPotionName;
     for (const [id, item] of catalog) {
@@ -20467,7 +20544,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       if (item.potionMasterUse) {
         masterPotionName ||= item.potionMasterName;
-        if (timing) potionChoices.push({ item, timing });
+        if (timing && item.custom) freePotion = { item, timing };
+        else if (timing) potionChoices.push({ item, timing });
         continue;
       }
       if (item.potionMasterControl) {
@@ -20558,7 +20636,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           appendAbility(item, timing);
         }, 'quiet'));
       }
-      choices.append(element('p', potionChoices.length ? '自分に使うポーションを選ぶ（所持数は変わりません）'
+      if (freePotion) drugs.append(button('ポーション名を手入力する', () => {
+        appendAbility(freePotion.item, freePotion.timing);
+      }, 'quiet'));
+      choices.append(element('p', freePotion ? '自分に使うポーションを選ぶか、名前を手入力できます。所持数は変わりません。'
+        : potionChoices.length ? '自分に使うポーションを選ぶ（所持数は変わりません）'
         : '所持品欄に使えるポーションが見つかりません。', 'dc-muted'), drugs);
       group.append(element('h4', '補助・戦闘準備で使うポーション'), opener, choices);
       list.append(group);
@@ -20806,9 +20888,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       parent.append(field);
     }
     if (item.movement?.unit === 'm') numberField('distance', '移動距離（m）', 0, item.movement.limit, body);
-    const recovery = potionRecoveryDetails(item);
-    if (recovery) {
-      const tools = element('div', undefined, 'dc-controls dc-potion-recovery');
+    const dynamicRecovery = item.recoveryForName;
+    const tools = element('div', undefined, 'dc-controls dc-potion-recovery');
+    function drawPotionRecovery() {
+      const recovery = potionRecoveryDetails(dynamicRecovery ? { recovery: dynamicRecovery(row.actionName) } : item);
+      tools.replaceChildren();
+      tools.hidden = !recovery;
+      if (!recovery) return;
       tools.append(element('span', recovery.label));
       if (recovery.command) {
         const feedbackNode = feedback();
@@ -20821,8 +20907,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           }
         }, 'quiet'), feedbackNode);
       }
-      body.append(tools);
     }
+    drawPotionRecovery();
+    if (dynamicRecovery || !tools.hidden) body.append(tools);
+    if (dynamicRecovery) body.querySelector('.dc-potion-name')?.addEventListener('input', drawPotionRecovery);
     if (item.quantity != null) controls.append(element('span', `登録所持数 ${item.quantity}`));
     if (effective.countLabel) numberField('count', effective.countLabel, 1, MAX_ACTION_COUNT, body);
     if (item.mp != null || item.kind === '魔法' || /^MP/u.test(item.cost || '')) {
@@ -21279,7 +21367,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     wieldedLabel.className = 'dc-roll-weapon-choice';
     wieldedLabel.append(wielded);
     controls.append(wieldedLabel);
-    wielded.addEventListener('change', updateCommands);
+    wielded.addEventListener('change', () => {
+      updateCommands();
+      updateHitCount();
+    });
     const shotBullet = select([], '射撃に使う弾丸魔法', '');
     const shotBulletLabel = element('label', '射撃に使う弾丸魔法', 'dc-roll-weapon-choice');
     shotBulletLabel.append(shotBullet);
@@ -21418,7 +21509,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const commands = element('div', undefined, 'dc-spell-roll-commands');
     const copyStatus = feedback();
     card.append(title, controls, note, commands, copyStatus, adjustments, exceptions, healingNotes);
-    let row, item, heals, weapon, fullPowerRank, armorRank, killerRank, counterstrikeRank, hasMagicStrike, rayRank, manageKiller, technique, recipientsKey, commandsKey;
+    let row, item, heals, weapon, fullPowerRank, armorRank, killerRank, counterstrikeRank, hasMagicStrike, rayRank, rayEligible, manageKiller, technique, recipientsKey, commandsKey;
     let strikeChoices = [];
     let psychokinesisChoices = [], psychokinesisMode = '', bulletChoices = [], gunShot, roll, isAttack, hasDefense;
     function updateCommands() {
@@ -21552,7 +21643,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           ...(killerRank ? { killerRank } : {}),
           ...(counterstrikeRank ? { counterstrikeRank, firstHits: firstSuccessful } : {}),
           ...(appliesCounterstrikeBonus ? { counterstrikeGroupIndex: targetGroups.findIndex(group => group.id === counterstrikeGroup.value) } : {}),
-          ...(weapon && rayManaged ? { criticalRayBonus: rayRank ? number(rayEdit) ?? ({ B: 1, A: 2, S: 3, SS: 6 })[rayRank] : 0 } : {}),
+          ...(rayEligible && rayManaged ? { criticalRayBonus: rayRank ? number(rayEdit) ?? ({ B: 1, A: 2, S: 3, SS: 6 })[rayRank] : 0 } : {}),
           ...(hasMagicStrike ? { magicStrikeBonus: number(strikeEdit) ?? strikeBonus() ?? 0 } : {}),
           ...Object.fromEntries(oneHitFields.map(({field, key}) => [key, Math.max(0, targetGroups.findIndex(group => group.id === field.value))])) },
         extraPower: number(extraPower), extraDamage: heals ? undefined : number(extraEffect),
@@ -21614,24 +21705,25 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     resisted.addEventListener('input', updateHitCount);
     retried.addEventListener('input', updateHitCount);
     function rememberHits() {
-      if (!weapon) return;
+      if (!rayEligible) return;
       const initial = resisted.valueAsNumber;
       const canRetry = Boolean(counterstrikeRank && !retried.parentElement.hidden);
       const retry = canRetry && retried.value ? retried.valueAsNumber : 0;
       // A blank retry after a total miss does not resolve a pending first-damage-roll effect.
       const known = !canRetry || retried.validity.valid && (initial > 0 || retried.value !== '');
-      const hits = known && count.validity.valid && resisted.validity.valid && Number.isInteger(initial) &&
+      const hasWeapon = !item.psychokinesisWeapon || psychokinesisChoices.some(choice => String(choice.id) === wielded.value);
+      const hits = known && hasWeapon && count.validity.valid && resisted.validity.valid && Number.isInteger(initial) &&
         Number.isInteger(retry) && initial + retry <= count.valueAsNumber ? initial + retry : null;
       physicalHitCounts.set(row, { key: recipientsKey, counterstrike: Boolean(counterstrikeRank), hits });
     }
     function updateHitCount() {
-      if (!weapon) return;
+      if (!rayEligible) return;
       rememberHits();
       if (rayManaged) refreshOutput();
     }
     function strikeBonus() {
       const choice = strikeChoices.find(([name]) => name === strikeSchool.value);
-      return choice && (spellRollPawn.checked ? { parameter: choice[0] } : choice[1]);
+      return choice && (spellRollPawn.checked && spellRollUsesPreset(pc) ? { parameter: choice[0] } : choice[1]);
     }
     return { card, updateCommands,
       update(nextRow, nextItem, index, result, declared, resolvedWeapon, nextPsychokinesisMode = '', shot, shots = [], effects = {}) {
@@ -21722,7 +21814,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       resisted.required = Boolean(counterstrikeRank);
       if (counterstrikeRank) resisted.parentElement.firstChild.textContent = '初回命中数';
       hasMagicStrike = Boolean(findFeat('魔力撃'));
-      ({ rayRank, manageKiller } = effects);
+      ({ rayRank, rayEligible, manageKiller } = effects);
       const featCaption = [...declared.map(feat => feat.name + (feat.kind === '秘伝' ? '（式は未対応）' : '')),
         ...(rayRank ? ['クリレイ' + rayRank] : [])].join('・');
       activeFeats.textContent = featCaption;
@@ -21756,7 +21848,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         recipientsKey = nextKey;
         const defaultCount = roll?.requiredTargets ?? (psychokinesisMode === 'dual' ? 2 : recipients.count);
         count.value = String(manualTarget(row, item, result) ? recipients.count : defaultCount);
-        resisted.value = counterstrikeRank ? '' : attack ? count.value : '0';
+        resisted.value = counterstrikeRank || item.psychokinesisWeapon || roll?.kind === 'temporaryWeapon' ? '' : attack ? count.value : '0';
         retried.value = '';
         holyTarget.querySelector('input').checked = false;
         defense.value = '';
@@ -21834,6 +21926,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
     }
     const rayEffects = new Map();
+    const rayEligible = new Set([...eligible].filter(([row, weapon]) => {
+      const item = catalog.get(row.id);
+      return weapon || item.psychokinesisWeapon || item.spellRoll?.kind === 'temporaryWeapon' && item.spellRoll.damageType === 'physical';
+    }).map(([row]) => row));
     let pendingRay;
     rayManaged = false;
     for (const row of draft.rows) {
@@ -21846,13 +21942,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           rayManaged = true;
         }
       }
-      if (pendingRay && eligible.get(row)) {
+      if (pendingRay && rayEligible.has(row)) {
         const recipients = spellRollRecipients(row, item, result);
-        const key = signature([recipients.count, recipients.key, '', undefined, undefined]);
+        const key = signature([recipients.count, recipients.key, psychokinesisModes.get(row) || '', undefined, undefined]);
         // A change of recipients resets the editable outcome, as it does for other spells and attacks.
         const previous = physicalHitCounts.get(row);
         const usingCounterstrike = (bindings.links.get(row) || []).some(feat => featureFamily(featName(catalog.get(feat.id))) === '斬り返し');
+        const requiresExplicitHit = item.psychokinesisWeapon || item.spellRoll?.kind === 'temporaryWeapon';
         const hits = previous?.key === key && previous.counterstrike === usingCounterstrike ? previous.hits : usingCounterstrike ? null : undefined;
+        // A generation-only row or a weapon check without a confirmed hit
+        // does not prevent a later confirmed attack from using the ray.
+        if (requiresExplicitHit && !(hits > 0)) continue;
+        if (item.spellRoll?.kind === 'temporaryWeapon' &&
+            !selectedValue(temporaryRollSkills(pc, item), row.temporarySkill, item.spellRoll.defaultSkill)) continue;
         if (hits === 0) continue;
         // An incomplete count does not let the next attack claim the effect.
         if (hits !== null) rayEffects.set(row, pendingRay);
@@ -21867,7 +21969,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const entry = spellRollCards.get(row);
       const declared = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id));
       entry.update(row, item, index, evaluations.get(row), declared, eligible.get(row), psychokinesisModes.get(row),
-        gunShots.get(row), gunShotOptions.get(row), { rayRank: rayEffects.get(row), manageKiller: managedKiller });
+        gunShots.get(row), gunShotOptions.get(row), { rayRank: rayEffects.get(row), rayEligible: rayEligible.has(row), manageKiller: managedKiller });
       const next = spellRollList.children[position++] || null;
       if (next !== entry.card) spellRollList.insertBefore(entry.card, next);
     }
@@ -22043,8 +22145,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (problem) { tell(problem, presetStatus); return; }
       const previous = forMode.find(p => p.name === presetName);
       if (previous && !view.confirm(`「${presetName}」を上書きしますか？`)) return;
-      const rows = draft.rows.map(({ id, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey }) =>
-        ({ id, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey }));
+      const rows = draft.rows.map(row => presetRow(row, catalog.get(row.id)));
       if (!writePresets([...stored.filter(p => p.mode !== mode || p.name !== presetName), { name: presetName, mode, rows }])) return;
       selectedPreset = presetName;
       drawPresets();
@@ -22069,15 +22170,18 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       if (draft.rows.length && !view.confirm('現在の下書きを、選んだプリセットで置き換えますか？')) return;
       const rankNotes = [];
-      draft.rows = rows.map(({ id, timing, rank, extensions, target, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey }) => {
-        const item = catalog.get(id);
-        if (item.cards && !(item.cards.ranks || ['B', 'A', 'S', 'SS']).includes(rank)) {
-          rankNotes.push(`${item.name}のランク要確認（保存値 ${rank || 'なし'}）`);
-          rank = initialDeclarationRank(pc, item.cards);
+      draft.rows = rows.map(row => {
+        const item = catalog.get(row.id);
+        const saved = presetRow(row, item);
+        if (item.cards && !(item.cards.ranks || ['B', 'A', 'S', 'SS']).includes(saved.rank)) {
+          rankNotes.push(`${item.name}のランク要確認（保存値 ${saved.rank || 'なし'}）`);
+          saved.rank = initialDeclarationRank(pc, item.cards);
         }
-        return { id, name: item.name, timing, rank, extensions, loadedGunId, activeBullet, temporarySkill, spellVariant, actionKey, attackKey,
-          target: item.omitTarget && typeof target === 'string' ? target : '' };
+        return { ...saved, name: item.name, target: item.omitTarget && typeof row.target === 'string' ? row.target : '' };
       });
+      delete draft.mpDiscountScope;
+      delete draft.annaContinues;
+      delete draft.showMP;
       drawSelection();
       refreshOutput();
       clearFeedback();
