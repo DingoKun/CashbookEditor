@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.3
+  version: v1.20.5
   date: 2026-12-11
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.3</title>
+  <title>収支・所持品｜SW2.5 v1.20.5</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -359,9 +359,6 @@
       outline: 2px solid var(--accent);
       outline-offset: -2px;
     }
-    .suggestBrowse { display:flex; align-items:center; gap:4px; padding:2px 3px; }
-    .suggestBrowse select { min-width:0; width:auto; flex:1; }
-    .suggestBrowse button { padding-inline:6px; white-space:nowrap; }
     .suggestName {
       display: block;
       font-weight: 800;
@@ -616,6 +613,10 @@
     .dictionaryName { display: flex; gap: 3px; align-items: center; }
     .dictionaryName > input { flex: 1; width: 0; }
     .dictionaryName > button { flex: 0 0 auto; }
+    .dictionaryName > .rowDictionaryFind { white-space: nowrap; }
+    .dictionaryName:not(:focus-within):not([data-dictionary-return]) > .rowDictionaryFind { display: none; }
+    .dictionaryName:has(.rowDictionaryFind:not([hidden])) > [data-action="itemSymbols"] { display: none; }
+    .dictionaryName > .rowDictionaryFind[hidden], #catalogRowTargetHint[hidden], #catalogOptions[hidden] { display: none; }
     .priceDetailExtras { grid-column: 1 / -1; }
     .priceDetailSlots { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 7px; border: 1px solid var(--line); border-radius: 4px; }
     .slotChoices { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0 7px; }
@@ -1707,6 +1708,48 @@
 .dc-candidates > button { justify-self: start; }
 .dc-candidates [hidden] { display: none; }
 .dc-candidates .dc-search { inline-size: min(100%, 13em); min-inline-size: 0; }
+.declaration-composer button.dc-effect-toggle {
+  flex: none;
+  min-block-size: 28px;
+  padding: 2px 7px;
+  font-size: .86em;
+  white-space: nowrap;
+}
+.declaration-composer .dc-effect-toggle[aria-pressed="true"] {
+  color: var(--workspace-navy);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.dc-effect-toggle::before { content: '✓ ' / ''; visibility: hidden; }
+.dc-effect-toggle[aria-pressed="true"]::before { visibility: visible; }
+.dc-effect-touch-hint { display: none; }
+@media (any-pointer: coarse) {
+  .declaration-composer button.dc-effect-toggle { min-block-size: 34px; }
+  .dc-effect-touch-hint:not([hidden]) { display: block; }
+}
+.dc-effect-float, .dc-effect-dialog {
+  box-sizing: border-box;
+  inline-size: min(23rem, calc(100vw - 24px));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 5px 18px #0003;
+  overflow-wrap: anywhere;
+}
+.dc-effect-float {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  inline-size: max-content;
+  max-inline-size: min(23rem, calc(100vw - 24px));
+  font-size: .9em;
+}
+.dc-effect-dialog { max-block-size: calc(100dvh - 24px); }
+.dc-effect-dialog::backdrop { background: #0005; }
+.dc-effect-float p, .dc-effect-dialog p { margin: 4px 0 0; }
+.dc-effect-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-block-start: 12px; }
+.dc-effect-actions button { min-block-size: 36px; }
 .dc-candidate-list {
   display: grid;
   gap: 9px;
@@ -1751,6 +1794,18 @@
 .dc-row-title:has(> .dc-attack-link) { flex-wrap: wrap; }
 .dc-row-title .dc-attack-link { inline-size: min(15em, 100%); max-inline-size: 100%; min-inline-size: 0; }
 .dc-attack-count { flex: none; padding-inline: 4px; border-radius: 3px; background: #e5edf8; color: #183a64; white-space: nowrap; }
+.declaration-composer .dc-bind-attack {
+  display: inline-flex; align-items: center; gap: 4px;
+  flex: none; max-inline-size: 100%; min-block-size: 26px; padding: 2px 5px;
+  border: 1px solid transparent; font-size: .86em; color: var(--workspace-navy); touch-action: none;
+}
+.dc-bind-attack .dc-grip-dots { grid-template-columns: repeat(2, 3px); gap: 2px; }
+.dc-bind-attack .dc-grip-dots > span { block-size: 3px; }
+.declaration-composer .dc-bind-attack:disabled { opacity: 1; color: var(--dc-muted, #475569); }
+.declaration-composer .dc-bind-attack:is([data-dc-unbound], [aria-expanded=true]) { border-color: currentColor; }
+.declaration-composer .dc-bind-attack:not(:disabled) { cursor: grab; }
+.declaration-composer .dc-bind-attack:focus-visible { outline: 2px solid var(--workspace-blue); outline-offset: -2px; }
+.dc-row .dc-attack-link[hidden] { display: none; }
 .dc-manual-feat { flex: none; white-space: nowrap; }
 .dc-attack-feats { font-size: .9em; color: var(--dc-muted, #475569); overflow-wrap: anywhere; }
 .dc-unknown-mystic > .dc-ability-buttons { margin-block-start: 4px; }
@@ -1792,6 +1847,17 @@
 .dc-seals > p { margin: 4px 0; }
 .dc-seals > .dc-controls { margin-block-end: 4px; }
 .dc-selection { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dc-selection:has(> .dc-attack-group) { row-gap: 4px; }
+.dc-attack-group {
+  position: relative; min-inline-size: 0; padding: 2px;
+  border: 1px solid #9bb0ca; border-radius: 5px;
+}
+.dc-attack-group > ol { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.dc-attack-group > ol > .dc-row:not(:last-child) {
+  margin-inline-start: 5px;
+  background: var(--paper, #fff);
+}
+.dc-attack-group > ol > .dc-row:last-child { border-block-start: 1px solid #bdcce0; }
 .dc-row {
   position: relative;
   display: grid;
@@ -1861,8 +1927,29 @@
   color: #183a64;
   font-size: .9em;
 }
-.dc-attack-drop[hidden] { display: none; }
 .dc-attack-drop-active { border-style: solid; background: #dbeafe; }
+.dc-attach-hover { outline: 2px solid #537099; outline-offset: -1px; }
+.dc-attack-drop[data-dc-attach-drop] {
+  inset: auto 50% calc(100% - 2px) auto;
+  transform: translateX(50%);
+  min-block-size: 0;
+  padding: 1px 5px;
+  border: 1px solid #537099;
+  background: var(--paper, #fff);
+  font-weight: bold;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dc-attack-drop[hidden] { display: none; }
+.dc-attach-source { opacity: .45; }
+.dc-row:has(> .dc-attack-tap:not([hidden])) > .dc-grip { display: none; }
+.declaration-composer .dc-attack-tap {
+  inline-size: 44px; padding-inline: 2px;
+  line-height: 1.12;
+  color: var(--workspace-navy);
+}
+.dc-attack-tap > span { display: block; white-space: nowrap; }
+.declaration-composer .dc-attack-tap[hidden] { display: none; }
 .dc-drag-copy {
   box-sizing: border-box;
   z-index: 100;
@@ -1951,7 +2038,7 @@
 @media (pointer: coarse) {
   :is(.declaration-composer, #declaration-import) :is(button, select, input:not([type=checkbox])) { min-block-size: 34px; }
   .declaration-composer .dc-prep-toggle { min-block-size: 44px; }
-  .dc-row :is(.dc-grip, .dc-row-settings, .dc-remove) { min-block-size: 44px; }
+  .dc-row :is(.dc-grip, .dc-row-settings, .dc-remove), .declaration-composer .dc-bind-attack { min-block-size: 44px; }
   .dc-row :is(.dc-row-settings, .dc-remove) { min-inline-size: 44px; }
 }
 @media (pointer: coarse) and (max-width: 520px) {
@@ -2095,9 +2182,40 @@
 #sessionDuringPanel .dc-toolbar > details { flex: 1 1 100%; }
 #sessionDuringPanel .dc-controls > label { max-width: 100%; }
 #sessionDuringPanel .dc-controls input[type=file] { width: 100%; }
-#duringComposer .dc-compact-tools {
-  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+#duringComposer > .dc-turn-strip {
+  position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px;
+  min-block-size:40px; padding:3px 8px; box-sizing:border-box;
 }
+#duringComposer .dc-turn-strip > :is(.dc-toolbar, .dc-turn-options, .dc-turn-result) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; min-inline-size:0; max-inline-size:100%;
+}
+#duringComposer .dc-turn-strip .dc-prep-toggle { padding-inline:2px; border:0; background:transparent; }
+#duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked) { font-weight:700; }
+#duringComposer .dc-turn-options { border-inline-start:1px solid var(--line); padding-inline-start:12px; }
+#duringComposer .dc-turn-options > :is(details, .dc-selected-tools) { min-inline-size:0; max-inline-size:100%; }
+#duringComposer .dc-turn-options > details > summary { max-inline-size:100%; }
+#duringComposer .dc-turn-options > details[hidden] { display:none; }
+#duringComposer .dc-turn-result { margin-inline-start:auto; }
+#duringComposer .dc-turn-result > :is(.dc-mp-total, .dc-copy-main, .dc-selection-link) { min-inline-size:0; max-inline-size:100%; }
+#duringComposer .dc-turn-result > .dc-copy-main { margin:0; }
+#duringComposer .dc-mp-drawer[popover] {
+  position:fixed; inset:auto; margin:0; box-sizing:border-box; inline-size:max-content;
+  max-inline-size:min(25rem, calc(100vw - 16px)); max-block-size:min(26rem, calc(100dvh - 16px));
+  overflow:auto; padding:8px; border:1px solid var(--line); border-radius:var(--section-radius);
+  background:var(--paper); color:inherit; box-shadow:0 3px 12px #0003;
+}
+#duringComposer .dc-mp-drawer:popover-open { display:grid; gap:8px; }
+#duringComposer .dc-mp-drawer :is(.dc-mp-quick, .dc-mp-actions) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-inline-size:0;
+}
+#duringComposer .dc-mp-actions { justify-content:flex-end; }
+#duringComposer .dc-mp-fields {
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 8px; min-inline-size:0;
+}
+#duringComposer .dc-mp-fields label { display:grid; gap:3px; min-inline-size:0; }
+#duringComposer .dc-mp-fields input { inline-size:100%; min-inline-size:0; box-sizing:border-box; }
+#duringComposer .dc-mp-status { margin:0; }
+#duringComposer .dc-mp-status:empty { display:none; }
 #duringComposer .dc-mp-total { color: var(--workspace-navy); font-variant-numeric: tabular-nums; }
 #duringComposer .dc-warning { color: var(--warn-ink); }
 #duringComposer .dc-row-summary { overflow-wrap: anywhere; }
@@ -2126,13 +2244,18 @@
 #duringComposer .dc-row .dc-count input[type=number][placeholder="自動"]:placeholder-shown { inline-size:max(5em, 54px); }
 #duringComposer .dc-preview textarea.dc-preview-expanded { field-sizing:content; }
 @media(min-width:1000px) and (min-height:580px) {
-  /* 同じ手番の操作。幅の足りるPCだけで一段にし、狭い場合は自然に折り返す。 */
-  #duringComposer:has(> .dc-compact-tools) { display:flex; flex-wrap:wrap; align-items:center; }
-  #duringComposer:has(> .dc-compact-tools) > .dc-toolbar { flex:0 1 auto; max-inline-size:100%; }
-  #duringComposer > .dc-compact-tools { flex:1 1 38em; min-inline-size:0; }
-  #duringComposer:has(> .dc-compact-tools) > .dc-workbench { flex:1 1 100%; min-inline-size:0; }
-  #duringComposer .dc-compact-tools { position:sticky; top:0; z-index:6; }
+  #duringComposer > .dc-turn-strip { position:sticky; top:0; z-index:6; }
   #duringComposer .dc-workbench :is(button,input,select,summary,textarea) { scroll-margin-block-start:5em; }
+}
+@media(max-width:700px) {
+  /* 準備・設定・実行を一段ずつ。長い表示や展開中の内容には必要な段数を使う。 */
+  #duringComposer > .dc-turn-strip { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; padding:4px 6px; }
+  #duringComposer .dc-turn-options { border:0; padding:0; }
+  #duringComposer .dc-turn-result { margin:0; border-block-start:1px solid var(--line); padding-block-start:3px; }
+  #duringComposer .dc-turn-result > .dc-copy-main { margin-inline-start:auto; }
+}
+@media(max-width:779px) {
+  #duringComposer .dc-turn-options > :is(details[open], .dc-selected-tools:has(.dc-equipment-tools)) { flex-basis:100%; }
 }
 @media(min-width:780px) {
   .container:has(#sessionDuringPanel:not([hidden]) #duringComposer:not(:empty)) { max-width:1480px; }
@@ -2145,8 +2268,8 @@
     grid-template-columns:auto minmax(0,1fr) auto auto;
     align-items:center; column-gap:5px;
   }
-  #duringComposer .dc-grip, #duringComposer .dc-row-body, #duringComposer .dc-row-actions { grid-row:1; }
-  #duringComposer .dc-grip { grid-column:1; }
+  #duringComposer .dc-grip, #duringComposer .dc-attack-tap, #duringComposer .dc-row-body, #duringComposer .dc-row-actions { grid-row:1; }
+  #duringComposer :is(.dc-grip, .dc-attack-tap) { grid-column:1; }
   #duringComposer .dc-row-body { grid-column:2; }
   #duringComposer .dc-row-actions { grid-column:4; }
   #duringComposer .dc-row > [data-dc-resource-note]:not(.dc-warning) {
@@ -2188,8 +2311,8 @@
   }
   #duringComposer.declaration-composer textarea { min-block-size: 4em; }
   #duringComposer summary { box-sizing: border-box; align-content: center; }
-  #duringComposer.declaration-composer :is(.dc-tool-settings-toggle, .dc-row-settings, .dc-row-more, .dc-remove, .dc-grip,
-    .dc-copy-main, .dc-hp-copy button, .dc-count input[type=number]) {
+  #duringComposer.declaration-composer :is(.dc-tool-settings-toggle, .dc-row-settings, .dc-row-more, .dc-remove, .dc-grip, .dc-bind-attack, .dc-attack-tap,
+    .dc-copy-main, .dc-hp-copy button, .dc-count input[type=number], .dc-effect-actions button) {
     min-block-size: var(--dc-large-control);
   }
   #duringComposer :is(.dc-row-settings, .dc-remove) { min-inline-size: var(--dc-large-control); }
@@ -2203,12 +2326,6 @@
   #duringComposer .dc-ability-buttons { gap: 3px; }
   #duringComposer .dc-ability-buttons button { padding-inline: 5px; }
 
-  #duringComposer .dc-compact-tools { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 8px; }
-  #duringComposer .dc-compact-tools > :is(.dc-seals, .dc-copy-main, .dc-target-settings[open]) { grid-column:1/-1; }
-  #duringComposer .dc-compact-tools > .dc-selected-tools:has(.dc-equipment-tools) { grid-column:1/-1; }
-  #duringComposer .dc-target-settings { min-inline-size: 0; }
-  #duringComposer .dc-target-settings > summary { max-inline-size: 100%; }
-  #duringComposer .dc-discount { gap: 4px; }
   /* 閉じた技の通常コストだけを削除の隣へ。警告・入力中の説明は従来どおり全幅。 */
   #duringComposer .dc-row:not(.dc-editing):has(> [data-dc-resource-note]:not([hidden], .dc-warning)) {
     grid-template-columns:auto minmax(0,1fr) auto auto;
@@ -2247,7 +2364,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.3</span>
+          <span class="version">v1.20.5</span>
         </div>
       </div>
       <div class="topActions">
@@ -2343,7 +2460,7 @@
           </details>
           <details class="disclosure"><summary>駒の追加パレット</summary>
             <p>専用CSVを登録すると、装備判定・道具の回復・戦利品の式を「JSON出力の確認」からコマに追加できます。魔法を使うときは「セッション中」で対象と実消費MPを確認し、「宣言文をコピー」を押してください。</p>
-            <p>「今回のMP軽減」で適用範囲を選べます。対象ごとの条件がある軽減は、宣言欄で設定できます。</p>
+            <p>「手動MP軽減」には、装備・特技の自動軽減に加えて引く分を指定します。「このキャラの標準にする」で、同じブラウザーの次の宣言にも使えます。</p>
             <p>戦利品のお守りは遭遇時と撃破時の両方で装備した場合だけ。成長や装備変更後は最新版から再出力してください。設置済みの駒には自動同期しません。</p>
           </details>
           <details id="helpGeneralSkillGuide"><summary>一般技能と判定のパレット</summary>
@@ -2477,6 +2594,16 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.20.5</h3>
+            <p class="changelogDate">2026-12-11</p>
+            <ul><li>セッション中の操作を一つの帯に整理。手動のMP軽減は「すべてのMP消費」と「魔法にだけ追加」を組み合わせ、キャラの標準に保存できます。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.4</h3>
+            <p class="changelogDate">2026-12-11</p>
+            <ul><li>買い物の空欄から「辞書で探す」を開けます。消耗品・その他の購入は続けて入力できます。行動宣言は魔法の効果を追加前に確認でき、宣言と適用先の攻撃を同じ枠で編集できます。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.20.3</h3>
             <p class="changelogDate">2026-12-11</p>
             <ul><li>装飾品の付け替えで非表示の追加枠に保存値があるときは、移動前に知らせます。セッション後の買い物で、未編集なのに再読込の確認が出る場合も直しました。</li></ul>
@@ -2490,16 +2617,6 @@
             <h3>v1.20.1</h3>
             <p class="changelogDate">2026-12-10</p>
             <ul><li>セッション中、候補にない技を登録データから検索するか、自由入力で宣言できます。一時的な《魔法拡大／数》は使う魔法を選べます。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.0</h3>
-            <p class="changelogDate">2026-12-10</p>
-            <ul><li>名前が分からない品も空欄から選べます。最低価格の確認、装飾品の付け替え、既存の買い物履歴の整理に対応しました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.19.10</h3>
-            <p class="changelogDate">2026-12-08</p>
-            <ul><li>装備名の訂正時に手動の加工ランクを保持します。行動宣言の式とプリセットを修正し、ポーションマスターで所持品にない薬も入力できます。</li></ul>
           </div>
 
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
@@ -2647,6 +2764,7 @@
           <p class="hint"><label id="catalogGroupPurposeLabel" class="catalogSeriesOption" hidden><input id="catalogGroupPurpose" type="checkbox" checked><span id="catalogGroupPurposeCaption">用途ごとに区切る</span></label> <label class="catalogSeriesOption"><input id="catalogGroupPoints" type="checkbox" checked>点数違いをまとめる</label></p>
           </div>
           <p id="catalogCount" class="hint" role="status"></p>
+          <p id="catalogRowTargetHint" class="hint" hidden>この行に品名を入力します。数量・入力済みの単価は変更しません。</p>
           <div id="catalogResults" class="catalogResults"></div>
           <div class="catalogPager"><button id="catalogPrev" type="button" class="small">前へ</button><span id="catalogPage"></span><button id="catalogNext" type="button" class="small">次へ</button></div>
           <div id="catalogSelected" class="catalogSelected" hidden>
@@ -3125,7 +3243,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.3";
+    const VERSION = "v1.20.5";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -3270,7 +3388,7 @@
         const payload = {
           kind: "sw25-work-draft", formatVersion: characterBaseline?.postSession ? WORK_DRAFT_POST_SESSION_VERSION : WORK_DRAFT_FORMAT_VERSION, appVersion: VERSION, savedAt: new Date().toISOString(),
           sourceUrl: characterSourceUrl, baseline: characterBaseline,
-          state: Object.fromEntries(WORK_DRAFT_FIELDS.map(key => [key, state[key]])),
+          state: Object.fromEntries(WORK_DRAFT_FIELDS.map(key => [key, workDraftPurchaseRows(key)])),
           values: Object.fromEntries(WORK_DRAFT_VALUES.map(id => [id, el(id).value])),
           checks: Object.fromEntries(WORK_DRAFT_CHECKS.map(id => [id, el(id).checked]))
         };
@@ -3724,7 +3842,13 @@
     }
     function rowNameInputHtml(row, action, attrs, kind, i, s = "") {
       return '<div class="dictionaryName">' + inputHtml(displayItemName(row), action, attrs + ' data-item-symbol-name="1"') +
-        '<button type="button" class="small" data-action="itemSymbols" data-kind="' + kind + '" data-i="' + i + '" data-s="' + s + '"' + (!row.name ? ' hidden' : '') + ' title="この品の魔法・刃・打撃の記号を確認・変更">記号</button></div>';
+        '<button type="button" class="small" data-action="itemSymbols" data-kind="' + kind + '" data-i="' + i + '" data-s="' + s + '"' + (!row.name ? ' hidden' : '') + ' title="この品の魔法・刃・打撃の記号を確認・変更">記号</button>' +
+        rowDictionaryTriggerHtml(row, kind, i, s) + '</div>';
+    }
+    function rowDictionaryTriggerHtml(row, kind, i, s = "") {
+      if (!canChooseDictionaryForRow(row, kind, state.otherSections[s])) return "";
+      return '<button type="button" class="small rowDictionaryFind" data-action="findRowInDictionary" data-kind="' + kind +
+        '" data-i="' + i + '" data-s="' + s + '" aria-haspopup="dialog"' + (String(row.name || "").trim() ? ' hidden' : '') + '>辞書で探す</button>';
     }
     let itemSymbolDraft = null;
     function itemSymbolRow(kind, i, s) { return kind === "equipment" ? state.equipment[i] : kind === "accessory" ? state.accessories[i] : kind === "consumable" ? state.consumables[i] : state.otherSections[s]?.items[i]; }
@@ -4313,7 +4437,7 @@
       session.selected = null; el("catalogSelected").hidden = true; el("catalogAddBtn").disabled = true;
     }
     function catalogTableHead(major, stats) {
-      return '<thead><tr><th>追加</th><th>アイテム名</th>' + itemSortHeader("登録価格", "price", "catalog") + '<th>カテゴリ</th>' + (major === "装飾品" ? '<th>装備可能部位</th>' : '') + stats.map(key => {
+      return '<thead><tr><th>' + (catalogSession?.rowTarget ? "選択" : "追加") + '</th><th>アイテム名</th>' + itemSortHeader("登録価格", "price", "catalog") + '<th>カテゴリ</th>' + (major === "装飾品" ? '<th>装備可能部位</th>' : '') + stats.map(key => {
         const field = ITEM_DETAIL_FIELDS.find(field => field.key === key);
         return itemSortHeader(field.shortLabel || field.label, key, "catalog", ' title="' + esc(field.label) + '"');
       }).join("") + '<th>参照書籍・ページ</th></tr></thead>';
@@ -4327,8 +4451,9 @@
       const source = [item.source, item.sourcePage ? "p." + item.sourcePage : ""].filter(Boolean).join(" ") || "未登録";
       const grade = String(item.materialGrade ?? "").trim();
       const row = catalogSession?.rows[i], material = Boolean(grade && itemTagValues(item.craftTargets).length);
-      const quantity = material || catalogSession?.otherSection ? '<input class="catalogMaterialQuantity" type="number" min="1" step="1" value="' + esc(catalogSession?.materialQuantities?.get(row?.index) ?? "1") + '" data-material-quantity="' + i + '" aria-label="' + esc(item.name) + 'の数量">' : '';
-      return '<tr><td>' + quantity + '<button type="button" class="small" data-catalog-select="' + i + '">追加</button></td><td class="catalogNameCell"><span class="catalogItemName">' + esc(formatItemSymbolName(item.name, item)) + '</span>' + (grade && !item.name.includes(grade) ? '<span class="catalogMaterialGrade">' + esc(grade) + '</span>' : '') + itemAttributeSummaryHtml(item, true, getPriceCategoryInfo(item.category).label) + itemComparisonSummaryHtml(item, major) + catalogPurchasePickerHtml(item, i) + '</td><td>' + esc(itemPriceText(item)) + '</td><td>' + esc(getPriceCategoryInfo(item.category).label) + '</td>' + (major === "装飾品" ? '<td>' + esc(accessorySlotsText(item)) + '</td>' : '') + stats.map(key => '<td>' + esc(String(item[key] ?? "").trim() || "未登録") + '</td>').join("") + '<td>' + esc(source) + '</td></tr>';
+      const forRow = Boolean(catalogSession?.rowTarget);
+      const quantity = !forRow && (material || catalogSession?.otherSection) ? '<input class="catalogMaterialQuantity" type="number" min="1" step="1" value="' + esc(catalogSession?.materialQuantities?.get(row?.index) ?? "1") + '" data-material-quantity="' + i + '" aria-label="' + esc(item.name) + 'の数量">' : '';
+      return '<tr><td>' + quantity + '<button type="button" class="small" data-catalog-select="' + i + '">' + (forRow ? "選ぶ" : "追加") + '</button></td><td class="catalogNameCell"><span class="catalogItemName">' + esc(formatItemSymbolName(item.name, item)) + '</span>' + (grade && !item.name.includes(grade) ? '<span class="catalogMaterialGrade">' + esc(grade) + '</span>' : '') + itemAttributeSummaryHtml(item, true, getPriceCategoryInfo(item.category).label) + itemComparisonSummaryHtml(item, major) + (forRow ? "" : catalogPurchasePickerHtml(item, i)) + '</td><td>' + esc(itemPriceText(item)) + '</td><td>' + esc(getPriceCategoryInfo(item.category).label) + '</td>' + (major === "装飾品" ? '<td>' + esc(accessorySlotsText(item)) + '</td>' : '') + stats.map(key => '<td>' + esc(String(item[key] ?? "").trim() || "未登録") + '</td>').join("") + '<td>' + esc(source) + '</td></tr>';
     }
     function itemPriceKind(item) {
       const raw = String(item?.priceKind || "").trim().toLowerCase();
@@ -4635,16 +4760,55 @@
       return Boolean(section && !section.sessionShopping && !section.stockPurchaseKind && !section.noHeading &&
         !datedPurchaseHeading.test(section.title));
     }
-    function openCatalog(context = "", otherSection = null) {
+    const rowDictionaryActions = { equipment: "equipField", accessory: "accessoryField", consumable: "consumableField", other: "otherField" };
+    function canChooseDictionaryForRow(row, kind, section) {
+      return Boolean(row && !row.stockOnly && !row.historyCovered && !row.rawOnly &&
+        (kind !== "accessory" || !accessoryExtraFrameInfo(row).inactive) &&
+        (kind !== "other" || canAddDictionaryToOtherSection(section) && section.catalogSection !== "owned" &&
+          Number(row.sign) !== 1 && !row.transferAccount && (!row.isTransaction || isNewOtherPurchase(row))));
+    }
+    function rowDictionaryInput(target) {
+      const s = target.kind === "other" ? state.otherSections.indexOf(target.section) : -1;
+      if (target.kind === "other" && s < 0 || !canChooseDictionaryForRow(target.row, target.kind, target.section)) return null;
+      const rows = ({ equipment: state.equipment, accessory: state.accessories, consumable: state.consumables, other: target.section?.items })[target.kind];
+      const i = rows?.indexOf(target.row);
+      if (!(i >= 0)) return null;
+      const attrs = '[data-action="' + rowDictionaryActions[target.kind] + '"][data-key="name"][data-i="' + i + '"]';
+      return document.querySelector("input" + attrs + (s < 0 ? "" : '[data-s="' + s + '"]'));
+    }
+    function openRowDictionary(button) {
+      const { kind, i, s } = button.dataset;
+      if (!Object.hasOwn(rowDictionaryActions, kind)) return;
+      const target = { kind, row: itemSymbolRow(kind, Number(i), Number(s)), section: kind === "other" ? state.otherSections[Number(s)] : null };
+      const input = rowDictionaryInput(target);
+      if (!input || input.value.trim()) return;
+      openCatalog(kind, null, target, button);
+    }
+    function rowCatalogItemMatches(item, target) {
+      const { kind, row } = target, info = getPriceCategoryInfo(item.category);
+      if (kind === "other") return !isMaterialCardCandidate(item);
+      if (kind === "consumable") return categoryMatchesForSuggest(item.category, kind) && !isMaterialCardCandidate(item);
+      if (kind === "accessory") return info.major === "装飾品" && accessoryFrameMatch(item, accessoryExtraFrameInfo(row)) !== "mismatch";
+      if (row.type === "武器") return info.major === "武器" && info.minor !== "矢弾";
+      if (["金属鎧", "非金属鎧", "盾"].includes(row.type)) return info.major === "防具" && info.minor === row.type;
+      return (info.major === "武器" && info.minor !== "矢弾") || info.major === "防具" || catalogDefaultDestination(item) === "equipment";
+    }
+    function openCatalog(context = "", otherSection = null, rowTarget = null, returnFocus = null) {
       if (otherSection && (!state.otherSections.includes(otherSection) || !canAddDictionaryToOtherSection(otherSection))) return;
       flushPendingPriceSaves();
       const excludeCards = context === "consumable" || Boolean(otherSection);
       catalogSession = { items: state.confirmedPriceItems.map((item, index) => ({ item: clonePlain(item), index, fingerprint: JSON.stringify(item), searchText: itemSearchText(item),
-        itemTypes: itemTagValues(item.itemTypes).map(normalizeItemSearchText), browseSkills: itemTagValues(item.browseSkills).map(normalizeItemSearchText), craftTargets: itemTagValues(item.craftTargets).map(normalizeItemSearchText), materialCard: excludeCards && isMaterialCardCandidate(item) })), context, otherSection, page: 0, rows: [], selected: null,
-        saved: localStorage.getItem("sw25_confirmed_price_items"), focus: document.activeElement, totalItems: state.confirmedPriceItems.length, materialQuantities: new Map() };
-      catalogSession.items = catalogSession.items.filter(row => isPriceItemVisible(row.item) && !(otherSection && row.materialCard));
-      el("itemCatalogTitle").textContent = otherSection ? "追加先：" + otherSectionDisplayTitle(otherSection) : "辞書からアイテムを探す";
+        itemTypes: itemTagValues(item.itemTypes).map(normalizeItemSearchText), browseSkills: itemTagValues(item.browseSkills).map(normalizeItemSearchText), craftTargets: itemTagValues(item.craftTargets).map(normalizeItemSearchText), materialCard: excludeCards && isMaterialCardCandidate(item) })), context, otherSection, rowTarget, page: 0, rows: [], selected: null,
+        saved: localStorage.getItem("sw25_confirmed_price_items"), focus: returnFocus || document.activeElement, totalItems: state.confirmedPriceItems.length, materialQuantities: new Map() };
+      catalogSession.items = catalogSession.items.filter(row => isPriceItemVisible(row.item) && !(otherSection && row.materialCard) &&
+        (!rowTarget || rowCatalogItemMatches(row.item, rowTarget)));
+      const targetName = rowTarget ? ({ equipment: rowTarget.row.type === "その他" ? "武器・防具" : rowTarget.row.type,
+        accessory: rowTarget.row.child ? "装飾品の追加枠" : "装飾品 (" + accessoryPhysicalLabel(rowTarget.row.part) + ")",
+        consumable: "消耗品", other: rowTarget.section && otherSectionDisplayTitle(rowTarget.section) })[context] : "";
+      el("itemCatalogTitle").textContent = rowTarget ? "辞書で探す：" + targetName : otherSection ? "追加先：" + otherSectionDisplayTitle(otherSection) : "辞書からアイテムを探す";
       el("catalogOptionsHint").hidden = Boolean(otherSection);
+      el("catalogOptions").hidden = Boolean(rowTarget);
+      el("catalogRowTargetHint").hidden = !rowTarget;
       let relatedSkillCount = 0, craftTargetCount = 0;
       [["catalogItemTypes", "itemTypes"], ["catalogRelatedSkills", "browseSkills"], ["catalogCraftTarget", "craftTargets"]].forEach(([id, key]) => {
         const options = itemAttributeOptions(catalogSession.items.filter(row => !isSchoolExclusiveItem(row.item)).map(row => row.item), key);
@@ -4671,12 +4835,19 @@
       [["catalogBrowseListBtn",true],["catalogBrowseSkillsBtn",false],["catalogBrowseSchoolsBtn",false]].forEach(([id,active])=>el(id).setAttribute("aria-pressed",String(active)));
       el("catalogMajor").innerHTML = '<option value="">指定なし</option>' + PRICE_CATEGORY_GROUPS.map(group => '<option value="' + group.name + '">' + group.name + '</option>').join("") + '<option value="custom">自由カテゴリ・未設定</option>';
       el("catalogMajor").value = ({ equipment: "武器", accessory: "装飾品", consumable: "消耗品", other: "その他" })[context] || "";
+      if (rowTarget && context === "equipment") {
+        const type = rowTarget.row.type;
+        const armor = ["金属鎧", "非金属鎧", "盾"].includes(type);
+        el("catalogMajor").value = armor ? "防具" : type === "武器" ? "武器" : "";
+        if (armor) catalogSession.startMinor = JSON.stringify(getPriceCategoryInfo("防具-" + type).key);
+      }
       el("catalogSearch").value = ""; el("catalogMinor").innerHTML = ""; el("catalogMaxPrice").value = ""; el("catalogSort").value = "priceAsc";
       resetItemSearch("catalogSearch"); resetItemSearch("catalogMaxPrice");
       el("catalogRank").value = "";
       el("catalogGroupPoints").checked = true;
       el("catalogGroupPurpose").checked = true;
       el("catalogEquipSlot").innerHTML = ACCESSORY_SLOT_FILTERS.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join("");
+      if (rowTarget && context === "accessory" && !rowTarget.row.child && rowTarget.row.part !== "他") el("catalogEquipSlot").value = rowTarget.row.part;
       el("catalogPart").innerHTML = ACCESSORY_PARTS.map(part => '<option>' + part + '</option>').join(""); el("catalogPart").value = "他";
       el("catalogMode").value = "purchase"; el("catalogOptions").open = false; el("catalogQuantity").value = "1"; el("catalogStatus").textContent = "";
       if (context === "consumable") el("catalogStatus").textContent = MATERIAL_CARD_CONSUMABLE_HINT;
@@ -4712,13 +4883,24 @@
     function closeCatalog() {
       resetItemSearch("catalogSearch"); resetItemSearch("catalogMaxPrice");
       let focus = catalogSession?.focus;
+      const rowTarget = catalogSession?.rowTarget;
+      if (rowTarget && !focus?.isConnected) {
+        const input = rowDictionaryInput(rowTarget);
+        focus = input?.closest(".dictionaryName")?.querySelector(".rowDictionaryFind:not([hidden])") || input;
+      }
       const section = catalogSession?.otherSection;
       if (section && !focus?.isConnected) {
         const index = state.otherSections.indexOf(section);
         if (index >= 0) focus = el("otherSections").querySelector('[data-action="openOtherSectionCatalog"][data-s="' + index + '"]');
       }
       catalogSession = null; closeManagedModal("itemCatalogModal");
-      if (focus?.isConnected) focus.focus({ preventScroll: true });
+      if (focus?.isConnected) {
+        // 背景ではボタンを隠す。辞書を閉じるときだけ、入力欄でなく起点のボタンに戻す。
+        const field = focus.matches(".rowDictionaryFind") ? focus.closest(".dictionaryName") : null;
+        if (field) field.dataset.dictionaryReturn = "";
+        focus.focus({ preventScroll: true });
+        if (field) delete field.dataset.dictionaryReturn;
+      }
     }
     function renderCatalogTable(container, units, major, append = false) {
       const session = catalogSession, stats = getItemStatFields(major).map(field => field.key), columns = 5 + stats.length + (major === "装飾品" ? 1 : 0);
@@ -4859,7 +5041,8 @@
         if (!cache.categories.has(category)) cache.categories.set(category, getPriceCategoryInfo(category));
         return cache.categories.get(category);
       };
-      const major = el("catalogMajor").value, chosen = el("catalogMinor").value;
+      const major = el("catalogMajor").value, chosen = session.startMinor || el("catalogMinor").value;
+      delete session.startMinor;
       const browseMode = session.browseMode || "category", skillMode = browseMode === "skills", schoolMode = browseMode === "schools";
       const modeMatches = item => schoolMode ? isSchoolExclusiveItem(item) : !isSchoolExclusiveItem(item) && (!skillMode || itemTagValues(item.browseSkills).length > 0);
       const majorMatches = info => !major || (major === "custom" ? !info.major : info.major === major);
@@ -4953,6 +5136,19 @@
         el("catalogStatus").textContent = "検索結果の更新後に、追加する品を選び直してください。"; return;
       }
       const row = catalogSession?.rows[index]; if (!row) return;
+      if (catalogSession.rowTarget) {
+        const target = catalogSession.rowTarget, input = rowDictionaryInput(target);
+        if (!input || input.value.trim() || !rowCatalogItemMatches(row.item, target)) {
+          el("catalogStatus").textContent = "入力先の行が変わりました。辞書を閉じて開き直してください。"; return;
+        }
+        if (JSON.stringify(state.confirmedPriceItems[row.index]) !== row.fingerprint ||
+            localStorage.getItem("sw25_confirmed_price_items") !== catalogSession.saved) {
+          el("catalogStatus").textContent = "辞書が変更されています。一覧を閉じて開き直してください。"; return;
+        }
+        closeCatalog();
+        applySuggestionToInput(input, row.item.name, row.item.price, { catalogItem: row.item, rowTarget: target });
+        return;
+      }
       const forOtherSection = Boolean(catalogSession.otherSection);
       if (catalogSession.context === "consumable" && isMaterialCardCandidate(row.item)) {
         catalogSession.selected = null; el("catalogSelected").hidden = true; el("catalogAddBtn").disabled = true;
@@ -5219,7 +5415,9 @@
           let section = targetSection || state.otherSections.find(section => section.catalogSection === (owned ? "owned" : "purchase")) ||
             (!owned && initialCatalogPurchaseSection());
           if (!section) { section = { ...blankOtherSection(title, true), items: [], catalogSection: owned ? "owned" : "purchase", ledger: !owned && state.ledgerMode }; state.otherSections.push(section); }
-          section.open = true; section.items.push({ ...common, sign: -1, stockOnly: owned, includeItemList: true, isTransaction: !owned && state.ledgerMode });
+          section.open = true;
+          const index = section.items.length - Number(untouchedAutoPurchaseTail(section.items.at(-1)));
+          section.items.splice(index, 0, { ...common, sign: -1, stockOnly: owned, includeItemList: true, isTransaction: !owned && state.ledgerMode });
         } else throw new Error("追加先を選択してください。");
         renderAll(); generateOutputs();
         if (session.keepOpenAfterAdd) {
@@ -9443,7 +9641,39 @@
       applyPriceQuoteToRow(row, quote);
       return row;
     }
-    function blankOtherSection(title = "その他", open = true) { return { title, open, memoOutput: false, items: [{ name: "", price: 0, count: 1, sign: -1, includeItemList: false, excludeCost: false, note: "" }] }; }
+    function blankOtherPurchase(section) {
+      const row = { name: "", price: 0, count: 1, sign: -1, includeItemList: false, excludeCost: false, note: "" };
+      if (section?.ledger) row.isTransaction = true;
+      return row;
+    }
+    function blankOtherSection(title = "その他", open = true) { return { title, open, memoOutput: false, items: [blankOtherPurchase()] }; }
+    // 次の品を入力するためだけの行。実際に編集されるまでは途中保存・出力に含めない。
+    const autoPurchaseTails = new WeakSet();
+    function untouchedAutoPurchaseTail(row) {
+      return Boolean(row && autoPurchaseTails.has(row) && !String(row.name || "").trim());
+    }
+    function workDraftPurchaseRows(key) {
+      if (key === "consumables") return state.consumables.filter(row => !untouchedAutoPurchaseTail(row));
+      if (key === "otherSections") return state.otherSections.map(section =>
+        ({ ...section, items: section.items.filter(row => !untouchedAutoPurchaseTail(row)) }));
+      return state[key];
+    }
+    function appendPurchaseTail(input, row, kind, section = null) {
+      if (!String(row?.name || "").trim()) return;
+      autoPurchaseTails.delete(row);
+      if (!canChooseDictionaryForRow(row, kind, section) || row.excludeCost ||
+          kind === "consumable" && isMaterialCardCandidate(row.name) ||
+          kind === "other" && section.ledger && !isGeneralOtherSection(section) && section.catalogSection !== "purchase") return;
+      const rows = kind === "consumable" ? state.consumables : section?.items;
+      if (rows?.at(-1) !== row || rows.some(untouchedAutoPurchaseTail)) return;
+      const tbody = input.closest("tbody"), index = rows.length;
+      const next = kind === "consumable" ? blankConsumable() : blankOtherPurchase(section);
+      autoPurchaseTails.add(next);
+      rows.push(next);
+      // 既存行やスクロール枠を作り直さない。入力確定時のTabでも次の欄へ進める。
+      if (kind === "consumable") tbody?.appendChild(renderConsumableRow(next, index));
+      else tbody?.insertAdjacentHTML("beforeend", renderOtherItemRow(next, state.otherSections.indexOf(section), index, true));
+    }
     function markStockOnly(row, note = "所持品欄の現在数（支出計算なし）", includeItemList = true) {
       row.source = "stock";
       row.stockOnly = true;
@@ -14638,7 +14868,9 @@
       el("consumableCostHint").textContent = state.ledgerMode || hasStockOnly
         ? "現在数の訂正は支出なし。購入は「買い足す」から。"
         : "";
-      state.consumables.forEach((row, i) => {
+      state.consumables.forEach((row, i) => tbody.appendChild(renderConsumableRow(row, i)));
+    }
+    function renderConsumableRow(row, i) {
         const tr = document.createElement("tr");
         tr.className = costRowClass(row);
         tr.innerHTML =
@@ -14648,8 +14880,7 @@
           td(row.stockOnly ? "現在数" : "数量", inputHtml(row.count, "consumableField", `data-i="${i}" data-key="count" min="${row.stockOnly ? 0 : 1}" step="1" title="${row.stockOnly ? "現在数の訂正・支出なし" : "この行の購入数量"}"`, "number")) +
           td("メモ", inputHtml(row.note, "consumableField", `data-i="${i}" data-key="note"`)) +
           td("", `<div class="stockActions"><button type="button" class="small" data-action="restockConsumable" ${String(row.name || "").trim() ? "" : "hidden"} data-i="${i}">買い足す</button><button class="small danger deleteBtn" type="button" data-action="removeConsumable" data-i="${i}">削除</button></div>`, "mobileNoLabel deleteCell");
-        tbody.appendChild(tr);
-      });
+        return tr;
     }
 
     function renderCardTable() {
@@ -14774,7 +15005,8 @@
           .map(([value, label]) => '<option value="' + value + '"' + (selected === value ? ' selected' : '') + '>' + label + '</option>').join("") + '</select>';
       const badge = compact && selected !== "-1" ? '<span class="otherDirectionBadge">' + esc(types.find(([value]) => value === selected)?.[1] || "振替") + '</span>' : "";
       const name = (item.isTransaction || Number(item.sign) === 1) && item.catalogName !== item.name
-        ? (isNewOtherPurchase(item) ? inputHtml(item.name, "otherField", data + ' data-key="name"') : plainName)
+        ? (isNewOtherPurchase(item) ? '<div class="dictionaryName">' + inputHtml(item.name, "otherField", data + ' data-key="name"') +
+          rowDictionaryTriggerHtml(item, "other", i, s) + '</div>' : plainName)
         : rowNameInputHtml(item, "otherField", data + ' data-key="name"', "other", i, s);
       const include = checkboxHtml(item.includeItemList, "otherField", data + ' data-key="includeItemList"' + (account || Number(item.sign) === 1 ? ' disabled' : ''));
       return '<tr class="' + (item.excludeCost ? 'costExcluded' : '') + (account ? ' transferRow' : Number(item.sign) === 1 ? ' incomeRow' : '') + '">' +
@@ -15759,8 +15991,7 @@
     }
 
     function getSuggestCategoryForInput(input) {
-      if (!input) return "";
-      const action = input.dataset.action;
+      const action = input?.dataset?.action;
       if (action === "equipField") return "equipment";
       if (action === "accessoryField") return "accessory";
       if (action === "consumableField") return "consumable";
@@ -15814,44 +16045,6 @@
       }
       return results;
     }
-    // With no spelling to match, show a mix of eligible categories. Browsing is
-    // local to this open popup: no draft/price/history writes until a pick.
-    function emptyPurchaseChoices(input, context, frame) {
-      const groups = new Map();
-      if (!context || frame?.inactive) return groups;
-      const type = context === "equipment" && state.equipment[Number(input.dataset.i)]?.type;
-      for (const item of getAllPriceItems()) {
-        if (!String(item.category || "").trim() || !isPriceItemVisible(item)) continue;
-        const info = getPriceCategoryInfo(item.category);
-        if (!categoryMatchesForSuggest(item.category, context) &&
-            !(context === "equipment" && catalogDefaultDestination(item) === "equipment")) continue;
-        if (type === "武器" && info.major !== "武器" || ["非金属鎧","金属鎧","盾"].includes(type) && info.minor !== type) continue;
-        if (context === "accessory" && accessoryFrameMatch(item, frame) === "mismatch" ||
-            context === "consumable" && isMaterialCardCandidate(item)) continue;
-        const group = info.minor || info.major || item.category;
-        if (!groups.has(group)) groups.set(group, []);
-        groups.get(group).push(item);
-      }
-      return groups;
-    }
-    function blankSuggestionPage(groups, selected, page) {
-      const size = 8, lists = selected && groups.has(selected) ? [groups.get(selected)] : [...groups.values()];
-      const count = lists.reduce((sum, list) => sum + list.length, 0);
-      const pages = Math.max(1, Math.ceil(count / size));
-      page = Math.max(0, Math.min(page || 0, pages - 1));
-      const start = page * size, items = [];
-      let active = lists, index = 0;
-      for (let round = 0; active.length && items.length < size; round++) {
-        const next = [];
-        for (const list of active) {
-          if (index++ >= start) items.push(list[round]);
-          if (items.length === size) break;
-          if (round + 1 < list.length) next.push(list);
-        }
-        active = next;
-      }
-      return {items, page, pages};
-    }
     function hideSuggestBox() {
       const box = el("suggestBox");
       if (!box || !box.dataset.targetId && !box._suggestionHtml && !box.firstChild) return;
@@ -15859,7 +16052,6 @@
       box.innerHTML = "";
       delete box._suggestionHtml;
       delete box._anchorRect;
-      delete box._browse;
       delete box.dataset.targetId;
     }
     function positionPriceSuggestions(box, rect) {
@@ -15875,29 +16067,14 @@
       box.style.width = width + "px";
       box._anchorRect = rect;
     }
-    function showSuggestBox(input, browse) {
+    function showSuggestBox(input) {
       const box = el("suggestBox");
       if (!box || !input || input.dataset.suggest !== "price") return;
       const query = input.value;
+      if (!query.trim()) { hideSuggestBox(); return; }
       const context = getSuggestCategoryForInput(input);
       const accessoryFrame = context === "accessory" ? accessoryExtraFrameInfo(state.accessories[Number(input.dataset.i)]) : null;
-      let header = "", suggestions;
-      if (!query.trim()) {
-        const groups = browse?.groups || emptyPurchaseChoices(input, context, accessoryFrame);
-        const selected = browse?.group || "";
-        const {items, page, pages} = blankSuggestionPage(groups, selected, browse?.page);
-        suggestions = items;
-        box._browse = {groups, group:selected, page};
-        if (groups.size > 1 || pages > 1) {
-          header = '<div class="suggestBrowse">' + (groups.size > 1 ?
-            '<select data-suggest-group aria-label="候補の種類"><option value="">すべての種類</option>' +
-            [...groups.keys()].map(key => '<option value="' + esc(key) + '"' + (key === selected ? ' selected' : '') + '>' + esc(key) + '</option>').join("") + '</select>' : '') +
-            (pages > 1 ? '<button type="button" data-suggest-page="-1" aria-label="前の候補"' + (page ? '' : ' disabled') + '>前</button><small>' + (page+1) + '/' + pages + '</small><button type="button" data-suggest-page="1" aria-label="次の候補"' + (page+1 < pages ? '' : ' disabled') + '>次</button>' : '') + '</div>';
-        }
-      } else {
-        delete box._browse;
-        suggestions = getPresetSuggestions(query, context, accessoryFrame);
-      }
+      const suggestions = getPresetSuggestions(query, context, accessoryFrame);
       if (!suggestions.length) {
         hideSuggestBox();
         return;
@@ -15907,7 +16084,7 @@
       if (!input.id) input.id = `suggestTarget_${Math.random().toString(36).slice(2)}`;
       box.dataset.targetId = input.id;
       const aliasQuery = compactItemAliasText(query);
-      const html = header + suggestions.map(item => {
+      const html = suggestions.map(item => {
         const aliases = item.aliases || [];
         const matchingAliases = aliasQuery && aliases.length > 2 ? aliases.filter(alias => compactItemAliasText(alias).includes(aliasQuery)) : aliases;
         const visibleAliases = (matchingAliases.length ? matchingAliases : aliases).slice(0, 2);
@@ -15921,7 +16098,7 @@
         </button>`;
       }).join("");
       if (box._suggestionHtml !== html) {
-        // Replacing a focused filter/pager fires blur synchronously. It is not a dismissal.
+        // 候補の再描画中に起きるフォーカス移動では、候補を閉じない。
         box._refreshing = true;
         try { box.innerHTML = html; box._suggestionHtml = html; }
         finally { delete box._refreshing; }
@@ -15943,18 +16120,22 @@
       row.catalogName = item.name; row.catalogCategory = item.category; row.catalogDetails = itemDetails(item);
       return true;
     }
-    function applySuggestionToInput(input, name, price) {
-      const foundQuote = getItemPriceQuote(name);
-      const suggestionQuote = foundQuote.found ? foundQuote : { found: true, price: toNumber(price, 0), source: "dictionary" };
+    function applySuggestionToInput(input, name, price, { catalogItem = null, rowTarget = null } = {}) {
       if (!input) return;
+      const foundQuote = getItemPriceQuote(name);
+      const suggestionQuote = catalogItem ? { found: true, price: toNumber(price, 0), source: "dictionary",
+        requiresPriceConfirmation: itemNeedsPriceConfirmation(catalogItem) || !String(price ?? "").trim() || !Number.isFinite(Number(price)) || Number(price) < 0 } :
+        foundQuote.found ? foundQuote : { found: true, price: toNumber(price, 0), source: "dictionary" };
       if (input.dataset.action === "consumableField" && isMaterialCardCandidate(name)) {
         hideSuggestBox(); showToast(MATERIAL_CARD_CONSUMABLE_HINT); return;
       }
+      if (pendingNameInput === input) { clearTimeout(pendingNameInputTimer); pendingNameInput = pendingNameInputTimer = null; }
       input.value = name;
       const action = input.dataset.action;
       const i = Number(input.dataset.i);
       const s = Number(input.dataset.s);
-      const getSelectedItem = () => foundQuote.item?.name === name ? foundQuote.item : getAllPriceItems().find(item => item.name === name);
+      const getSelectedItem = () => catalogItem || (foundQuote.item?.name === name ? foundQuote.item : getAllPriceItems().find(item => item.name === name));
+      const preservePrice = row => isRowPriceProtected(row) || Boolean(rowTarget && (row.priceKnown || Number(row.price || 0) !== 0));
       if (action === "equipField") {
         equipmentRankNameEdits.delete(state.equipment[i]);
         state.equipment[i].name = name;
@@ -15963,7 +16144,7 @@
         inferEquipmentTypeFromSuggestion(state.equipment[i], selectedItem);
         attachEquipmentProfiles(state.equipment[i], selectedItem);
         syncEquipmentProcessRanks(state.equipment[i], true);
-        if (!isRowPriceProtected(state.equipment[i])) applyPriceQuoteToRow(state.equipment[i], suggestionQuote);
+        if (!preservePrice(state.equipment[i])) applyPriceQuoteToRow(state.equipment[i], suggestionQuote);
       } else if (action === "accessoryField") {
         detachAccessoryPurchaseForName(state.accessories[i], name);
         if (state.accessories[i].name !== name) delete state.accessories[i].overviewCleared;
@@ -15971,21 +16152,33 @@
         state.accessories[i].exportName = name;
         const selectedItem = getSelectedItem();
         if (selectedItem) { state.accessories[i].catalogName = name; state.accessories[i].catalogCategory = selectedItem.category; state.accessories[i].catalogDetails = itemDetails(selectedItem); }
-        if (!isRowPriceProtected(state.accessories[i])) applyPriceQuoteToRow(state.accessories[i], suggestionQuote);
+        if (!preservePrice(state.accessories[i])) applyPriceQuoteToRow(state.accessories[i], suggestionQuote);
         clearUntouchedAccessoryDraft(state.accessories[i]);
         syncAccessoryExtraSlots(state.accessories[i]);
-      } else if (action === "consumableField") {
-        state.consumables[i].name = name;
-        if (!isRowPriceProtected(state.consumables[i])) applyPriceQuoteToRow(state.consumables[i], suggestionQuote);
-      } else if (action === "otherField") {
-        const row = state.otherSections[s].items[i];
+      } else if (action === "consumableField" || action === "otherField") {
+        const kind = getSuggestCategoryForInput(input), section = kind === "other" ? state.otherSections[s] : null;
+        const row = kind === "other" ? section.items[i] : state.consumables[i];
         row.name = name;
-        if (isNewOtherPurchase(row)) updateNewOtherPurchaseQuote(row, suggestionQuote);
-        else if (!isRowPriceProtected(row)) applyPriceQuoteToRow(row, suggestionQuote);
+        if (!preservePrice(row)) {
+          if (isNewOtherPurchase(row)) updateNewOtherPurchaseQuote(row, suggestionQuote);
+          else applyPriceQuoteToRow(row, suggestionQuote);
+        }
+        if (!row.isTransaction) commitRowItemName(row, input);
+        if (catalogItem) { row.catalogName = name; row.catalogCategory = catalogItem.category; row.catalogDetails = itemDetails(catalogItem); }
+        const restock = input.closest("tr")?.querySelector('[data-action="restockConsumable"]');
+        if (restock) restock.hidden = false;
+        updateRowDictionaryTrigger(input);
+        syncVisibleRowPrice(input, row);
+        appendPurchaseTail(input, row, kind, section);
+        hideSuggestBox();
+        focusConfirmedPurchaseName(input);
+        generateOutputs();
+        return;
       }
       hideSuggestBox();
       renderAll();
       generateOutputs();
+      if (rowTarget) focusConfirmedPurchaseName(rowDictionaryInput(rowTarget));
     }
 
     function commitRowItemName(row, target) {
@@ -16045,6 +16238,8 @@
       const key = target.dataset.key;
       const value = target.type === "checkbox" ? target.checked : target.value;
       const numeric = target.type === "number";
+      const purchaseRow = action === "consumableField" ? state.consumables[i] : action === "otherField" ? state.otherSections[s]?.items[i] : null;
+      if (purchaseRow && key !== "name") autoPurchaseTails.delete(purchaseRow);
       if (action === "otherShowDirections") {
         const section = state.otherSections[s];
         if (section) {
@@ -16094,6 +16289,7 @@
             if (isCardLedgerRow(row)) el("cardPurchaseHistory").open = true;
             else state.otherSections[s].open = true;
           }
+          if (key === "name" && commit && !moved) appendPurchaseTail(target, row, "other", state.otherSections[s]);
           if (key === "sign" || moved) { renderCardTable(); renderOtherSections(); }
           generateOutputs(); return; // 個別取引の価格・摘要を共通辞書へ登録しない
         }
@@ -16401,6 +16597,7 @@
           commitRowItemName(state.consumables[i], target);
           // 手入力や過去の行は消去・振替・費用除外しない。専用欄への案内だけを行う。
           if (isMaterialCardCandidate(state.consumables[i].name)) showToast(MATERIAL_CARD_CONSUMABLE_HINT);
+          appendPurchaseTail(target, state.consumables[i], "consumable");
         }
       }
       if (action === "cardRank") {
@@ -16430,6 +16627,7 @@
         }
         if (key === "name" && commit) {
           commitRowItemName(state.otherSections[s].items[i], target);
+          appendPurchaseTail(target, state.otherSections[s].items[i], "other", state.otherSections[s]);
         }
       }
       if (action === "otherMemoOutput") {
@@ -16441,7 +16639,19 @@
     }
 
     const composingNameInputs = new WeakSet();
+    function updateRowDictionaryTrigger(input) {
+      const trigger = input.closest?.(".dictionaryName")?.querySelector(".rowDictionaryFind");
+      if (trigger) trigger.hidden = Boolean(input.value.trim());
+    }
     let pendingNameInput = null, pendingNameInputTimer = null, pendingNameInputUpdate = false;
+    function focusConfirmedPurchaseName(target) {
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      // 選択のために戻したフォーカスでは、確定した品の補完を開き直さない。
+      if (pendingNameInput === target && !pendingNameInputUpdate) {
+        clearTimeout(pendingNameInputTimer); pendingNameInput = pendingNameInputTimer = null;
+      }
+    }
     function flushPendingNameInput({ commit = false, suggest = false } = {}) {
       const target = pendingNameInput;
       const update = pendingNameInputUpdate;
@@ -16470,6 +16680,8 @@
     document.addEventListener("input", e => {
       if (e.target && e.target.dataset && e.target.dataset.action) {
         if (e.target.dataset.suggest === "price") {
+          updateRowDictionaryTrigger(e.target);
+          if (!e.target.value.trim()) hideSuggestBox();
           if (!e.isComposing && !composingNameInputs.has(e.target)) scheduleNameInput(e.target);
           return;
         }
@@ -16483,6 +16695,7 @@
           if (pendingNameInput === e.target) { clearTimeout(pendingNameInputTimer); pendingNameInput = null; }
         }
         handleField(e.target, true);
+        if (e.target.dataset.suggest === "price") updateRowDictionaryTrigger(e.target);
       }
     });
     document.addEventListener("focusin", e => {
@@ -16493,19 +16706,6 @@
       if (e.target?.dataset.suggest === "price") {
         if (!composingNameInputs.has(e.target)) scheduleNameInput(e.target, { update: false });
       }
-    });
-    function changeSuggestionPage(control) {
-      const box = el("suggestBox"), input = document.getElementById(box.dataset.targetId);
-      if (!input || input.value.trim() || !box._browse) return;
-      const isGroup = control.hasAttribute("data-suggest-group");
-      const {groups, group, page} = box._browse;
-      showSuggestBox(input, {groups, group:isGroup ? control.value : group, page:isGroup ? 0 : page + Number(control.dataset.suggestPage)});
-      box.scrollTop = 0;
-      const restored = box.querySelector(isGroup ? "[data-suggest-group]" : '[data-suggest-page="' + control.dataset.suggestPage + '"]:not(:disabled)');
-      (restored || box.querySelector(".suggestItem"))?.focus({preventScroll:true});
-    }
-    el("suggestBox").addEventListener("change", e => {
-      if (e.target.matches("[data-suggest-group]")) changeSuggestionPage(e.target);
     });
     document.addEventListener("focusout", e => {
       const box = el("suggestBox");
@@ -16531,11 +16731,11 @@
         const input = document.getElementById(box.dataset.targetId);
         // 関係ない表・候補自身のスクロールでは、固定表示中の候補を閉じない。
         if (!input?.isConnected) hideSuggestBox();
-        else if (pageScroll) {
+        else if (pageScroll || target?.contains?.(input)) {
           const rect = input.getBoundingClientRect(), old = box._anchorRect;
-          // 単価の注意が増えるとscrollYだけが変わることがある。入力欄が同じ位置なら閉じない。
+          // 入力後に届く表の横スクロール通知も、候補を開いた時点から欄が動いていなければ閉じない。
           if (!old || document.activeElement !== input || Math.abs(old.top-rect.top)>1 || Math.abs(old.left-rect.left)>1) hideSuggestBox();
-        } else if (target?.contains?.(input)) hideSuggestBox();
+        }
       }
       // 表やモーダル内部のスクロールでは、合計・ヘッダーの画面上の位置は変わらない。
       if (pageScroll) scheduleFloatingRemainingVisibility();
@@ -16855,8 +17055,6 @@
       if (e.button === 0 && e.target.closest?.(".suggestItem")) e.preventDefault();
     });
     document.addEventListener("click", async e => {
-      if (e.target.matches("[data-suggest-page]")) { changeSuggestionPage(e.target); return; }
-      if (e.target.dataset.suggest === "price" && !e.target.value.trim() && !pendingNameInput && !el("suggestBox").dataset.targetId && !composingNameInputs.has(e.target)) showSuggestBox(e.target);
       const suggestion = e.target.closest(".suggestItem");
       if (suggestion) {
         applySuggestionElement(suggestion);
@@ -16886,6 +17084,7 @@
       }
       if (action === "downloadCsvGuide") { downloadCsvAuthoringGuide(); return; }
       if (action === "openCatalog") { openCatalog(t.dataset.context); return; }
+      if (action === "findRowInDictionary") { openRowDictionary(t); return; }
       if (action === "openOtherSectionCatalog") {
         const section = state.otherSections[s];
         if (canAddDictionaryToOtherSection(section)) openCatalog("", section);
@@ -16993,8 +17192,13 @@
       if (action === "removeConsumable" && !await deleteEditableRow(() => state.consumables, i, "消耗品")) return;
       if (action === "removeCard" && !await deleteEditableRow(() => state.cards, i, "カード")) return;
       if (action === "addOtherItem") {
-        state.otherSections[s].open = true;
-        state.otherSections[s].items.push({ name: "", price: 0, count: 1, sign: -1, isTransaction: Boolean(state.otherSections[s].ledger), includeItemList: false, excludeCost: false, note: "" });
+        const section = state.otherSections[s], tail = section.items.at(-1);
+        if (untouchedAutoPurchaseTail(tail)) {
+          rowDictionaryInput({ kind: "other", row: tail, section })?.focus();
+          return;
+        }
+        section.open = true;
+        section.items.push(blankOtherPurchase(section));
       }
       if (action === "removeOtherItem" && !await deleteEditableRow(() => state.otherSections[s]?.items, i, "アイテム")) return;
       if (action === "addOtherSection") {
@@ -17019,7 +17223,12 @@
     el("expandHistoryBtn").addEventListener("click", () => setHistorySectionsOpen(true));
     el("collapseHistoryBtn").addEventListener("click", () => setHistorySectionsOpen(false));
     el("addAccessoryBtn").addEventListener("click", () => { state.accessories.push(blankAccessory("他")); renderAll(); generateOutputs(); });
-    el("addConsumableBtn").addEventListener("click", () => { const row = blankConsumable(); if (state.ledgerMode || state.consumables.some(isStockOnlyRow)) { markStockOnly(row, ""); row.count = 0; } state.consumables.push(row); renderAll(); generateOutputs(); });
+    el("addConsumableBtn").addEventListener("click", () => {
+      const stock = state.ledgerMode || state.consumables.some(isStockOnlyRow), tail = state.consumables.at(-1);
+      if (!stock && untouchedAutoPurchaseTail(tail)) { rowDictionaryInput({ kind: "consumable", row: tail })?.focus(); return; }
+      const row = blankConsumable(); if (stock) { markStockOnly(row, ""); row.count = 0; }
+      state.consumables.push(row); renderAll(); generateOutputs();
+    });
     el("addCardBtn").addEventListener("click", () => { const row = blankCard(); if (state.ledgerMode || state.cards.some(isStockOnlyRow)) { markStockOnly(row, "", row.includeItemList); row.count = 0; } state.cards.push(row); renderAll(); generateOutputs(); });
     el("openStockTargets").addEventListener("click", openStockTargets);
     el("closeStockTargets").addEventListener("click", closeStockTargets);
@@ -17474,6 +17683,11 @@
         const first = choices.querySelector(".suggestItem");
         if (first) { e.preventDefault(); first.focus({preventScroll:true}); }
         return;
+      }
+      if (e.key === "Enter" && getSuggestCategoryForInput(e.target) && e.target.dataset.suggest === "price" && e.target.value.trim()) {
+        e.preventDefault();
+        if (pendingNameInput === e.target) { clearTimeout(pendingNameInputTimer); pendingNameInput = pendingNameInputTimer = null; }
+        handleField(e.target, true); updateRowDictionaryTrigger(e.target); hideSuggestBox(); return;
       }
       if (anchor && choices.contains(e.target) && e.key === "Escape") {
         anchor.focus({preventScroll:true}); flushPendingNameInput(); hideSuggestBox(); e.preventDefault(); return;
@@ -19725,15 +19939,35 @@ function markedMPReduction(item, context, targets, namedUses, uses, notes) {
   return reason ? 0 : rule.amount;
 }
 
-function additionalMPCost(cost, item, context, targets, namedUses, uses, notes) {
+function mpDiscountAmount(value) {
+  return typeof value === 'number' || typeof value === 'string'
+    ? Math.min(999, wholeNumber(value) ?? 0) : 0;
+}
+
+function normalizeDeclarationMPDiscount(amounts, legacyScope) {
+  if (amounts && typeof amounts === 'object' && !Array.isArray(amounts)) {
+    return { all: mpDiscountAmount(amounts.all), magic: mpDiscountAmount(amounts.magic) };
+  }
+  return { all: Number(legacyScope === 'all'), magic: Number(legacyScope === 'magic') };
+}
+
+function additionalMPCost(cost, row, item, context, targets, namedUses, uses, notes) {
   if (!(cost > 0) || notes.some(note => normalize(note) === '軽減不可')) return cost;
-  const scope = context.mpDiscountScope;
-  const manual = scope === 'all' || scope === 'magic' && item.kind === '魔法';
-  if (manual) {
-    notes.push(scope === 'all' ? 'すべてのMP消費−1' : '魔法だけ−1');
+  const { all, magic } = normalizeDeclarationMPDiscount(context.mpDiscountAmounts, context.mpDiscountScope);
+  const rawOverride = row.mpDiscountOverride;
+  const override = typeof rawOverride === 'number' || typeof rawOverride === 'string' ? wholeNumber(rawOverride) : null;
+  let manual;
+  if (override != null) {
+    manual = mpDiscountAmount(override);
+    notes.push(`この行の手動軽減${manual ? `−${manual}` : 'なし（0）'}`);
+  } else {
+    const extra = item.kind === '魔法' ? magic : 0;
+    manual = all + extra;
+    if (all) notes.push(`すべてのMP消費−${all}`);
+    if (extra) notes.push(`魔法だけ−${extra}`);
   }
   const marked = markedMPReduction(item, context, targets, namedUses, uses, notes);
-  return Math.max(1, cost - Number(manual) - marked);
+  return Math.max(1, cost - manual - marked);
 }
 
 function expansion(row, item, targets, parts, context) {
@@ -19878,7 +20112,7 @@ function evaluateRow(row, item, context = {}) {
       const host = magic ? context.spellCost?.({ row, item, baseMP }) : undefined;
       const adjusted = host === undefined ? standardMPCost(baseMP, item, context) : host;
       if (Array.isArray(adjusted?.notes)) notes.push(...adjusted.notes);
-      const cost = additionalMPCost(wholeNumber(adjusted?.mp ?? adjusted), item, context, targets, coveredUses, uses, notes);
+      const cost = additionalMPCost(wholeNumber(adjusted?.mp ?? adjusted), row, item, context, targets, coveredUses, uses, notes);
       mp = cost != null && !issues.length && Number.isSafeInteger(cost * multiplier) ? cost * multiplier : null;
       if (mp != null) mpUnit = cost;
       if (mp == null) unresolved.push('消費MPが未確定です。');
@@ -19894,7 +20128,7 @@ function evaluateRow(row, item, context = {}) {
   }
   const hpFormula = [hp ? String(hp) : '', ...dice.map(formatDice)].filter(Boolean).join('＋');
   const buffTargets = parts.mode === 'single' && parts.hasKnown ? parts.targets.map(target => target.label) : targets;
-  return { targets, uses, multiplier, mp, mpUnit, hp, dice, hpFormula, buffs: buffsFor(row, item, buffTargets, context),
+  return { targets, uses, multiplier, baseMP, mp, mpUnit, hp, dice, hpFormula, buffs: buffsFor(row, item, buffTargets, context),
     notes, issues, unresolved, publicMP: magic && (row.showMP ?? context.showMP) ? mp : null, targetPartDetails: parts };
 }
 
@@ -19947,7 +20181,7 @@ function formatPrivateSummary(result, missingRows = 0) {
   return lines.join('\n');
 }
 
-return {declarationFeatUsesMagic, declarationLimitNotice, fixedSpellTarget, splitTargets, usesParts, repeatableHpAction, spellNumberRules, partTargetMode, targetPartDetails, actionCountLabel, formatMPCharge, potionRecoveryDetails, standardMPCost, getGodRank, rememberGodRank, evaluateRow, summarizeEvaluations, summarize, formatIndependentHPRoll, formatPrivateSummary};
+return {declarationFeatUsesMagic, declarationLimitNotice, fixedSpellTarget, splitTargets, usesParts, repeatableHpAction, spellNumberRules, partTargetMode, targetPartDetails, actionCountLabel, formatMPCharge, potionRecoveryDetails, standardMPCost, normalizeDeclarationMPDiscount, getGodRank, rememberGodRank, evaluateRow, summarizeEvaluations, summarize, formatIndependentHPRoll, formatPrivateSummary};
 })();
 const SessionSpellRolls = (() => {
 const RULE_SYMBOLS = {"part": {"label": "能力の部位"}, "passive": {"label": "常時"}, "main": {"label": "主動作"}, "auxiliary": {"label": "補助動作"}, "preparation": {"label": "戦闘準備"}, "declaration": {"label": "宣言"}, "vagrant": {"label": "放浪者"}, "Sor": {"label": "真語魔法"}, "Con": {"label": "操霊魔法"}, "Wiz": {"label": "深智魔法"}, "Pri": {"label": "神聖魔法"}, "Mag": {"label": "魔動機術"}, "Fai": {"label": "妖精魔法"}, "Dru": {"label": "森羅魔法"}, "Dem": {"label": "召異魔法"}, "Aby": {"label": "奈落魔法"}, "Bib": {"label": "秘奥魔法"}, "Enh": {"label": "練技"}, "Alch": {"label": "賦術"}, "Song": {"label": "呪歌"}, "Finale": {"label": "終律"}, "Rider": {"label": "騎芸"}, "Geo": {"label": "相域"}, "Command": {"label": "鼓咆"}, "Tactic": {"label": "陣率"}, "Dark": {"label": "操気"}};
@@ -20770,7 +21004,7 @@ const declarationCatalog = () => [];
 const loadDeclarationSpells = async () => [];
 const {dismissSuccess, showSuccess} = SessionNotifications;
 const RULE_SYMBOLS = {"part": {"label": "能力の部位"}, "passive": {"label": "常時"}, "main": {"label": "主動作"}, "auxiliary": {"label": "補助動作"}, "preparation": {"label": "戦闘準備"}, "declaration": {"label": "宣言"}, "vagrant": {"label": "放浪者"}, "Sor": {"label": "真語魔法"}, "Con": {"label": "操霊魔法"}, "Wiz": {"label": "深智魔法"}, "Pri": {"label": "神聖魔法"}, "Mag": {"label": "魔動機術"}, "Fai": {"label": "妖精魔法"}, "Dru": {"label": "森羅魔法"}, "Dem": {"label": "召異魔法"}, "Aby": {"label": "奈落魔法"}, "Bib": {"label": "秘奥魔法"}, "Enh": {"label": "練技"}, "Alch": {"label": "賦術"}, "Song": {"label": "呪歌"}, "Finale": {"label": "終律"}, "Rider": {"label": "騎芸"}, "Geo": {"label": "相域"}, "Command": {"label": "鼓咆"}, "Tactic": {"label": "陣率"}, "Dark": {"label": "操気"}};
-const {actionCountLabel, spellNumberRules, evaluateRow, fixedSpellTarget, formatMPCharge, repeatableHpAction, summarizeEvaluations, formatPrivateSummary, formatIndependentHPRoll, potionRecoveryDetails, getGodRank, rememberGodRank, declarationLimitNotice, declarationFeatUsesMagic} = SessionResources;
+const {actionCountLabel, spellNumberRules, evaluateRow, fixedSpellTarget, formatMPCharge, repeatableHpAction, summarizeEvaluations, formatPrivateSummary, formatIndependentHPRoll, potionRecoveryDetails, getGodRank, rememberGodRank, declarationLimitNotice, declarationFeatUsesMagic, normalizeDeclarationMPDiscount} = SessionResources;
 const {sheetSpellPower, damageRollCommands, eligibleFullPower, eligiblePhysicalTechnique, eligibleKillerAttack, eligibleCounterstrike, physicalRollWeapon, psychokinesisWeapons, spellRollUsesPawn, spellRollUsesPreset, gunRollWeapons, temporaryRollSkills} = SessionSpellRolls;
 
 const TIMINGS = {
@@ -20783,10 +21017,10 @@ const TIMINGS = {
 };
 const STORAGE = 'sw25-declaration-presets-v1';
 const SAVED_TARGETS = 'sw25-declaration-saved-targets-v1:';
+const MP_DEFAULTS = 'sw25-declaration-manual-mp-v1:';
 const oneLine = value => String(value ?? '').replace(/\s+/g, ' ').trim();
 const declarationLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/gu, ' ').trim();
 const pcKey = pc => String(pc.source || pc.id || pc.name);
-const newDraft = () => ({ rows: [] });
 const basicCardNeed = (cards, color) => typeof cards.count === 'number' ? cards.count : cards.count?.[color];
 const HISTORY_LIMIT = 20;
 const rosterNames = value => value.split(/[\s、,，]+/u).filter(Boolean);
@@ -20898,8 +21132,20 @@ function manualTarget(row, item, resolved) {
   return item.omitTarget || !(resolved.selfOnly ?? item.selfOnly) ? declarationLine(row.target) : '';
 }
 
+function manualMP(draft) {
+  return normalizeDeclarationMPDiscount(draft.mpDiscountAmounts, draft.mpDiscountScope);
+}
+function sameManualMP(a, b) { return a.all === b.all && a.magic === b.magic; }
+function manualMPCaption({all, magic}) {
+  return all && magic ? '魔法−' + (all + magic) + '・ほか−' + all
+    : all ? 'すべて−' + all : magic ? '魔法−' + magic : 'なし';
+}
 function mpOptions(draft) {
-  return { ...(['magic', 'all'].includes(draft.mpDiscountScope) ? { mpDiscountScope: draft.mpDiscountScope } : {}),
+  const { all, magic } = manualMP(draft);
+  // Equivalent older and newer snapshots have the same history signature.
+  const saved = all === 1 && !magic ? {mpDiscountScope:'all'} : magic === 1 && !all ? {mpDiscountScope:'magic'}
+    : all || magic ? {mpDiscountAmounts:{all, magic}} : {};
+  return { ...saved,
     ...(draft.annaContinues === true ? { annaContinues: true } : {}) };
 }
 
@@ -20982,13 +21228,18 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   const presets = new Map();
   const openRowSettings = new WeakSet();
   const compact = adapters.compactWorkbench === true;
+  const personalMP = compact && adapters.characterMPDefaults === true;
   let quickRow, mpTotal, previewSize, previewObserver, fullPreview = false;
   let selected, pc, session, draft, catalog = new Map();
   let learnedMarkedRule;
   const markedRuleFor = rows => learnedMarkedRule || rows?.map(row => catalog.get(row.id)?.markedReduction).find(Boolean);
   let spells = [], spellsState = 'idle', selectedPreset = '', copying = false;
   let titlebar, candidates, selection, selectedHeading, moveStatus, presetArea, output, status, candidateStatus, presetStatus, validation, copyButton;
+  const selectedCards = new Map();
+  let selectedUnits = [], attackPicking;
   let candidateQuery = '', targetNames = '', savedTargets = [], encounterKey = '';
+  let showCandidateEffects = false;
+  let clearCandidateEffect;
   let manualItems = [], manualOpen = false, manualQuery = '';
   const textAbilityId = 'manual:text';
   const retained = () => Array.isArray(session.manualChoices) ? session.manualChoices : [];
@@ -20998,7 +21249,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   let registeredBodies = new Map();
   let selectedTools, historyPanel;
   let openTargets;
-  let mpScope, sealBox, sealList, continued, sealOverrides = new Map();
+  let mpScope, mpEditor, sealBox, sealList, continued, sealOverrides = new Map();
+  let mpStandard = {all:0, magic:0};
   let newButton, showMP, privateOutput, hpOutput, hpCopy, historyPicker, historyLoad;
   const spellRollCards = new Map();
   const selectedShotBullets = new WeakMap();
@@ -21058,7 +21310,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       casterName: pc.name, casterFeats: pc.feats, showMP: draft.showMP === true,
       ...adapters.resourceContext?.(context),
       temporaryNumberExpansion,
-      mpDiscountScope: draft.mpDiscountScope, ...(item.kind === '魔法' ? markedReductionContext(row) : {}),
+      mpDiscountScope: draft.mpDiscountScope, mpDiscountAmounts: personalMP ? draft.mpDiscountAmounts : undefined,
+      ...(item.kind === '魔法' ? markedReductionContext(row) : {}),
     });
     const performance = item.performance;
     const count = temporaryNumberExpansion && actionCountLabel(effectiveItem, row.timing) === '対象数' ? resource.uses : row.count;
@@ -21175,6 +21428,21 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (!members.length || members.length !== chosen.size || !members.every(name => chosen.has(memberKey(name)))) return '';
     return all ? '全員' : group.name;
   }
+  function readMPStandard() {
+    try {
+      const stored = JSON.parse(view.localStorage.getItem(MP_DEFAULTS + selected));
+      if (stored?.version === 1) return normalizeDeclarationMPDiscount(stored.amounts);
+    } catch { /* Session-only changes remain usable if storage is unavailable. */ }
+    return {all:0, magic:0};
+  }
+  function setManualMP(amounts) {
+    draft.mpDiscountAmounts = normalizeDeclarationMPDiscount(amounts);
+    delete draft.mpDiscountScope;
+    delete draft.followMPStandard;
+  }
+  function newDraft() {
+    return personalMP ? {rows:[], followMPStandard:true} : {rows:[]};
+  }
   function restoreSession(key) {
     try {
       const saved = JSON.parse(view.sessionStorage.getItem(draftPrefix + key));
@@ -21249,6 +21517,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     manualOpen = false;
     manualQuery = '';
     draft = session[session.prep ? 'prepDraft' : 'turnDraft'];
+    if (personalMP) {
+      mpStandard = readMPStandard();
+      // A not-yet-used preparation/turn follows the current default. An existing
+      // draft (including an explicit zero and legacy drafts) keeps its own snapshot.
+      if (draft.followMPStandard && !draft.rows.length) draft.mpDiscountAmounts = {...mpStandard};
+    }
     selectedPreset = '';
     candidateQuery = '';
   }
@@ -21272,14 +21546,16 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (!entry || (draft.rows.length && !view.confirm('現在の下書きを、選んだ宣言で置き換えますか？'))) return;
     draft.rows = reusableRows(entry.rows);
     draft.showMP = entry.showMP === true;
-    draft.mpDiscountScope = entry.mpDiscountScope;
+    if (personalMP) setManualMP(manualMP(entry));
+    else draft.mpDiscountScope = entry.mpDiscountScope;
     draft.annaContinues = entry.annaContinues === true;
     drawSelection();
     refreshOutput();
     tell('選んだ宣言を下書きに読み込みました。');
   }
   function clearDraft() {
-    if (!draft.rows.length) return;
+    const hadRows = draft.rows.length > 0;
+    if (!hadRows && (!personalMP || sameManualMP(manualMP(draft), mpStandard))) return;
     session.history[activeMode()] = archiveDeclaration(session.history[activeMode()], draft.rows, undefined, draft.showMP === true, draft);
     session[session.prep ? 'prepDraft' : 'turnDraft'] = newDraft();
     setDraft();
@@ -21288,7 +21564,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     drawCandidates();
     drawSelection();
     refreshOutput();
-    tell('新しい宣言を始めました。前の宣言は履歴から読み込めます。');
+    tell(hadRows ? '新しい宣言を始めました。前の宣言は履歴から読み込めます。' : 'MP軽減をこのキャラの標準に戻しました。');
     (candidates.querySelector('.dc-candidate-group:not([hidden]) button:not([hidden])') || historyPicker).focus();
   }
   function switchMode(prepare) {
@@ -21376,13 +21652,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     clearFeedback();
     drawSelection();
     refreshOutput();
-    if (item.potionMasterUse && item.custom) selection.lastElementChild?.querySelector('.dc-potion-name')?.focus();
+    if (item.potionMasterUse && item.custom) selectedCards.get(row)?.querySelector('.dc-potion-name')?.focus();
     return true;
   }
   function attackBindings() {
     const attacks = new Map(), choices = new Map(), links = new Map(), attached = new Map();
     const keys = new Set(draft.rows.flatMap(row => [row.actionKey, row.attackKey]).filter(Boolean));
-    for (const [index, row] of draft.rows.entries()) {
+    for (const row of draft.rows) {
       const item = catalog.get(row.id);
       const weapon = row.timing === 'main' && physicalRollWeapon(pc, item);
       if (!weapon) continue;
@@ -21390,32 +21666,40 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         do { row.actionKey = 'attack-' + ++nextAttackId; } while (keys.has(row.actionKey));
         keys.add(row.actionKey);
       }
-      attacks.set(row.actionKey, { row, weapon, caption: `${index + 1}行目・${item.displayName || item.name}` });
+      attacks.set(row.actionKey, { row, weapon, name: item.displayName || item.name });
     }
     // Explicit choices take precedence so an automatic match cannot displace one.
     const feats = draft.rows.filter(row => attackFeat(row, catalog.get(row.id)));
     const family = row => featureFamily(featName(catalog.get(row.id)));
     const compatible = (feat, target) => target && featFitsWeapon(catalog.get(feat.id), target.weapon);
-    for (const feat of feats) {
+    const pending = compact && spellsState !== 'loaded' && draft.rows.some(row => !catalog.has(row.id));
+    for (const feat of pending ? [] : feats) {
       if (feat.attackKey && !compatible(feat, attacks.get(feat.attackKey))) feat.attackKey = '';
     }
     for (const feat of [...feats.filter(row => row.attackKey), ...feats.filter(row => row.attackKey === undefined)]) {
       const candidates = [...attacks].filter(([, target]) => compatible(feat, target));
-      const key = feat.attackKey || (candidates.length === 1 && catalog.get(feat.id)?.kind !== '秘伝' ? candidates[0][0] : '');
-      const attack = attacks.get(key)?.row;
-      if (!attack) continue;
+      const key = feat.attackKey || (!pending && candidates.length === 1 && catalog.get(feat.id)?.kind !== '秘伝' ? candidates[0][0] : '');
+      const target = attacks.get(key);
+      if (!compatible(feat, target)) continue;
+      const attack = target.row;
       const current = links.get(attack) || [];
       if (current.some(other => family(other) === family(feat))) continue;
       current.push(feat);
       links.set(attack, current);
       attached.set(feat, key);
+      // A sole compatible target is a real selection, not an inference to redo when another attack is added.
+      if (compact) feat.attackKey = key;
     }
     for (const linked of links.values()) linked.sort((a, b) => draft.rows.indexOf(a) - draft.rows.indexOf(b));
     for (const feat of feats) choices.set(feat, [...attacks].filter(([, target]) => compatible(feat, target) &&
       !(links.get(target.row) || []).some(other => other !== feat && family(other) === family(feat))));
-    return { attacks, choices, links, attached };
+    const positions = new Map((compact ? orderedAttackDeclarations(draft.rows, links) : draft.rows).map((row, index) => [row, index]));
+    for (const attack of attacks.values()) {
+      attack.caption = `${positions.get(attack.row) + 1}行目・${attack.name}${compact && attack.row.target ? ' → ' + oneLine(attack.row.target) : ''}`;
+    }
+    return { attacks, choices, links, attached, positions };
   }
-  function numberSpellBindings() {
+  function numberSpellBindings(positions) {
     const feats = draft.rows.filter(row => temporaryNumberFeat(row, catalog.get(row.id)));
     const eligible = [];
     const links = new Map(), choices = new Map();
@@ -21433,7 +21717,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         reserved.add(row.actionKey);
       }
       used.add(row.actionKey);
-      eligible.push([row.actionKey, { row, caption: `${index + 1}行目・${item.displayName || item.name}` }]);
+      eligible.push([row.actionKey, { row, caption: `${(positions?.get(row) ?? index) + 1}行目・${item.displayName || item.name}` }]);
     }
     // Keep a deleted target's reference so it cannot move to a different spell.
     const pending = spellsState !== 'loaded' && draft.rows.some(row => !catalog.has(row.id));
@@ -21530,7 +21814,141 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     search();
     return panel;
   }
+  function candidateEffectPreview(list) {
+    const headingId = `${root.id}-effect-title`;
+    const descriptionId = `${root.id}-effect-summary`;
+    const tip = element('div', undefined, 'dc-effect-float');
+    tip.hidden = true;
+    tip.setAttribute('aria-hidden', 'true'); // The option has the same description while the switch is on.
+    const tipTitle = element('strong'), tipText = element('p');
+    tip.append(tipTitle, tipText);
+    const dialog = element('dialog', undefined, 'dc-effect-dialog');
+    dialog.setAttribute('aria-labelledby', headingId);
+    dialog.setAttribute('aria-describedby', descriptionId);
+    const title = element('strong'), description = element('p');
+    title.id = headingId;
+    description.id = descriptionId;
+    let pendingAdd;
+    const close = button('閉じる', () => dialog.close(), 'quiet');
+    close.autofocus = true;
+    const add = button('追加', () => {
+      const commit = pendingAdd;
+      dialog.close();
+      commit?.();
+    });
+    const actions = element('div', undefined, 'dc-effect-actions');
+    actions.append(close, add);
+    dialog.append(title, description, actions);
+    dialog.addEventListener('close', () => { if (!dialog.open) pendingAdd = undefined; });
+    let timer, dismissal;
+    function hide() {
+      view.clearTimeout(timer);
+      dismissal?.abort();
+      tip.hidden = true;
+    }
+    function hideAll() {
+      hide();
+      if (dialog.open) dialog.close();
+    }
+    function begin(option, summary, point) {
+      if (!showCandidateEffects) return;
+      hide();
+      dismissal = new view.AbortController();
+      const settings = { capture: true, signal: dismissal.signal };
+      doc.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !event.isComposing) {
+          if (!tip.hidden) event.preventDefault();
+          hide();
+        }
+      }, settings);
+      view.addEventListener('resize', hide, settings);
+      view.addEventListener('scroll', hide, settings);
+      doc.addEventListener('pointerdown', hide, settings);
+      function reveal() {
+        if (!option.getClientRects().length || (point && !option.contains(doc.elementFromPoint(...point)))) { hide(); return; }
+        const rect = option.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > view.innerHeight) { hide(); return; }
+        tipTitle.textContent = option.textContent;
+        tipText.textContent = summary;
+        tip.hidden = false;
+        const listRect = list.getBoundingClientRect();
+        const edge = 8;
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        const anchorY = Math.max(edge, Math.min(rect.top, view.innerHeight - h - edge));
+        // Use the nearest gap on the option's right without hiding another candidate.
+        let near = rect.right + edge;
+        const limit = Math.min(listRect.right, view.innerWidth - edge);
+        if (near + w <= limit) {
+          const neighbours = Array.from(list.querySelectorAll('button'), node => node.getBoundingClientRect())
+            .filter(r => r.width && r.bottom > anchorY && r.top < anchorY + h && r.right >= near - edge)
+            .sort((a, b) => a.left - b.left);
+          for (const r of neighbours) {
+            if (near + w <= r.left - edge) break;
+            near = Math.max(near, r.right + edge);
+          }
+        }
+        const fits = near + w <= limit;
+        const x = fits ? near : Math.min(listRect.right + edge, view.innerWidth - w - edge);
+        const y = fits || x >= listRect.right ? anchorY : (rect.bottom + edge + h < view.innerHeight
+          ? rect.bottom + edge : rect.top - edge - h);
+        tip.style.left = Math.max(edge, x) + 'px';
+        tip.style.top = Math.max(edge, Math.min(y, view.innerHeight - tip.offsetHeight - edge)) + 'px';
+      }
+      if (point) timer = view.setTimeout(reveal, 600);
+      else reveal();
+    }
+    const options = [];
+    const hint = element('p', '効果が登録済みの技は、タップして確認してから追加できます。', 'dc-muted dc-effect-touch-hint');
+    const toggle = button('効果を見る', () => {
+      showCandidateEffects = !showCandidateEffects;
+      hideAll();
+      sync();
+      for (const option of options) option();
+    }, 'quiet dc-effect-toggle');
+    function sync() {
+      toggle.setAttribute('aria-pressed', String(showCandidateEffects));
+      hint.hidden = !showCandidateEffects;
+    }
+    sync();
+    function bind(option, item, extension) {
+      // An extension has its own effect; the base summary must not stand in for it.
+      // Weapon summaries are generated from the sheet, not from the registered pack.
+      const summary = item.kind === '攻撃' || item.manualText ? '' : oneLine(extension ? extension.summary : item.summary);
+      if (!summary) return;
+      const originalTitle = option.getAttribute('title');
+      function syncOption() {
+        if (showCandidateEffects) {
+          option.setAttribute('aria-description', summary);
+          option.removeAttribute('title');
+        } else {
+          option.removeAttribute('aria-description');
+          if (originalTitle !== null) option.title = originalTitle;
+        }
+      }
+      options.push(syncOption);
+      syncOption();
+      option.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') begin(option, summary, [event.clientX, event.clientY]);
+      });
+      option.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hide(); });
+      option.addEventListener('focus', () => { if (option.matches(':focus-visible')) begin(option, summary); });
+      option.addEventListener('blur', hide);
+      option.addEventListener('click', event => {
+        const touch = event.pointerType === 'touch' || event.pointerType === 'pen'
+          || (!event.pointerType && event.detail && view.matchMedia('(pointer: coarse)').matches);
+        if (!showCandidateEffects || !touch || !dialog.showModal) return;
+        event.stopImmediatePropagation();
+        hide();
+        title.textContent = option.textContent;
+        description.textContent = summary;
+        pendingAdd = () => option.click();
+        dialog.showModal();
+      }, true);
+    }
+    return { toggle, hint, tip, dialog, hide, hideAll, bind };
+  }
   function drawCandidates() {
+    clearCandidateEffect?.();
     const active = doc.activeElement;
     const focusId = active?.dataset.dcAbility;
     const focusSearch = active?.classList.contains('dc-search');
@@ -21568,12 +21986,16 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const heading = element('div', undefined, 'dc-preview-head');
     heading.append(element('h3', '使う技'));
     const list = element('div', undefined, 'dc-candidate-list');
+    const effects = compact ? candidateEffectPreview(list) : null;
+    clearCandidateEffect = effects?.hideAll;
+    if (effects) heading.append(effects.toggle);
     const empty = element('p', '使える技がありません。', 'dc-muted');
     const candidateNames = new WeakMap();
     const searchName = value => value.normalize('NFKC').toLowerCase();
     let focusButton;
     let total = 0;
     function filterGroups() {
+      effects?.hide();
       const query = searchName(candidateQuery.trim());
       let visible = 0;
       for (const group of list.children) {
@@ -21596,6 +22018,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         option.dataset.dcAbility = extension?.id || item.id;
         candidateNames.set(option, [option.textContent, ...(item.aliases || [])].map(searchName));
         option.title = [TIMINGS[timing].label, item.condition, ...(extension?.materials || []).map(entry => `${entry.name}×${entry.quantity}`)].filter(Boolean).join('／');
+        effects?.bind(option, item, extension);
         buttons.append(option);
         if (option.dataset.dcAbility === focusId) focusButton = option;
       }
@@ -21614,6 +22037,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         add.setAttribute('aria-label', item.name + 'を宣言に追加');
         add.dataset.dcAbility = item.id;
         candidateNames.set(add, [item.name].map(searchName));
+        effects?.bind(add, item);
         buttons.append(add);
         if (focusId === item.id) focusButton = add;
       }
@@ -21662,6 +22086,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const add = button(label, () => appendAbility(item, saved.timing, undefined, saved.actionName), 'quiet');
         add.dataset.dcAbility = item.id;
         candidateNames.set(add, [label].map(searchName));
+        effects?.bind(add, item);
         const clear = button('×', () => {
           session.manualChoices = retained().filter(other => other !== saved);
           saveSession(); drawCandidates();
@@ -21690,7 +22115,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     filterGroups();
     const drawer = adapters.manualCatalog ? manualDrawer(heading) : null;
-    candidates.replaceChildren(heading, ...(drawer ? [drawer] : []), list, empty, candidateStatus);
+    candidates.replaceChildren(heading, ...(effects ? [effects.hint] : []), ...(drawer ? [drawer] : []), list, empty, candidateStatus,
+      ...(effects ? [effects.tip, effects.dialog] : []));
     list.scrollTop = oldScroll;
     if (spellsState === 'loading') candidates.append(element('p', '魔法候補を読み込み中…', 'dc-muted'));
     if (spellsState === 'failed') candidates.append(element('p', '魔法候補を読み込めませんでした。', 'dc-muted'),
@@ -21698,17 +22124,35 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (focusSearch && search.isConnected) search.focus({ preventScroll: true });
     else focusButton?.focus({ preventScroll: true });
   }
-  function redrawRows(focusIndex, focusKind) {
-    drawSelection();
-    refreshOutput();
-    const row = selection.children[Math.min(focusIndex, selection.children.length - 1)];
+  function focusSelectedRow(selectedRow, focusKind) {
+    const row = selectedCards.get(selectedRow);
     const nextFocus = row?.querySelector(`[data-dc-control="${focusKind}"]:not(:disabled)`)
       || row?.querySelector('button:not(:disabled)')
       || candidates.querySelector('.dc-candidate-group:not([hidden]) button:not([hidden]), .dc-search')
       || titlebar.querySelector('input');
     nextFocus?.focus();
   }
+  function redrawRows(focusIndex, focusKind, preferredRow) {
+    drawSelection();
+    refreshOutput();
+    const rows = compact ? selectedUnits.flatMap(unit => unit.rows) : draft.rows;
+    focusSelectedRow(preferredRow || rows[Math.min(focusIndex, rows.length - 1)], focusKind);
+  }
   function setAttackLink(row, key) {
+    if (compact) {
+      const target = attackBindings().choices.get(row)?.find(([id]) => id === key)?.[1];
+      if (key && !target) return;
+      row.attackKey = key;
+      clearFeedback();
+      drawSelection();
+      refreshOutput();
+      focusSelectedRow(row, 'attack-link');
+      const name = catalog.get(row.id)?.name || '宣言';
+      const destination = target && attackBindings().attacks.get(key);
+      moveStatus.textContent = destination
+        ? `${name}を${destination.caption}に適用しました。` : `${name}を攻撃未指定にしました。`;
+      return;
+    }
     row.attackKey = key;
     redrawRows(draft.rows.indexOf(row), 'attack-link');
   }
@@ -21722,10 +22166,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   }
   function makeHandle(index, name) {
     const handle = element('button', undefined, 'dc-grip');
-    const dots = element('span', undefined, 'dc-grip-dots');
-    dots.setAttribute('aria-hidden', 'true');
-    for (let dot = 0; dot < 4; dot++) dots.append(element('span'));
-    handle.append(dots);
+    handle.append(gripDots());
     handle.type = 'button';
     handle.dataset.dcControl = 'move';
     handle.title = 'ドラッグで並べ替え。キーボードは上下矢印、Home、End';
@@ -21841,6 +22282,242 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     });
     return handle;
   }
+  function gripDots() {
+    const dots = element('span', undefined, 'dc-grip-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    for (let dot = 0; dot < 4; dot++) dots.append(element('span'));
+    return dots;
+  }
+  // The order handle moves a complete list entry. Applying a declaration uses
+  // its own handle and never falls back to reordering on an invalid drop.
+  function compactDragHandle(handle, drag) {
+    handle.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      const callbacks = drag();
+      if (!callbacks) return;
+      const { source, begin, update, end, showGhost = true } = callbacks;
+      const rect = source.getBoundingClientRect();
+      let x = event.clientX, y = event.clientY, dragging = false, ghost, frame;
+      handle.setPointerCapture(event.pointerId);
+      function place() {
+        if (ghost) ghost.style.transform = `translate(${rect.left + x - event.clientX}px, ${rect.top + y - event.clientY}px)`;
+        update(x, y);
+      }
+      function scroll() {
+        if (!handle.isConnected) { finish(false); return; }
+        const edge = 48;
+        const offset = y < edge ? y - edge : Math.max(0, y - (view.innerHeight - edge));
+        if (offset) {
+          view.scrollBy(0, Math.sign(offset) * Math.min(18, Math.ceil(Math.abs(offset) / 3)));
+          place();
+        }
+        frame = view.requestAnimationFrame(scroll);
+      }
+      function move(e) {
+        if (e.pointerId !== event.pointerId) return;
+        x = e.clientX;
+        y = e.clientY;
+        if (!dragging && Math.hypot(x - event.clientX, y - event.clientY) < 5) return;
+        if (!dragging) {
+          dragging = true;
+          if (showGhost) {
+            ghost = element('div', undefined, source.className + ' dc-drag-copy');
+            ghost.replaceChildren(...[...source.children].map(child => child.cloneNode(true)));
+            ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.inert = true;
+            ghost.style.width = rect.width + 'px';
+            root.append(ghost);
+          }
+          begin(rect);
+          frame = view.requestAnimationFrame(scroll);
+        }
+        place();
+      }
+      function finish(commit) {
+        if (frame) view.cancelAnimationFrame(frame);
+        doc.removeEventListener('keydown', cancel);
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', release);
+        handle.removeEventListener('pointercancel', release);
+        handle.removeEventListener('lostpointercapture', release);
+        if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+        if (!dragging) return;
+        // A native click may follow pointerup. Do not open the picker after a drag.
+        handle.addEventListener('click', suppressClick, { capture: true, once: true });
+        view.setTimeout(() => handle.removeEventListener('click', suppressClick, true), 0);
+        ghost?.remove();
+        end(commit);
+      }
+      function suppressClick(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+      function release(e) {
+        if (e.pointerId !== event.pointerId) return;
+        const commit = dragging && e.type === 'pointerup' && source.isConnected;
+        if (commit) {
+          x = e.clientX;
+          y = e.clientY;
+          place();
+        }
+        finish(commit);
+      }
+      function cancel(e) {
+        if (!dragging || e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        finish(false);
+      }
+      doc.addEventListener('keydown', cancel);
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', release);
+      handle.addEventListener('pointercancel', release);
+      handle.addEventListener('lostpointercapture', release);
+    });
+  }
+  function makeCompactOrderHandle(row, index, name) {
+    const handle = element('button', undefined, 'dc-grip');
+    handle.append(gripDots());
+    handle.type = 'button';
+    handle.dataset.dcControl = 'move';
+    handle.title = 'ドラッグで並べ替え。キーボードは上下矢印、Home、End';
+    handle.setAttribute('aria-label', `${index + 1}行目の${name}を並べ替え。攻撃に適用した宣言は一緒に移動します。${handle.title}`);
+    const position = () => selectedUnits.findIndex(unit => unit.rows.at(-1) === row);
+    function move(from, to) {
+      if (from === to || from < 0 || to < 0 || to >= selectedUnits.length) return;
+      const units = [...selectedUnits];
+      units.splice(to, 0, units.splice(from, 1)[0]);
+      draft.rows.splice(0, draft.rows.length, ...units.flatMap(unit => unit.rows));
+      clearFeedback();
+      drawSelection();
+      refreshOutput();
+      focusSelectedRow(row, 'move');
+      const destination = selectedUnits.slice(0, to).reduce((sum, unit) => sum + unit.rows.length, 0) + 1;
+      moveStatus.textContent = `${name}${units[to].rows.length > 1 ? 'と宣言' : ''}を${destination}行目に移動しました。`;
+    }
+    handle.addEventListener('keydown', event => {
+      const from = position();
+      const next = { ArrowUp: from - 1, ArrowDown: from + 1, Home: 0, End: selectedUnits.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      move(from, next);
+    });
+    compactDragHandle(handle, () => {
+      const from = position(), source = selectedUnits[from]?.node;
+      if (!source || selectedUnits.length < 2) return;
+      const others = selectedUnits.map(unit => unit.node).filter(node => node !== source);
+      const guide = element('li', '', 'dc-drop-slot');
+      guide.setAttribute('aria-hidden', 'true');
+      let next = from, inside = true;
+      const midpoint = node => {
+        const r = node.getBoundingClientRect();
+        return r.top + r.height / 2;
+      };
+      return { source, begin(rect) {
+        guide.style.height = rect.height + 'px';
+        source.before(guide);
+        source.classList.add('dc-drag-source');
+      }, update(x, y) {
+        const rect = selection.getBoundingClientRect();
+        inside = x >= rect.left && x <= rect.right && y >= rect.top - 12 && y <= rect.bottom + 12;
+        if (!inside) return;
+        while (next < others.length && y > midpoint(others[next])) others[next++].after(guide);
+        while (next > 0 && y < midpoint(others[next - 1])) others[--next].before(guide);
+      }, end(commit) {
+        guide.remove();
+        source.classList.remove('dc-drag-source');
+        if (commit && inside) move(from, next);
+      } };
+    });
+    return handle;
+  }
+  function makeAttackPicker(row, name, card, initialTargets, attached) {
+    const current = attached || '';
+    const picker = select([], `${name}を適用する攻撃`);
+    picker.className = 'dc-attack-link';
+    picker.id = `${root.id}-attack-link-${draft.rows.indexOf(row) + 1}`;
+    picker.hidden = true;
+    const opener = button(current ? '付け先' : '攻撃未指定', () => {
+      if (!picker.hidden) { close(); return; }
+      attackPicking?.close(false);
+      const bindings = attackBindings();
+      const targets = bindings.choices.get(row) || [];
+      const options = [['', bindings.attached.has(row) ? '適用を外す' : '攻撃を選択'], ...targets.map(([id, attack]) => [id, attack.caption])];
+      picker.replaceChildren(...options.map(([id, label]) => {
+        const option = element('option', label);
+        option.value = id;
+        return option;
+      }));
+      picker.value = bindings.attached.get(row) || '';
+      picker.hidden = false;
+      opener.setAttribute('aria-expanded', 'true');
+      attackPicking = { row, close };
+      updateAttackPickerButtons(targets, bindings.attached.get(row));
+      picker.focus();
+    }, 'quiet dc-bind-attack');
+    if (initialTargets.length) opener.prepend(gripDots());
+    opener.dataset.dcControl = 'attack-link';
+    opener.setAttribute('aria-controls', picker.id);
+    opener.setAttribute('aria-expanded', 'false');
+    opener.disabled = !initialTargets.length;
+    opener.title = opener.disabled ? '適用できる攻撃がありません' : '攻撃へドラッグ、または押して選択';
+    opener.setAttribute('aria-label', `${name}：${current ? '付け先を変更' : opener.textContent}。${opener.title}`);
+    if (!current) opener.dataset.dcUnbound = '';
+    const close = (restoreFocus = true) => {
+      picker.hidden = true;
+      opener.setAttribute('aria-expanded', 'false');
+      attackPicking = undefined;
+      updateAttackPickerButtons([]);
+      if (restoreFocus) opener.focus();
+    };
+    picker.addEventListener('change', () => setAttackLink(row, picker.value));
+    picker.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      close();
+    });
+    compactDragHandle(opener, () => {
+      const bindings = attackBindings();
+      const allowed = new Set((bindings.choices.get(row) || []).map(([id]) => id));
+      const targets = selectedUnits.map(unit => unit.node).filter(node =>
+        node.dataset.dcAttack !== bindings.attached.get(row) && allowed.has(node.dataset.dcAttack));
+      if (!targets.length) return;
+      let over;
+      return { source: card, showGhost: false, begin() {
+        attackPicking?.close(false);
+        card.classList.add('dc-attach-source');
+      }, update(x, y) {
+        over = targets.find(node => {
+          const rect = node.getBoundingClientRect();
+          return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+        });
+        for (const node of targets) {
+          node.classList.toggle('dc-attach-hover', node === over);
+          node.lastElementChild.hidden = node !== over;
+        }
+      }, end(commit) {
+        card.classList.remove('dc-attach-source');
+        for (const node of targets) {
+          node.classList.remove('dc-attach-hover');
+          node.lastElementChild.hidden = true;
+        }
+        if (commit && over) setAttackLink(row, over.dataset.dcAttack);
+      } };
+    });
+    return [opener, picker];
+  }
+  function updateAttackPickerButtons(targets, current) {
+    const allowed = new Map(targets);
+    for (const { key, rows } of selectedUnits) {
+      if (!key) continue;
+      const control = selectedCards.get(rows.at(-1))?.querySelector('.dc-attack-tap');
+      if (!control) continue;
+      const target = key !== current && allowed.get(key);
+      control.hidden = !target;
+      if (target) {
+        control.setAttribute('aria-label', `ここに適用：${target.caption}`);
+        control.title = target.caption;
+      }
+    }
+  }
   function drawRowOptions(card, body, rowTitle, actions, row, item, effective, fixedTarget, index) {
     const rowContext = { doc, pc, item, row, prep: session.prep,
       update: patch => {
@@ -21882,7 +22559,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     } else rowTitle.append(settings);
     const remove = button('削除', () => {
       for (const feat of attackBindings().links.get(row) || []) feat.attackKey = '';
-      draft.rows.splice(index, 1);
+      draft.rows.splice(draft.rows.indexOf(row), 1);
       clearFeedback();
       redrawRows(index, 'settings');
     }, 'quiet dc-remove');
@@ -21902,6 +22579,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (max != null) input.max = max;
       input.value = row[key] ?? '';
       if (key === 'count') input.placeholder = label === '対象数' ? '自動' : '1';
+      if (key === 'mpDiscountOverride') {
+        input.placeholder = '共通';
+        input.title = '空欄は今回の手動軽減を使用。0はこの行の手動軽減なし。';
+      }
       input.addEventListener('input', () => {
         const value = input.value && input.validity.valid ? input.valueAsNumber : undefined;
         if (key === 'count' && label === '対象数' && value != null) {
@@ -21946,6 +22627,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     else if (item.mp != null || item.kind === '魔法' || /^MP/u.test(item.cost || '')) {
       numberField('extraMultiplier', '追加倍率', 1, 99);
       if (!fixedTarget) numberField('rangeExpansion', '距離拡大の倍率', 1, 10);
+      // A missing expansion/target can invalidate the total, not the listed base cost.
+      if (personalMP && (row.mpDiscountOverride != null || ((effective.baseMP > 0 || effective.mpUnit > 0) &&
+          item.manualCostTrigger !== 'no-reduction' && !effective.notes?.includes('軽減不可'))))
+        numberField('mpDiscountOverride', 'この行の手動軽減', 0, 999);
       numberField('mpOverride', '今回の最終MP', 0, 999);
     }
     for (const option of item.extensions || []) {
@@ -21962,7 +22647,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         row.extensions = checked ? [...selected, option.id] : selected;
         if (['single', 'allParts'].includes(resolve(row, item).targetPartDetails?.mode)) captureBodies(row);
         drawSelection(new Set([row.id]));
-        const current = selection.children[index].querySelector('.dc-row-fields');
+        const current = selectedCards.get(row).querySelector('.dc-row-fields');
         [...current.querySelectorAll('input[type="checkbox"]')].find(input => input.parentElement.dataset.extension === option.id)?.focus();
         refreshOutput();
       });
@@ -22046,18 +22731,32 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
   }
   function drawSelection(changedIds) {
-    const number = numberSpellBindings();
+    attackPicking?.close(false);
+    const bindings = attackBindings();
+    const number = numberSpellBindings(bindings.positions);
+    const units = compact ? draft.rows.flatMap(row => bindings.attached.has(row) ? []
+      : [{ rows: [...(bindings.links.get(row) || []), row], key: bindings.attacks.has(row.actionKey) ? row.actionKey : '' }]) : [];
+    if (compact && (units.length !== selectedUnits.length || units.some(({ rows, key }, index) => {
+      const previous = selectedUnits[index];
+      return key !== previous.key || rows.length !== previous.rows.length || rows.some((row, i) => row !== previous.rows[i]);
+    }))) changedIds = undefined;
+    // A partial update of a bare attack must rebuild its drop overlay as well.
+    if (compact && changedIds && units.some(unit => unit.key && unit.rows.length === 1 && changedIds.has(unit.rows[0].id))) changedIds = undefined;
     if (number.choices.size) changedIds = undefined;
     if (openTargets && (!changedIds || changedIds.has(openTargets.row.id))) openTargets.close();
     selectedHeading.textContent = draft.rows.length ? `選んだ技（${draft.rows.length}）` : '選んだ技';
-    if (!changedIds) selection.replaceChildren();
+    if (!changedIds) {
+      selection.replaceChildren();
+      selectedCards.clear();
+      selectedUnits = [];
+    }
     if (!draft.rows.length) {
       selection.append(element('li', '技を追加すると、選んだ順に並びます。', 'dc-empty dc-muted'));
       return;
     }
-    const bindings = attackBindings();
-    for (const [index, row] of draft.rows.entries()) {
+    for (const row of draft.rows) {
       if (changedIds && !changedIds.has(row.id)) continue;
+      const index = bindings.positions.get(row);
       const item = catalog.get(row.id);
       const card = element('li', undefined, 'dc-row');
       const body = element('div', undefined, 'dc-row-body');
@@ -22073,7 +22772,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         timingPicker.dataset.dcControl = 'timing';
         timingPicker.addEventListener('change', () => {
           const timing = timingPicker.value;
-          const next = draft.rows.map((entry, i) => i === index ? { ...entry, timing } : entry);
+          const next = draft.rows.map(entry => entry === row ? { ...entry, timing } : entry);
           const problem = draftProblem(next);
           if (problem) {
             timingPicker.value = row.timing;
@@ -22082,7 +22781,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           }
           row.timing = timing;
           clearFeedback();
-          redrawRows(index, 'timing');
+          redrawRows(index, 'timing', row);
         });
         rowTitle.append(timingPicker, element('strong', name));
       } else {
@@ -22090,7 +22789,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       body.append(rowTitle);
       const targets = bindings.choices.get(row);
-      if (targets) {
+      if (targets && compact) {
+        rowTitle.append(...makeAttackPicker(row, name, card, targets, bindings.attached.get(row)));
+      } else if (targets) {
         const key = bindings.attached.get(row) || '';
         const label = key ? '付け先' : targets.length ? '攻撃を選択' : '適用先なし';
         const picker = select([['', label], ...targets.map(([id, attack]) => [id, attack.caption])], 'この宣言を付ける攻撃', key);
@@ -22111,15 +22812,28 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         picker.addEventListener('change', () => {
           row.numberSpellKey = picker.value;
           clearFeedback();
-          redrawRows(index, 'number-spell-link');
+          redrawRows(index, 'number-spell-link', row);
         });
         rowTitle.append(picker);
       }
       const formulaBadge = formulaFeatBadge(row, item);
       if (formulaBadge) rowTitle.append(element('small', formulaBadge, 'dc-muted dc-manual-feat'));
       const actions = element('div', undefined, 'dc-row-actions');
-      card.append(makeHandle(index, name), body, actions);
-      if (row.actionKey && bindings.attacks.has(row.actionKey)) {
+      const handle = compact ? targets ? element('span') : makeCompactOrderHandle(row, index, name) : makeHandle(index, name);
+      if (compact && targets) handle.setAttribute('aria-hidden', 'true');
+      card.append(handle, body, actions);
+      if (compact && bindings.attacks.has(row.actionKey)) {
+        const apply = button(undefined, () => {
+          if (attackPicking) setAttackLink(attackPicking.row, row.actionKey);
+        }, 'quiet dc-attack-tap');
+        apply.append(element('span', 'ここに'), element('span', '適用'));
+        apply.hidden = true;
+        apply.addEventListener('keydown', event => {
+          if (event.key === 'Escape') attackPicking?.close();
+        });
+        handle.after(apply);
+      }
+      if (!compact && row.actionKey && bindings.attacks.has(row.actionKey)) {
         card.dataset.dcAttack = row.actionKey;
         const badge = element('small', '', 'dc-attack-count');
         badge.dataset.dcAttackCount = '';
@@ -22185,8 +22899,32 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const summary = element('span', '', 'dc-row-summary dc-muted');
         rowTitle.append(summary);
       }
-      if (changedIds) selection.children[index].replaceWith(card);
-      else selection.append(card);
+      if (changedIds) selectedCards.get(row)?.replaceWith(card);
+      else if (!compact) selection.append(card);
+      selectedCards.set(row, card);
+    }
+    if (compact && !changedIds) {
+      selectedUnits = units;
+      for (const unit of units) {
+        const cards = unit.rows.map(row => selectedCards.get(row));
+        let container = cards[0];
+        if (cards.length > 1) {
+          container = element('li', undefined, 'dc-attack-group');
+          const list = element('ol');
+          list.append(...cards);
+          container.append(list);
+        }
+        if (unit.key) {
+          container.dataset.dcAttack = unit.key;
+          const slot = element('span', 'ここに適用', 'dc-attack-drop');
+          slot.dataset.dcAttachDrop = '';
+          slot.hidden = true;
+          slot.setAttribute('aria-hidden', 'true');
+          container.append(slot);
+        }
+        unit.node = container;
+        selection.append(container);
+      }
     }
   }
   function addTargetPicker(card, controls, input, row, index, actionName) {
@@ -22943,7 +23681,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const gunId = selectedValue(gunRollWeapons(pc, item), row.loadedGunId);
         if (gunId) {
           const bullets = preparedBullets.get(gunId) || [];
-          bullets.push({ row, item, index });
+          bullets.push({ row, item, index: bindings.positions.get(row) ?? index });
           preparedBullets.set(gunId, bullets);
         }
         continue;
@@ -23010,13 +23748,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
     }
     let position = 0;
-    for (const [index, row] of draft.rows.entries()) {
+    for (const row of draft.rows) {
       const item = catalog.get(row.id);
       if (!eligible.has(row)) continue;
       if (!spellRollCards.has(row)) spellRollCards.set(row, makeSpellRollCard());
       const entry = spellRollCards.get(row);
       const declared = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id));
-      entry.update(row, item, index, evaluations.get(row), declared, eligible.get(row), psychokinesisModes.get(row),
+      entry.update(row, item, bindings.positions.get(row) ?? index, evaluations.get(row), declared, eligible.get(row), psychokinesisModes.get(row),
         gunShots.get(row), gunShotOptions.get(row), { rayRank: rayEffects.get(row), rayEligible: rayEligible.has(row), manageKiller: managedKiller });
       const next = spellRollList.children[position++] || null;
       if (next !== entry.card) spellRollList.insertBefore(entry.card, next);
@@ -23025,9 +23763,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (!position) spellRolls.open = false;
   }
   function refreshOutput() {
+    if (personalMP && draft.rows.length) delete draft.followMPStandard;
     const markedReduction = markedRuleFor(draft.rows);
     const bindings = attackBindings();
-    const number = numberSpellBindings();
+    const number = numberSpellBindings(bindings.positions);
     saveSession();
     const evaluations = new Map();
     const usage = new Map();
@@ -23036,7 +23775,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (item) {
         const result = resolve(row, item);
         evaluations.set(row, result);
-        const card = selection.children[index];
+        const card = selectedCards.get(row);
         const badge = card?.querySelector('[data-dc-attack-count]');
         if (badge) {
           const feats = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id).name);
@@ -23087,7 +23826,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           details.hidden = !messages.length;
         }
       }
-      const inventory = selection.children[index]?.querySelector('[data-dc-inventory]');
+      const inventory = selectedCards.get(row)?.querySelector('[data-dc-inventory]');
       if (!item?.cards || !inventory) continue;
       const warnings = [];
       inventory.textContent = item.cards.colors.map(color => {
@@ -23134,9 +23873,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       previewSize.setAttribute('aria-expanded', String(fullPreview));
     }
     copyButton.disabled = !output.value || Boolean(problem) || copying;
-    newButton.disabled = !draft.rows.length;
+    newButton.disabled = !draft.rows.length && (!personalMP || sameManualMP(manualMP(draft), mpStandard));
     showMP.querySelector('input').checked = draft.showMP === true;
-    mpScope.value = draft.mpDiscountScope || '';
+    if (mpEditor) mpEditor.refresh();
+    else mpScope.value = draft.mpDiscountScope || '';
     refreshSeals();
     const summary = summarizeEvaluations([...evaluations.values()]);
     if (mpTotal) {
@@ -23232,6 +23972,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         return { ...saved, name: item.name, target: item.omitTarget && typeof row.target === 'string' ? row.target : '' };
       });
       delete draft.mpDiscountScope;
+      if (personalMP) {
+        mpStandard = readMPStandard();
+        setManualMP(mpStandard);
+      }
       delete draft.annaContinues;
       delete draft.showMP;
       drawSelection();
@@ -23677,6 +24421,148 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       savedLabel, groupEditor, bodySettings, saveActions, temporaryLabel, message);
     return box;
   }
+  function createMPDiscountEditor() {
+    const node = doc.createDocumentFragment();
+    const trigger = element('button', '', 'quiet dc-discount-toggle');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    const drawer = element('div', undefined, 'dc-mp-drawer');
+    drawer.id = root.id + '-manual-mp';
+    drawer.setAttribute('popover', 'auto');
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-label', '今回の手動MP軽減');
+    trigger.setAttribute('aria-controls', drawer.id);
+    const native = typeof drawer.showPopover === 'function';
+    let opened = false, listeners, message = '';
+    const quick = element('div', undefined, 'dc-mp-quick');
+    const choices = [['なし', 0, 0], ['魔法だけ−1', 0, 1], ['すべて−1', 1, 0]];
+    for (const [caption, all, magic] of choices) quick.append(button(caption, () => {
+      message = '';
+      setManualMP({all, magic});
+      refresh(true);
+      refreshOutput();
+    }, 'quiet'));
+    const fields = element('div', undefined, 'dc-mp-fields');
+    function amountField(label, cls) {
+      const field = element('label', label);
+      const input = element('input', undefined, cls);
+      input.type = 'number'; input.min = '0'; input.max = '999'; input.step = '1'; input.inputMode = 'numeric';
+      input.addEventListener('input', () => {
+        message = '';
+        if (!valid()) { refresh(); return; }
+        setManualMP({all: Number(all.value), magic: Number(magic.value)});
+        refreshOutput();
+      });
+      input.addEventListener('blur', () => { if (!input.value && input.validity.valid) input.value = '0'; });
+      field.append(input); fields.append(field);
+      return input;
+    }
+    const all = amountField('すべてのMP消費', 'dc-mp-all'), magic = amountField('魔法にだけ追加', 'dc-mp-magic');
+    const valid = () => all.validity.valid && magic.validity.valid;
+    const statusLine = element('p', '', 'dc-muted dc-mp-status');
+    statusLine.setAttribute('role','status');
+    const actions = element('div', undefined, 'dc-mp-actions');
+    const save = button('このキャラの標準にする', () => {
+      if (!valid()) return;
+      const returnToClose = doc.activeElement === save;
+      const value = manualMP(draft);
+      try {
+        if (value.all || value.magic) view.localStorage.setItem(MP_DEFAULTS + selected, JSON.stringify({version:1, amounts:value}));
+        else view.localStorage.removeItem(MP_DEFAULTS + selected);
+        mpStandard = value;
+        message = '標準を保存しました：' + manualMPCaption(value);
+      } catch { message = '保存できません。この宣言の軽減だけ変更しました。'; }
+      refreshOutput();
+      if (save.disabled && returnToClose) closeButton.focus({preventScroll:true});
+    }, 'quiet dc-mp-save');
+    function dismiss() {
+      if (!opened) return;
+      if (native) drawer.hidePopover();
+      else { drawer.hidden = true; changeOpen(false); }
+    }
+    function close() {
+      dismiss();
+      trigger.focus({preventScroll:true});
+    }
+    const closeButton = button('閉じる', close, 'quiet dc-mp-close');
+    actions.append(save, closeButton);
+    drawer.append(quick, fields, statusLine, actions);
+    node.append(trigger, drawer);
+    function refresh(force = false) {
+      const value = manualMP(draft);
+      trigger.textContent = '手動MP軽減：' + manualMPCaption(value) + ' ▾';
+      trigger.title = '装備・特技の自動軽減に追加する分';
+      if (!opened && !force) return;
+      for (const [input, n] of [[all,value.all],[magic,value.magic]])
+        if ((force || doc.activeElement !== input) && input.value !== String(n)) input.value = n;
+      [...quick.children].forEach((control, i) => {
+        control.setAttribute('aria-pressed', String(value.all === choices[i][1] && value.magic === choices[i][2]));
+      });
+      const ok = valid();
+      save.disabled = !ok || sameManualMP(value, mpStandard);
+      statusLine.textContent = ok ? message || 'このキャラの標準：' + manualMPCaption(mpStandard) : '軽減量は0～999の整数で入力してください。';
+      statusLine.classList.toggle('dc-warning', !ok);
+    }
+    function position() {
+      const v = view.visualViewport, x = v?.offsetLeft || 0, y = v?.offsetTop || 0;
+      const w = v?.width || doc.documentElement.clientWidth, h = v?.height || view.innerHeight;
+      const b = trigger.getBoundingClientRect(), gap = 4, pad = 6;
+      drawer.style.maxWidth = Math.max(1, w - 2*pad) + 'px';
+      drawer.style.maxHeight = Math.max(1, h - 2*pad) + 'px';
+      const r = drawer.getBoundingClientRect();
+      drawer.style.left = Math.max(x+pad, Math.min(b.left, x+w-r.width-pad)) + 'px';
+      const top = b.bottom+gap+r.height <= y+h-pad ? b.bottom+gap : b.top-gap-r.height;
+      drawer.style.top = Math.max(y+pad, Math.min(top, y+h-r.height-pad)) + 'px';
+    }
+    function dispose() { listeners?.abort(); listeners = undefined; }
+    function beginOpen() {
+      opened = true; trigger.setAttribute('aria-expanded','true');
+      for (const panel of root.querySelectorAll('.dc-turn-options > details[open]')) panel.open = false;
+      message = ''; mpStandard = readMPStandard(); refresh(true);
+    }
+    function changeOpen(show) {
+      dispose();
+      if (!show) { opened = false; trigger.setAttribute('aria-expanded','false'); return; }
+      if (!opened) beginOpen();
+      position();
+      listeners = new view.AbortController();
+      const options = {passive:true, signal:listeners.signal};
+      view.addEventListener('resize', position, options);
+      view.addEventListener('scroll', position, {...options,capture:true});
+      view.visualViewport?.addEventListener('resize', position, options);
+      view.visualViewport?.addEventListener('scroll', position, options);
+      if (!native) doc.addEventListener('pointerdown', e => {
+        if (!drawer.contains(e.target) && !trigger.contains(e.target)) dismiss();
+      }, {capture:true, signal:listeners.signal});
+    }
+    function leaveEditor(e) {
+      if (!opened || !e.relatedTarget || drawer.contains(e.relatedTarget) || trigger.contains(e.relatedTarget)) return;
+      // Let Tab settle on its destination; closing must not pull focus back to the trigger.
+      view.queueMicrotask(() => {
+        if (opened && !drawer.contains(doc.activeElement) && !trigger.contains(doc.activeElement)) dismiss();
+      });
+    }
+    drawer.addEventListener('focusout', leaveEditor);
+    trigger.addEventListener('focusout', leaveEditor);
+    drawer.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    });
+    if (native) {
+      trigger.popoverTargetElement = drawer;
+      drawer.addEventListener('beforetoggle', e => {
+        if (e.newState === 'open') {
+          beginOpen();
+          view.requestAnimationFrame(() => { if (drawer.isConnected && drawer.matches(':popover-open')) position(); });
+        } else { opened = false; trigger.setAttribute('aria-expanded','false'); }
+      });
+      drawer.addEventListener('toggle', e => { if (drawer.isConnected) changeOpen(e.newState === 'open'); else dispose(); });
+    } else {
+      drawer.hidden = true;
+      trigger.addEventListener('click', () => { drawer.hidden = opened; changeOpen(!opened); });
+    }
+    return {node, refresh, dispose};
+  }
   function render() {
     const previousPC = pc;
     pc = getPC();
@@ -23685,11 +24571,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     root.classList.add('declaration-composer');
     if (!pc) {
       previewObserver?.disconnect();
+      mpEditor?.dispose(); mpEditor = undefined;
       root.replaceChildren();
       return;
     }
     if (existing && previousPC === pc) return;
     previewObserver?.disconnect();
+    mpEditor?.dispose(); mpEditor = undefined;
     fullPreview = false;
     if (!sessions.has(selected)) sessions.set(selected, restoreSession(selected));
     const nextSession = sessions.get(selected);
@@ -23705,18 +24593,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     selectedHeading = element(compact ? 'span' : 'h3', '選んだ技');
     selectedHeading.setAttribute('aria-live', 'polite');
     const targetBox = targetSettings();
-    const mpLabel = element('label', '今回のMP軽減', 'dc-discount');
-    mpScope = select([['', 'なし'], ['magic', '魔法だけ−1'], ['all', 'すべて−1']], '今回のMP軽減');
-    mpScope.addEventListener('change', () => {
-      draft.mpDiscountScope = mpScope.value;
-      refreshOutput();
-    });
-    mpLabel.append(mpScope);
     const selectedHead = element('div', undefined, 'dc-preview-head');
     newButton = button('新しい宣言', clearDraft, 'quiet');
     selectedHead.append(selectedHeading, newButton);
     selectedTools = element('div', undefined, 'dc-controls dc-selected-tools');
-    selectedTools.append(mpLabel);
+    if (personalMP) {
+      mpEditor = createMPDiscountEditor();
+      selectedTools.append(mpEditor.node);
+    } else {
+      const mpLabel = element('label', '今回のMP軽減', 'dc-discount');
+      mpScope = select([['', 'なし'], ['magic', '魔法だけ−1'], ['all', 'すべて−1']], '今回のMP軽減');
+      mpScope.addEventListener('change', () => { draft.mpDiscountScope = mpScope.value; refreshOutput(); });
+      mpLabel.append(mpScope); selectedTools.append(mpLabel);
+    }
     sealBox = element('details', undefined, 'dc-seals');
     sealList = element('div', undefined, 'dc-controls');
     sealList.setAttribute('role', 'group');
@@ -23732,7 +24621,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     sealBox.addEventListener('toggle', () => { if (sealBox.open) refreshSeals(); });
     moveStatus = element('span', '', 'dc-move-status');
     moveStatus.setAttribute('role', 'status');
-    let strip;
+    let strip, resultTools;
     if (compact) {
       strip = element('section', undefined, 'dc-panel dc-compact-tools');
       mpTotal = element('strong', '', 'dc-mp-total');
@@ -23749,7 +24638,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         listHeading.focus({ preventScroll: true });
         listHeading.scrollIntoView({ block: 'start' });
       });
-      strip.append(selectedLink, mpTotal, selectedTools, targetBox, sealBox);
+      if (personalMP) {
+        strip.classList.add('dc-turn-strip');
+        strip.setAttribute('aria-label','手番の設定と宣言のコピー');
+        const options = element('div', undefined, 'dc-turn-options');
+        resultTools = element('div', undefined, 'dc-turn-result');
+        options.append(selectedTools, targetBox, sealBox);
+        resultTools.append(selectedLink, mpTotal);
+        strip.append(titlebar, options, resultTools);
+      } else strip.append(selectedLink, mpTotal, selectedTools, targetBox, sealBox);
       // The drawers share a single slot. Escape and outside interaction dismiss
       // them without taking focus away from the next action.
       for (const [box, other] of [[targetBox, sealBox], [sealBox, targetBox]]) {
@@ -23777,7 +24674,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     options.append(showMP);
     if (compact) {
       copyButton.classList.add('dc-copy-main');
-      strip.append(copyButton);
+      (resultTools || strip).append(copyButton);
     } else options.append(copyButton);
     previewSize = button('全文', () => {
       fullPreview = !fullPreview;
@@ -23851,7 +24748,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     else selectedPanels.append(selectedSection, preview, historyPanel, details);
     panels.append(candidates, selectedPanels);
     if (compact) {
-      root.replaceChildren(titlebar, strip, panels);
+      if (personalMP) root.replaceChildren(strip, panels);
+      else root.replaceChildren(titlebar, strip, panels);
       panels.addEventListener('focusin', () => { targetBox.open = false; sealBox.open = false; });
       panels.addEventListener('pointerdown', () => { targetBox.open = false; sealBox.open = false; });
     } else root.replaceChildren(titlebar, panels);
@@ -24431,7 +25329,7 @@ function ensureDuringPanel() {
   refreshDuringPackIssue();
   duringData.composer=SessionComposer.initDeclarationComposer({
     root:el('duringComposer'), getPC:duringCashPC, showPCName:false,
-    adapters:{compactWorkbench:true,catalog:duringCatalog,manualCatalog:pc=>duringCatalog(pc,{includeUnlearned:true}),loadSpells:async()=>[],renderTools:duringTools,
+    adapters:{compactWorkbench:true,characterMPDefaults:true,catalog:duringCatalog,manualCatalog:pc=>duringCatalog(pc,{includeUnlearned:true}),loadSpells:async()=>[],renderTools:duringTools,
       resourceContext:({pc})=>({casterFeats:pc.feats,spellCost:({item,baseMP})=>duringSpellCost(pc,item,baseMP)})},
   });
   void loadDuringPack();
