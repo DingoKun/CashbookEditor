@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.18
-  date: 2026-12-13
+  version: v1.20.21
+  date: 2026-12-14
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
 -->
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.18</title>
+  <title>収支・所持品｜SW2.5 v1.20.21</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -1555,6 +1555,11 @@
     .sessionWorkspaceIdentity { display:flex; align-items:center; gap:6px; flex:1 1 180px; min-width:0; margin:0; padding:2px 0 2px 10px; border-left:1px solid var(--line); }
     .sessionWorkspaceIdentity strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px; line-height:1.3; }
     .sessionWorkspaceIdentity span { flex:none; padding:1px 5px; border:1px solid var(--section-border); border-radius:4px; background:var(--section-bg); color:var(--muted); font-size:11px; line-height:1.4; white-space:nowrap; }
+    #sessionWorkspaceState:empty { display:none; }
+    @media(max-width:700px) {
+      .sessionWorkspaceIdentity { flex-basis:100%; flex-wrap:wrap; padding-left:0; border:0; }
+      .sessionWorkspaceIdentity strong { white-space:normal; overflow-wrap:anywhere; }
+    }
     #sessionBeforePanel[hidden], #postSessionApp[hidden], .sessionWorkspaceIdentity[hidden] { display:none !important; }
     /* 前後の共通ヘッダーは同じ段組み。後の画面では買い物の入口だけを非表示にする。 */
     body.postSessionMode #mainTopbar .browseItemsBtn { visibility:hidden; }
@@ -2246,7 +2251,7 @@
   min-inline-size: 0; max-inline-size: 100%;
 }
 .character-bookmarks-quick .character-bookmarks-save {
-  min-block-size: 26px; padding: .18rem .45rem; white-space: nowrap;
+  min-block-size: var(--edit-height); padding: var(--edit-padding-y) .45rem; white-space: nowrap;
 }
 .character-bookmarks-quick .character-bookmarks-list {
   width: min(32rem, 100%); padding: .35rem;
@@ -2316,7 +2321,7 @@
 #duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked) { font-weight:700; }
 #duringComposer .dc-turn-options { border-inline-start:1px solid var(--line); padding-inline-start:12px; }
 #duringComposer .dc-turn-options > :is(details, .dc-selected-tools) { min-inline-size:0; max-inline-size:100%; }
-#duringComposer .dc-turn-options > details > summary { max-inline-size:100%; }
+#duringComposer .dc-turn-options > details > summary { max-inline-size:100%; min-height:24px; align-content:center; }
 #duringComposer .dc-turn-options > details[hidden] { display:none; }
 #duringComposer .dc-turn-result { margin-inline-start:auto; }
 #duringComposer .dc-turn-result > :is(.dc-mp-total, .dc-copy-main, .dc-selection-link) { min-inline-size:0; max-inline-size:100%; }
@@ -2377,12 +2382,14 @@
   min-block-size:var(--edit-height); font-size:13px; padding-block:var(--edit-padding-y);
 }
 #duringComposer .dc-effect-toggle::before { content:none; }
-#duringComposer :is(.dc-effect-toggle, .dc-mp-quick button)[aria-pressed=true] {
+#duringComposer :is(.dc-effect-toggle, .dc-mp-quick button)[aria-pressed=true],
+#duringComposer .dc-discount-toggle[data-active=true] {
   color:#fff; background:var(--session-selected-bg); border-color:var(--session-selected-bg);
   box-shadow:none;
 }
 @media (forced-colors:active) {
-  #duringComposer :is(.dc-effect-toggle, .dc-mp-quick button)[aria-pressed=true] {
+  #duringComposer :is(.dc-effect-toggle, .dc-mp-quick button)[aria-pressed=true],
+  #duringComposer .dc-discount-toggle[data-active=true] {
     color:HighlightText; background:Highlight; border-color:Highlight;
   }
 }
@@ -2548,22 +2555,24 @@
   #duringComposer .dc-workbench :is(button,input,select,summary,textarea) { scroll-margin-block-start:5em; }
 }
 @media(max-width:700px) {
-  /* 準備・設定・実行を一段ずつ。長い表示や展開中の内容には必要な段数を使う。 */
-  #duringComposer > .dc-turn-strip { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; padding:4px 6px; }
+  #duringComposer > .dc-turn-strip { gap:4px; padding:4px 3px; }
+  #duringComposer .dc-turn-strip :is(.dc-toolbar,.dc-turn-options) { gap:4px; }
+  #duringComposer .dc-discount-toggle { padding-inline:4px; min-width:72px; }
+  #duringComposer .dc-battle-rule select { padding-inline-start:2px; }
+  #duringComposer .dc-turn-strip .dc-prep-toggle { padding-inline:0; }
   #duringComposer .dc-turn-options { border:0; padding:0; }
-  #duringComposer .dc-turn-result { margin:0; border-block-start:1px solid var(--line); padding-block-start:3px; }
+  #duringComposer .dc-turn-result { flex-basis:100%; margin:0; border-block-start:1px solid var(--line); padding-block-start:3px; }
   #duringComposer .dc-turn-result > .dc-copy-main { margin-inline-start:auto; }
 }
-@media(max-width:779px) {
-  #duringComposer .dc-turn-options > :is(details[open], .dc-selected-tools:has(.dc-equipment-tools)) { flex-basis:100%; }
+#duringComposer .dc-turn-options :is(.dc-tool-drawer, .dc-equipment-options) {
+  position:fixed; inset:auto; position-area:none; position-try-fallbacks:none; margin:0;
+  box-sizing:border-box; overflow:auto; overscroll-behavior:contain; z-index:15;
+  box-shadow:0 3px 12px #0003;
 }
+#duringComposer .dc-turn-options .dc-tool-drawer { width:38em; }
 @media(min-width:780px) {
   .container:has(#sessionDuringPanel:not([hidden]) #duringComposer:not(:empty)) { max-width:1480px; }
   #duringComposer .dc-workbench { grid-template-columns:minmax(0, .84fr) minmax(0, 1.16fr); }
-  #duringComposer .dc-compact-tools .dc-tool-drawer {
-    position:absolute; z-index:5; top:100%; inset-inline-start:0; width:min(100%,38em);
-    box-shadow:0 3px 12px #0003;
-  }
   #duringComposer .dc-row {
     grid-template-columns:auto minmax(0,1fr) auto auto;
     align-items:center; column-gap:5px;
@@ -2599,14 +2608,10 @@
   #duringComposer .dc-roll-modifiers > details[open]::details-content {
     background:var(--workspace-blue-soft); border-radius:4px; padding-inline:5px; box-sizing:border-box;
   }
-  #duringComposer .dc-roll-modifiers > details::details-content,
-  #duringComposer .dc-turn-options > details::details-content {
+  #duringComposer .dc-roll-modifiers > details::details-content {
     order:1; flex:1 0 100%; min-width:0; max-width:100%;
   }
   #duringComposer :is(.dc-roll-modifiers,.dc-turn-options) > details:not([open])::details-content { display:none; }
-  @media(max-width:779px) {
-    #duringComposer .dc-turn-options > details:not([hidden]) { display:contents; }
-  }
   @media(min-width:1100px) {
     #duringComposer:not(.hide-history,.hide-presets) .dc-selected-panels:has(.dc-history-panel:not([hidden]) + .dc-presets) {
       grid-template-columns:minmax(0,1fr) auto; align-content:start;
@@ -2633,13 +2638,13 @@
 
 @media (pointer: coarse) and (max-width: 700px) {
   #duringComposer {
-    --dc-compact-control: var(--edit-height);
+    --dc-button-height: 30px;
     --dc-touch-min-width: 44px;
     gap: 5px;
   }
   #duringComposer :is(.dc-workbench, .dc-selected-panels) { gap: 5px; }
   #duringComposer.declaration-composer :is(button, summary, .dc-prep-toggle, .dc-discount, .dc-battle-rule) {
-    min-block-size: var(--dc-compact-control);
+    min-block-size: var(--dc-button-height);
     font-size: 13px;
   }
   #duringComposer.declaration-composer :is(button, select, input:not([type=checkbox]), textarea) {
@@ -2647,13 +2652,16 @@
     padding-block: 3px;
   }
   #duringComposer.declaration-composer :is(select, input:not([type=checkbox]), textarea) {
-    min-block-size: var(--dc-compact-control);
+    min-block-size: var(--edit-height);
     font-size: 16px;
   }
   #duringComposer.declaration-composer textarea { min-block-size: 4em; }
   #duringComposer summary { box-sizing: border-box; align-content: center; }
   #duringComposer :is(.dc-row-settings, .dc-remove) { min-inline-size: var(--dc-touch-min-width); }
   #duringComposer .dc-row-title > :is(.dc-row-name-toggle, .dc-row-more) { min-inline-size: var(--dc-touch-min-width); }
+  /* 主動作の印は24pxを保ち、対象ボタンは隣の入力欄の高さに引き伸ばさない。 */
+  #duringComposer.declaration-composer .dc-row-title > .dc-row-name-toggle { padding-block: 2px; }
+  #duringComposer .dc-target-toggle { align-self: center; }
   #duringComposer .dc-count input[type=number] { inline-size: max(3em, var(--dc-touch-min-width)); }
 
   #duringComposer .dc-candidates > .dc-preview-head { gap: 4px 6px; }
@@ -2706,7 +2714,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.18</span>
+          <span class="version">v1.20.21</span>
         </div>
       </div>
       <div class="topActions">
@@ -2777,7 +2785,7 @@
           <aside class="helpSafety" aria-label="保存についての大切な注意"><strong>ゆとシートへは自動保存しません</strong><p>この画面で編集した後、出力JSONをゆとシートへ取り込み、内容を確認して保存してください。「途中保存」はこのブラウザ内だけの保存です。読み込み前には、ゆとシート側の編集も保存しておきます。</p></aside>
           <h2 class="helpSectionTitle">基本の使い方</h2>
           <div class="helpSteps">
-            <div class="helpStep"><strong>1．キャラクターを読み込む</strong><p>保存したゆとシートの閲覧URLを貼り付け、「ゆとシートを読み込む」を押します。読み込み後、「登録キャラ」の隣の「☆登録」を押すと、次回は「登録キャラ」から読み込めます。CSVの登録は任意です。</p><button type="button" class="helpLinkButton" data-help-topic="helpCsvGuide">CSVを使う場合</button></div>
+            <div class="helpStep"><strong>1．キャラクターを読み込む</strong><p>保存したゆとシートの閲覧URLを貼り付け、「ゆとシートを読み込む」を押します。読み込み後、「マイリスト」の隣の「☆登録」を押すと、次回は「マイリスト」から読み込めます。CSVの登録は任意です。</p><button type="button" class="helpLinkButton" data-help-topic="helpCsvGuide">CSVを使う場合</button></div>
             <div class="helpStep"><strong>2．アイテムを追加・買い足す</strong><p>品名と価格は手入力できます。辞書があれば「アイテムを探す」から追加できます。消耗品・カードの購入は「買い足す」を使い、現在数だけの訂正ではお金は変わりません。図鑑・手入力・テキスト出力はシート読み込み不要です。</p><button type="button" class="helpLinkButton" data-help-topic="helpItemSearch">探す・購入の手順</button></div>
             <div class="helpStep"><strong>3．中断するときは途中保存</strong><p>「途中保存・再開」から保存し、同じブラウザで再開できます。ゆとシートへの保存とは別です。辞書の端末移行は「設定バックアップ」を使います。</p><button type="button" class="helpLinkButton" data-help-topic="helpWorkDraftGuide">保存・再開の手順</button></div>
             <div class="helpStep"><strong>4．JSONを出力する</strong><p>変更前後を確認し、反映する欄を選びます。</p><button type="button" class="helpLinkButton" data-help-topic="helpOutputGuide">変更内容を確認</button></div>
@@ -2803,7 +2811,8 @@
           <details class="disclosure"><summary>コマの追加パレット</summary>
             <p>専用CSVを登録すると、装備判定・道具の回復・戦利品の式を「変更内容を確認」からコマに追加できます。魔法を使うときは「セッション中」で対象と実消費MPを確認し、「宣言文をコピー」を押してください。</p>
             <p>「使う技」は見出しで分類を畳み、「技の表示設定」（狭い画面では歯車）で技を個別に隠せます。同じブラウザーでキャラごとに覚えます。隠した技も名前で検索できます。</p>
-            <p>「手動MP軽減」には、装備・特技の自動軽減に加えて引く分を指定します。「初期値に設定」で、同じブラウザーの次の宣言にも使えます。</p>
+            <p>「技を追加」で「このキャラに保存」を選ぶと、次回もこのブラウザーの「追加した技」に表示します。「×」は候補だけを外します。ゆとシートには書き込みません。</p>
+            <p>「MP軽減」には、装備・特技の自動軽減に加えて引く分を指定します。「初期値に設定」で、同じブラウザーの次の宣言にも使えます。</p>
             <p>戦利品のお守りは遭遇時と撃破時の両方で装備した場合だけ。成長や装備変更後は最新版から再出力してください。設置済みのコマには自動同期しません。</p>
           </details>
           <details id="helpGeneralSkillGuide"><summary>一般技能と判定のパレット</summary>
@@ -2958,6 +2967,22 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.20.21</h3>
+            <p class="changelogDate">2026-12-14</p>
+            <ul><li>「技を追加」で「このキャラに保存」を選ぶと、同じブラウザーで次回も候補に表示します。</li>
+            <li>「マイリスト」「MP軽減」「対象設定」に表記を揃え、設定パネルの位置とスマホの名前表示を整えました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.20</h3>
+            <p class="changelogDate">2026-12-14</p>
+            <ul><li>PCの「☆登録」の高さを隣のボタンと同じ24pxに揃えました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.19</h3>
+            <p class="changelogDate">2026-12-13</p>
+            <ul><li>スマホの行動宣言ボタンを基本30pxにしました。文字サイズと入力欄の高さは変わりません。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.20.18</h3>
             <p class="changelogDate">2026-12-13</p>
             <ul><li>習得した流派秘伝を動作別に表示し、対応する攻撃や魔法の式に反映します。個別の効果には更新した行動宣言データが必要です。</li>
@@ -2968,24 +2993,6 @@
             <p class="changelogDate">2026-12-13</p>
             <ul><li>セッション後のコマ入力と各見出しを整理し、1ゾロの加算点と買い物への引き継ぎを確認しやすくしました。</li>
             <li>「収支にメモ」を見出しへ移し、消耗品とその他の追加ボタンを表示設定で隠せるようにしました。データ管理も用途別に分けました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.16</h3>
-            <p class="changelogDate">2026-12-13</p>
-            <ul><li>セッション中のボタンをスマホで基本34pxに、「選んだ技」の操作をPCで基本24pxに揃えました。</li>
-            <li>「効果を見る」と手動MP軽減は選択中のボタンを反転表示し、戦闘ルールは「基本戦闘」などの選択内容だけを表示します。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.15</h3>
-            <p class="changelogDate">2026-12-13</p>
-            <ul><li>セッション前・中・後、データ管理などで、折りたたみを開閉しても見出しや操作位置がずれにくいようにしました。</li>
-            <li>気操法を選ぶと式の欄が開きます。気旋法の直後の投擲でも複数の対象を指定できます。</li>
-            <li>「選んだ技」のMP横は「印−1」「対象名不足」などの短い表示にしました。詳しい理由は技名を開くと確認できます。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.14</h3>
-            <p class="changelogDate">2026-12-13</p>
-            <ul><li>「使う技」で妖精魔法の属性、特殊神聖魔法、魔動武器関連の魔動機術を分けました。分類の折りたたみと技ごとの表示設定をキャラ別に覚えます。隠した技も検索できます。</li><li>主動作・宣言の色をテーマカラーに合わせ、数値欄を小さくしました。単体攻撃の対象数は1体に固定し、複数対象の宣言に合わせて上限を切り替えます。</li></ul>
           </div>
 
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
@@ -3000,7 +3007,7 @@
           <button id="closeSettingsBackupBtn" type="button" class="small">閉じる</button>
         </div>
         <div class="modalBody">
-          <p class="hint">辞書・自作加工・配色・表示設定が対象です。登録キャラ・買い足し目標・キャラクターJSON・編集中の作業は含みません。</p>
+          <p class="hint">辞書・自作加工・配色・表示設定が対象です。マイリスト・買い足し目標・キャラクターJSON・編集中の作業は含みません。</p>
           <div class="helpSteps">
             <div class="helpStep">
               <strong>個人バックアップ</strong>
@@ -3240,7 +3247,7 @@
         <div class="characterUrlPanel sourceLoadPanel" id="characterLoadPanel">
           <div id="loadedCharacterPanel" class="loadedCharacterPanel" hidden>
             <div class="loadedCharacterIdentity"><span class="loadedCharacterLabel">編集中のキャラクター</span><strong id="loadedCharacterName" class="loadedCharacterName"></strong></div>
-            <button id="toggleCharacterUrlBtn" type="button" class="small" aria-controls="characterUrlEntry" aria-expanded="false">別のシートを読み込む</button>
+            <button id="toggleCharacterUrlBtn" type="button" class="small" aria-controls="characterUrlEntry" aria-expanded="false">別のキャラを読み込む</button>
           </div>
           <div id="characterUrlEntry" class="characterUrlEntry">
             <label for="characterUrl">ゆとシートの閲覧URL</label>
@@ -3595,7 +3602,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.18";
+    const VERSION = "v1.20.21";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -10349,7 +10356,7 @@
       floatingName.title = floatingName.textContent;
       floatingName.hidden = !loaded;
       const toggle = el("toggleCharacterUrlBtn");
-      toggle.textContent = open ? "URL入力を閉じる" : "別のシートを読み込む";
+      toggle.textContent = open ? "URL入力を閉じる" : "別のキャラを読み込む";
       toggle.setAttribute("aria-expanded", String(open));
       toggle.disabled = characterReadBusy;
       scheduleFloatingRemainingVisibility();
@@ -22058,7 +22065,41 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   let clearCandidateEffect;
   let manualItems = [], manualOpen = false, manualQuery = '';
   const textAbilityId = 'manual:text';
-  const retained = () => Array.isArray(session.manualChoices) ? session.manualChoices : [];
+  // Keep old, tab-only entries temporary unless the user explicitly saves them.
+  const manualStorageKey = () => 'sw25-declaration-manual-choices-v1:' + selected;
+  const choiceKey = entry => JSON.stringify([entry.id, entry.timing, entry.actionName || '']);
+  const tabChoices = () => Array.isArray(session.manualChoices) ? session.manualChoices.filter(Boolean) : [];
+  function readChoices() {
+    const raw = JSON.parse(view.localStorage.getItem(manualStorageKey()) ?? '[]');
+    if (!Array.isArray(raw) || !raw.every(item => typeof item?.id === 'string' &&
+      (item.id === textAbilityId ? typeof item.actionName === 'string' : item.id.startsWith('manual:known:')) &&
+      Object.hasOwn(TIMINGS, item.timing))) throw new Error('追加した技を読み込めません。');
+    return raw;
+  }
+  function retained() {
+    let saved;
+    try { saved = readChoices(); } catch { saved = []; }
+    return [...new Map([...saved, ...tabChoices()].map(entry => [choiceKey(entry), entry])).values()];
+  }
+  function changeChoice(entry, add) {
+    const key = choiceKey(entry);
+    const others = choices => choices.filter(other => choiceKey(other) !== key);
+    try {
+      const current = readChoices();
+      const next = others(current);
+      if (add) next.push(entry);
+      if (next.length) view.localStorage.setItem(manualStorageKey(), JSON.stringify(next));
+      else if (current.length) view.localStorage.removeItem(manualStorageKey());
+    } catch {
+      // A legacy tab-only choice can still be removed if persistent storage is unavailable.
+      if (add || !tabChoices().includes(entry)) return false;
+    }
+    if (session.manualChoices) {
+      session.manualChoices = others(tabChoices());
+      saveSession();
+    }
+    return true;
+  }
   let seeUnknownMystic = false, nextAttackId = 0, limitWarning;
   let nextSpellId = 0, numberLinks = new Map();
   let targetGroups = new Map();
@@ -22444,7 +22485,17 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (tools?.toolbar) titlebar.append(tools.toolbar);
     else if (tools?.nodeType) titlebar.append(tools);
     selectedTools.querySelector('.dc-equipment-tools')?.remove();
-    if (tools?.equipmentTools) selectedTools.append(tools.equipmentTools);
+    if (tools?.equipmentTools) {
+      const panel = tools.equipmentTools.querySelector('.dc-equipment-options');
+      const trigger = tools.equipmentTools.querySelector('.dc-tool-settings-toggle');
+      let stop;
+      if (personalMP && panel && trigger) panel.addEventListener('toggle', event => {
+        stop?.();
+        if (event.newState === 'open' && panel.isConnected)
+          stop = trackTurnPanel(trigger, panel, () => { if (panel.matches(':popover-open')) panel.hidePopover(); });
+      });
+      selectedTools.append(tools.equipmentTools);
+    }
   }
   function draftProblem(rows) {
     if (spellsState !== 'loaded' && rows.some(row => !catalog.has(row.id))) {
@@ -22627,7 +22678,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     query.placeholder = '追加する技名';
     query.setAttribute('aria-label', query.placeholder);
     query.value = manualQuery;
-    const keep = checkbox('このセッションの候補に残す', false, () => {});
+    const keep = checkbox('このキャラに保存', false, () => {});
+    keep.title = '同じブラウザーで次回も「使う技」に表示します。ゆとシートは変更しません。';
     const controls = element('div', undefined, 'dc-controls');
     controls.append(query, keep);
     const list = element('div', undefined, 'dc-ability-buttons dc-manual-results');
@@ -22643,16 +22695,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     function commit(item, mode, name) {
       if (!item || !mode || (item.manualText && !name)) return;
       if (!appendAbility(item, mode, undefined, name)) return;
+      let notice = '';
       if (keep.querySelector('input').checked && (item.manualSource || item.manualText)) {
         const entry = { id:item.id, timing:mode, ...(name ? { actionName:name } : {}) };
-        if (!retained().some(old => old?.id === entry.id && old.timing === mode && old.actionName === name))
-          session.manualChoices = [...retained(), entry];
-        saveSession();
+        notice = changeChoice(entry, true) ? 'このキャラの候補に保存しました。' : '候補を保存できませんでした。';
       }
       manualOpen = false;
       manualQuery = '';
       drawCandidates();
-      tell((name || item.name) + 'を宣言に追加しました。', candidateStatus);
+      tell((name || item.name) + 'を宣言に追加しました。' + notice, candidateStatus);
       candidates.querySelector('.dc-manual-open')?.focus({preventScroll:true});
     }
     function search() {
@@ -22998,7 +23049,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       total++;
       if (opener.dataset.dcAbility === focusId) focusButton = opener;
     }
-    if (adapters.manualCatalog && retained().length) {
+    if (adapters.manualCatalog) {
       const group = element('section', undefined, 'dc-candidate-group');
       const buttons = element('div', undefined, 'dc-ability-buttons');
       for (const saved of retained()) {
@@ -23011,17 +23062,20 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         candidateNames.set(add, [label].map(searchName));
         effects?.bind(add, item);
         const clear = button('×', () => {
-          session.manualChoices = retained().filter(other => other !== saved);
-          saveSession(); drawCandidates();
+          if (!changeChoice(saved, false)) {
+            tell('候補を外せませんでした。ブラウザーの保存設定を確認してください。', candidateStatus);
+            return;
+          }
+          drawCandidates();
           candidates.querySelector('.dc-manual-open')?.focus();
         }, 'quiet');
-        clear.setAttribute('aria-label', label + 'をこのセッションの候補から外す');
+        clear.setAttribute('aria-label', label + 'を追加した技の候補から外す');
         const pair = element('span', undefined, 'dc-manual-pair');
         pair.append(add, clear);
         buttons.append(pair);
         total++;
       }
-      if (buttons.childNodes.length) { group.append(element('h4', compact ? '追加した技' : 'このセッションで追加'), buttons); list.prepend(group); }
+      if (buttons.childNodes.length) { group.append(element('h4', compact ? '追加した技' : '追加した技'), buttons); list.prepend(group); }
     }
     const sections = [...list.children].map(group => {
       const title = group.querySelector('h4,summary');
@@ -25387,7 +25441,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const box = element('details', undefined, 'dc-target-settings');
     const summary = element('summary');
     const summaryText = element('span', '', 'dc-muted');
-    summary.append('対象候補', summaryText);
+    summary.append('対象設定', summaryText);
     const updateSummary = () => {
       const count = targetRoster().length;
       const roster = draftRoster();
@@ -25668,6 +25722,56 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       savedLabel, groupEditor, bodySettings, saveActions, temporaryLabel, message);
     return box;
   }
+  // Use the button on desktop and a common anchor below the controls on mobile.
+  function placeTurnPanel(trigger, panel) {
+    const v = view.visualViewport, x = v?.offsetLeft || 0, y = v?.offsetTop || 0;
+    const w = v?.width || doc.documentElement.clientWidth, h = v?.height || view.innerHeight;
+    const strip = trigger.closest('.dc-turn-strip');
+    const narrow = strip && view.matchMedia('(max-width:779px)').matches;
+    const b = trigger.getBoundingClientRect(), gap = 4, pad = 6;
+    const frame = narrow ? strip.getBoundingClientRect() : b;
+    const bottom = narrow ? strip.querySelector('.dc-turn-options').getBoundingClientRect().bottom : b.bottom;
+    const width = Math.max(1, w - 2*pad);
+    panel.style.width = narrow ? Math.min(frame.width, width) + 'px' : '';
+    panel.style.maxWidth = width + 'px';
+    const below = y+h-pad-bottom-gap, above = frame.top-gap-y-pad;
+    const flip = below < Math.min(200, panel.scrollHeight + 2) && above > below;
+    panel.style.maxHeight = Math.max(1, Math.min(h-2*pad, flip ? above : below)) + 'px';
+    const r = panel.getBoundingClientRect();
+    panel.style.left = Math.max(x+pad, Math.min(frame.left, x+w-r.width-pad)) + 'px';
+    const top = flip ? frame.top-gap-r.height : bottom+gap;
+    panel.style.top = Math.max(y+pad, Math.min(top, y+h-r.height-pad)) + 'px';
+  }
+  let closeTurnPanel;
+  function trackTurnPanel(trigger, panel, dismiss) {
+    closeTurnPanel?.();
+    const abort = new view.AbortController();
+    const stop = () => {
+      abort.abort();
+      if (closeTurnPanel === close) closeTurnPanel = undefined;
+    };
+    const close = () => { stop(); dismiss(); };
+    closeTurnPanel = close;
+    const position = event => {
+      if (event?.target?.nodeType && panel.contains(event.target)) return;
+      if (!trigger.isConnected || !trigger.getClientRects().length) return close();
+      placeTurnPanel(trigger, panel);
+    };
+    const options = {passive:true, signal:abort.signal};
+    view.addEventListener('resize', position, options);
+    view.addEventListener('scroll', position, {...options,capture:true});
+    view.visualViewport?.addEventListener('resize', position, options);
+    view.visualViewport?.addEventListener('scroll', position, options);
+    doc.addEventListener('pointerdown', event => {
+      if (!panel.contains(event.target) && !trigger.contains(event.target)) close();
+    }, {...options,capture:true});
+    doc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault(); event.stopPropagation(); close(); trigger.focus({preventScroll:true});
+    }, {signal:abort.signal});
+    position();
+    return stop;
+  }
   function createMPDiscountEditor() {
     const node = doc.createDocumentFragment();
     const trigger = element('button', '', 'quiet dc-discount-toggle');
@@ -25738,7 +25842,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     node.append(trigger, drawer);
     function refresh(force = false) {
       const value = manualMP(draft);
-      trigger.textContent = '手動MP軽減：' + manualMPCaption(value) + ' ▾';
+      const active = Boolean(value.all || value.magic);
+      trigger.dataset.active = String(active);
+      trigger.textContent = (active ? manualMPCaption(value).replace('すべて', '全て') : 'MP軽減') + ' ▾';
+      trigger.setAttribute('aria-label', '手動MP軽減：' + manualMPCaption(value));
       trigger.title = '装備・特技の自動軽減に追加する分';
       if (!opened && !force) return;
       for (const [input, n] of [[all,value.all],[magic,value.magic]])
@@ -25752,17 +25859,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       statusLine.classList.toggle('dc-warning', !ok);
     }
     function position() {
-      const v = view.visualViewport, x = v?.offsetLeft || 0, y = v?.offsetTop || 0;
-      const w = v?.width || doc.documentElement.clientWidth, h = v?.height || view.innerHeight;
-      const b = trigger.getBoundingClientRect(), gap = 4, pad = 6;
-      drawer.style.maxWidth = Math.max(1, w - 2*pad) + 'px';
-      drawer.style.maxHeight = Math.max(1, h - 2*pad) + 'px';
-      const r = drawer.getBoundingClientRect();
-      drawer.style.left = Math.max(x+pad, Math.min(b.left, x+w-r.width-pad)) + 'px';
-      const top = b.bottom+gap+r.height <= y+h-pad ? b.bottom+gap : b.top-gap-r.height;
-      drawer.style.top = Math.max(y+pad, Math.min(top, y+h-r.height-pad)) + 'px';
+      placeTurnPanel(trigger, drawer);
     }
-    function dispose() { listeners?.abort(); listeners = undefined; }
+    function dispose() { listeners?.(); listeners = undefined; }
     function beginOpen() {
       opened = true; trigger.setAttribute('aria-expanded','true');
       for (const panel of root.querySelectorAll('.dc-turn-options > details[open]')) panel.open = false;
@@ -25772,16 +25871,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       dispose();
       if (!show) { opened = false; trigger.setAttribute('aria-expanded','false'); return; }
       if (!opened) beginOpen();
-      position();
-      listeners = new view.AbortController();
-      const options = {passive:true, signal:listeners.signal};
-      view.addEventListener('resize', position, options);
-      view.addEventListener('scroll', position, {...options,capture:true});
-      view.visualViewport?.addEventListener('resize', position, options);
-      view.visualViewport?.addEventListener('scroll', position, options);
-      if (!native) doc.addEventListener('pointerdown', e => {
-        if (!drawer.contains(e.target) && !trigger.contains(e.target)) dismiss();
-      }, {capture:true, signal:listeners.signal});
+      listeners = trackTurnPanel(trigger, drawer, dismiss);
     }
     function leaveEditor(e) {
       if (!opened || !e.relatedTarget || drawer.contains(e.relatedTarget) || trigger.contains(e.relatedTarget)) return;
@@ -25793,7 +25883,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     drawer.addEventListener('focusout', leaveEditor);
     trigger.addEventListener('focusout', leaveEditor);
     drawer.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.stopPropagation(); close(); }
     });
     if (native) {
       trigger.popoverTargetElement = drawer;
@@ -25811,6 +25901,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     return {node, refresh, dispose};
   }
   function render() {
+    closeTurnPanel?.();
     const previousPC = pc;
     pc = getPC();
     selected = pc && pcKey(pc);
@@ -25900,13 +25991,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       // The drawers share a single slot. Escape and outside interaction dismiss
       // them without taking focus away from the next action.
       for (const [box, other] of [[targetBox, sealBox], [sealBox, targetBox]]) {
-        box.addEventListener('toggle', () => { if (box.open) other.open = false; });
+        let stop;
+        box.addEventListener('toggle', () => {
+          stop?.();
+          if (!box.open || !box.isConnected) return;
+          other.open = false;
+          if (personalMP) stop = trackTurnPanel(box.querySelector('summary'), box.querySelector('.dc-tool-drawer'), () => { box.open = false; });
+        });
         box.addEventListener('focusout', event => {
           if (box.open && event.relatedTarget && !box.contains(event.relatedTarget)) box.open = false;
         });
         box.addEventListener('keydown', event => {
-          if (event.key === 'Escape' && box.open) {
-            event.preventDefault(); box.open = false; box.querySelector('summary').focus();
+          if (event.key === 'Escape' && box.open && !event.isComposing && event.keyCode !== 229) {
+            event.preventDefault(); event.stopPropagation(); box.open = false; box.querySelector('summary').focus();
           }
         });
       }
@@ -26067,10 +26164,10 @@ function mountCharacterBookmarks({ host, normalize, getCharacter, load, busy = (
   const saveButton = '<button type="button" class="character-bookmarks-save" hidden>☆登録</button>';
   const statusLine = '<span class="character-bookmarks-status" role="status"></span>';
   host.innerHTML = `<details class="character-bookmarks-menu">
-    <summary>登録キャラ</summary>
+    <summary>マイリスト</summary>
     <div class="character-bookmarks-list">
     ${quickRegister ? '' : saveButton}
-    <p class="character-bookmarks-empty">登録キャラはありません。</p>
+    <p class="character-bookmarks-empty">マイリストは空です。</p>
     <ul></ul>
     ${quickRegister ? '' : statusLine}
     </div>
@@ -26744,7 +26841,7 @@ function refreshDuringPanel() {
       const identity = el("sessionWorkspaceIdentity");
       el("sessionWorkspaceName").textContent = name;
       el("sessionWorkspaceState").textContent = raw ? after && !postSessionWorkspace.ready ? "再読み込みが必要" :
-        !after && characterBaseline?.postSession ? "セッション後から引継ぎ" : "読み込み済み" : "";
+        !after && characterBaseline?.postSession ? "セッション後から引継ぎ" : "" : "";
       identity.title = raw ? name + "\n" + url : "";
       identity.hidden = !raw;
       if (sessionWorkspaceNavigation.view === "during") refreshDuringPanel();
