@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.21
+  version: v1.20.22
   date: 2026-12-14
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.21</title>
+  <title>収支・所持品｜SW2.5 v1.20.22</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -2395,23 +2395,26 @@
 }
 #duringComposer .dc-candidates .dc-search { flex:1 1 0; max-inline-size:13em; }
 #duringComposer .dc-candidates > .dc-preview-head > :is(button,h3) { white-space:nowrap; }
+#duringComposer .dc-candidates button:is(.dc-display-settings,.dc-display-done) {
+  order:1; margin-inline-start:auto; box-sizing:border-box; inline-size:7.5em;
+}
 @container tech-head (max-width: 437px) {
   #duringComposer .dc-display-settings > span { display:none; }
-  #duringComposer .dc-candidates button.dc-display-settings {
-    inline-size:max(28px,var(--edit-height)); padding:0; line-height:1;
+  #duringComposer .dc-candidates button:is(.dc-display-settings,.dc-display-done) {
+    inline-size:44px; padding:0; line-height:1;
   }
   #duringComposer .dc-display-settings::before { content:'⚙︎' / ''; font-size:18px; }
 }
 @container tech-head (max-width: 366px) {
-  #duringComposer .dc-candidates .dc-search { flex-basis:100%; max-inline-size:100%; }
+  #duringComposer .dc-candidates .dc-search { order:2; flex-basis:100%; max-inline-size:100%; }
 }
-#duringComposer .dc-candidates button.dc-group-toggle {
+#duringComposer .dc-candidates :is(button.dc-group-toggle,label.dc-display-group) {
   display:inline-flex; align-items:center; gap:4px; text-align:start;
   color:inherit; font:inherit; min-block-size:var(--edit-height); max-inline-size:100%;
-  border:0; padding:0 2px; background:transparent; border-radius:3px;
+  border:0; padding:0 2px; margin:0; background:transparent; border-radius:3px; cursor:pointer; box-sizing:border-box;
 }
 #duringComposer .dc-group-toggle::before {
-  content:''; flex:none; border-block:4px solid transparent; border-inline-start:5px solid currentColor;
+  content:''; flex:none; width:18px; height:18px; background:currentColor; clip-path:polygon(33% 25%,72% 50%,33% 75%);
 }
 #duringComposer .dc-group-toggle[aria-expanded=true]::before { transform:rotate(90deg); }
 #duringComposer .dc-candidates .dc-group-toggle:not([aria-disabled=true]):hover { background:var(--workspace-blue-soft); }
@@ -2428,17 +2431,18 @@
 #duringComposer .dc-candidate-group.dc-spell-division::before { opacity:.55; }
 #duringComposer .dc-candidate-group .dc-display-item {
   display:inline-flex; gap:4px; align-items:center; margin:0; padding:1px 4px; box-sizing:border-box;
-  min-block-size:var(--edit-height); max-inline-size:100%; overflow-wrap:anywhere;
+  min-block-size:var(--dc-button-height,var(--edit-height)); max-inline-size:100%; overflow-wrap:anywhere;
   border:1px solid var(--line); border-radius:4px; cursor:pointer; white-space:normal;
 }
-#duringComposer .dc-display-item input { flex:none; margin:0; }
+#duringComposer :is(.dc-display-group,.dc-display-item) input { flex:none; margin:0; }
+#duringComposer .dc-display-item:has(input:disabled) { opacity:.65; cursor:default; }
 #duringComposer .dc-display-item:has(input:checked) { background:var(--workspace-blue-soft); }
 #duringComposer .dc-display-item:focus-within { outline:2px solid var(--workspace-blue); }
 #duringComposer .dc-candidate-group [hidden] { display:none; }
 #duringComposer .dc-candidates .dc-display-done { background:var(--dc-ink); color:white; }
 @media(max-width:779px) {
-  #duringComposer .dc-candidates button.dc-group-toggle {
-    display:flex; width:100%; min-block-size:0; position:relative; justify-content:start;
+  #duringComposer .dc-candidates :is(button.dc-group-toggle,label.dc-display-group) {
+    display:flex; width:100%; min-block-size:24px; position:relative; justify-content:start;
   }
   #duringComposer .dc-group-toggle::after { content:''; position:absolute; inset:-3px 0 -2px; }
   #duringComposer .dc-candidate-group.dc-folded h4 { margin-block-end:0; border-bottom:0; }
@@ -2714,7 +2718,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.21</span>
+          <span class="version">v1.20.22</span>
         </div>
       </div>
       <div class="topActions">
@@ -2967,6 +2971,12 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
+            <h3>v1.20.22</h3>
+            <p class="changelogDate">2026-12-14</p>
+            <ul><li>個々の技のチェックを残して、分類ごとに表示を切り替えられるようにしました。</li>
+            <li>魔法行使に付ける宣言と持続する宣言を区別し、アンナマリーアを流派秘伝にまとめました。</li></ul>
+          </div>
+          <div class="changelogItem">
             <h3>v1.20.21</h3>
             <p class="changelogDate">2026-12-14</p>
             <ul><li>「技を追加」で「このキャラに保存」を選ぶと、同じブラウザーで次回も候補に表示します。</li>
@@ -2987,12 +2997,6 @@
             <p class="changelogDate">2026-12-13</p>
             <ul><li>習得した流派秘伝を動作別に表示し、対応する攻撃や魔法の式に反映します。個別の効果には更新した行動宣言データが必要です。</li>
             <li>補足説明を一括または画面別に切り替えられるようにしました。注意・エラーは引き続き表示します。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.17</h3>
-            <p class="changelogDate">2026-12-13</p>
-            <ul><li>セッション後のコマ入力と各見出しを整理し、1ゾロの加算点と買い物への引き継ぎを確認しやすくしました。</li>
-            <li>「収支にメモ」を見出しへ移し、消耗品とその他の追加ボタンを表示設定で隠せるようにしました。データ管理も用途別に分けました。</li></ul>
           </div>
 
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
@@ -3602,7 +3606,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.21";
+    const VERSION = "v1.20.22";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -20400,12 +20404,12 @@ const declarationFeatName = value => normalize(typeof value === 'string' ? value
   .replace(/^《\s*|\s*》$/gu, '');
 const magicUseFeats = new Set([
   'クリティカルキャストI', 'クリティカルキャストII', 'ダブルキャスト',
-  'バイオレントキャストI', 'バイオレントキャストII',
+  'バイオレントキャストI', 'バイオレントキャストII', 'カニングキャストI', 'カニングキャストII', 'クイックキャスト',
   '魔法拡大/威力確実化', '魔法拡大/確実化', '魔法拡大/数', '魔法拡大/距離',
-  '魔法拡大/時間', '魔法拡大/範囲', '魔法拡大すべて', '魔法収束', '魔法制御',
+  '魔法拡大/時間', '魔法拡大/範囲', '魔法拡大すべて', '魔法収束',
 ]);
 const nonMagicUseFeats = new Set([
-  'マルチアクション', '魔力撃', 'ディフェンススタンス', 'かばうI', 'かばうII',
+  '魔法制御', 'マルチアクション', '魔力撃', 'ディフェンススタンス', 'かばうI', 'かばうII',
   '全力攻撃I', '全力攻撃II', '全力攻撃III', '必殺攻撃I', '必殺攻撃II', '必殺攻撃III',
   '薙ぎ払いI', '薙ぎ払いII', '斬り返しI', '斬り返しII', '牽制攻撃I', '牽制攻撃II', '牽制攻撃III',
 ]);
@@ -21841,6 +21845,16 @@ const attackFeatFamilies = new Set(['薙ぎ払い', 'テイルスイング', '�
 const attackFeat = (row, item) => row.timing === 'declare' && !item?.markedReduction &&
   (attackFeatFamilies.has(featureFamily(featName(item))) || item?.kind === '秘伝' && (!item.mysticScope || item.mysticScope === 'physical'));
 const spellRowFeats = new Set(['魔法拡大/数', '魔法拡大/距離', '魔法拡大すべて']);
+// BM pp.28–32: links identify a particular cast. They are not numeric modifiers.
+const castBadges = new Map([
+  ['魔法制御',''], ['魔法収束',''], ['ダブルキャスト','追加分は手動'], ['マルチアクション',''],
+  ['クリティカルキャスト','C値は手動'], ['バイオレントキャスト','行使は手動'],
+  ['カニングキャスト','行使は手動'], ['クイックキャスト','MPは手動'],
+]);
+function castFamily(item) {
+  return item?.kind === '戦闘特技' ? featureFamily(featName(item).replace(/【放浪者】$/u, '')) : '';
+}
+const areaTarget = item => /^1エリア\(半径[0-9]+m\)\/(?:[0-9]+|すべて)$/u.test(oneLine(item.target).normalize('NFKC').replace(/\s/g,''));
 const temporaryNumberFeat = (row, item) => row.timing === 'declare' && item?.manualSource === true &&
   item.kind === '戦闘特技' && featName(item) === '魔法拡大/数';
 const numberSpellBindingField = 'numberSpellKey';
@@ -21851,7 +21865,7 @@ function formulaFeatBadge(row, item) {
   if (item?.kind === '秘伝' && !item.markedReduction && row.timing === 'declare') return '宣言のみ';
   if (item?.kind !== '戦闘特技') return '';
   const name = featName(item);
-  if (temporaryNumberFeat(row, item)) return '';
+  if (castBadges.has(castFamily(item))) return castBadges.get(castFamily(item));
   if (attackFeatFamilies.has(featureFamily(name)) || item.potionMasterUse || item.potionMasterControl) return '';
   if (spellRowFeats.has(name)) return '魔法行で設定';
   return row.timing === 'declare' ? '宣言のみ' : '式は手動';
@@ -21895,6 +21909,10 @@ const reusableRows = rows => rows.map(({ roll, rolled, rollResult, rolledResult,
 // Presets describe what to do, not who was targeted or what happened last turn.
 function presetRow(row, item) {
   const result = { id: row.id, timing: row.timing };
+  if (item?.kind === '魔法' && typeof row.useSchoolArt === 'boolean') {
+    result.useSchoolArt = row.useSchoolArt;
+    result.artMode = row.artMode;
+  }
   for (const key of ['rank', 'extensions', 'loadedGunId', 'activeBullet', 'temporarySkill', 'spellVariant', 'actionKey', 'attackKey', 'numberSpellKey']) {
     if (row[key] !== undefined) result[key] = Array.isArray(row[key]) ? [...row[key]] : row[key];
   }
@@ -22051,7 +22069,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   const personalMP = compact && adapters.characterMPDefaults === true;
   let quickRow, mpTotal, previewSize, previewObserver, disposeCandidateLayout, fullPreview = false;
   let selected, pc, session, draft, catalog = new Map();
-  let learnedMarkedRule;
+  let learnedMarkedRule, learnedAreaRule;
   const markedRuleFor = rows => learnedMarkedRule || rows?.map(row => catalog.get(row.id)?.markedReduction).find(Boolean);
   let spells = [], spellsState = 'idle', selectedPreset = '', copying = false;
   let titlebar, candidates, selection, selectedHeading, moveStatus, presetArea, output, status, candidateStatus, presetStatus, validation, copyButton;
@@ -22121,14 +22139,36 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const key = sealKey(name);
     return sealOverrides.get(key) ?? (key === pc.name || roster.some(other => sealKey(other) === key));
   }
-  function markedReductionContext(row) {
+  // BM pp.30–31,40,57. A sustained declaration is not consumed by the first cast.
+  // Existing saves with an explicit link keep that scope, even after reordering.
+  function sustainedSpell(row, item) {
+    if (session.prep || item.kind !== '魔法') return {};
+    const prior = draft.rows.slice(0, draft.rows.indexOf(row)).filter(entry => entry.timing === 'declare');
+    const ongoing = prior.filter(entry => entry.numberSpellKey === undefined);
+    const linked = numberLinks.get(row) || [];
+    const temporaryNumberExpansion = [...ongoing, ...linked].some(entry => temporaryNumberFeat(entry, catalog.get(entry.id)));
     const rule = markedRuleFor(draft.rows);
-    if (session.prep || !rule) return {};
-    const position = draft.rows.indexOf(row);
-    const declared = draft.annaContinues || draft.rows.some((entry, index) =>
-      index < position && entry.timing === 'declare' &&
-        (catalog.get(entry.id)?.markedReduction === rule || catalog.get(entry.id)?.name === rule.continuesFeat));
-    if (!declared) return {};
+    const all = prior.some(entry => featName(catalog.get(entry.id)) === (rule?.continuesFeat || '魔法拡大すべて').normalize('NFKC'));
+    const anna = rule && oneLine(item.target).normalize('NFKC') === oneLine(rule.target).normalize('NFKC') && spellNumberRules(item).canExpand;
+    const direct = anna ? draft.annaContinues || prior.some(entry => catalog.get(entry.id)?.markedReduction === rule)
+      : [...ongoing,...linked].map(entry => catalog.get(entry.id)?.areaRule).find(Boolean);
+    const artMode = (anna ? 'marked' : 'area') + (direct ? ':direct' : ':all');
+    const preference = row.artMode === artMode && typeof row.useSchoolArt === 'boolean' ? row.useSchoolArt : undefined;
+    const options = { temporaryNumberExpansion, artMode };
+    if (anna && (direct || all && learnedMarkedRule)) {
+      options.artLabel = rule.shortLabel;
+      // Preserve the previous default under 魔法拡大すべて, including saved drafts.
+      options.enabled = preference ?? true;
+      if (options.enabled) Object.assign(options, markedReductionContext(row, rule));
+    } else if (areaTarget(item) && (direct || all && learnedAreaRule)) {
+      const area = direct || learnedAreaRule;
+      options.artLabel = area.label;
+      options.enabled = preference ?? Boolean(direct);
+      if (options.enabled) options.areaRule = area;
+    }
+    return options;
+  }
+  function markedReductionContext(row, rule) {
     const roster = targetRoster();
     return { markedReduction: rule, annaDeclared: true, annaEquipped: hasDeclarationEquipment(pc, rule.equipment),
       annaMarkedTargets: targetParts(row.target).filter(name => markedTarget(name, roster)) };
@@ -22161,16 +22201,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   function resolve(row, item) {
     const context = { pc, item, row, prep: session.prep };
     const { effectiveItem, extensions, material, selfOnly, override } = effectiveDeclaration(row, item);
-    const areaRule = catalog.get(numberLinks.get(row)?.[0]?.id)?.areaRule;
-    const temporaryNumberExpansion = numberLinks.has(row) && !areaRule;
+    const sustained = sustainedSpell(row, effectiveItem);
+    const { areaRule, temporaryNumberExpansion } = sustained;
     const areaEquipped = areaRule && hasDeclarationEquipment(pc, areaRule.equipment);
     const variant = spellVariant(row, item);
     const resource = evaluateRow(variant ? { ...row, spellVariant: variant } : row, effectiveItem, {
       casterName: pc.name, casterFeats: pc.feats, showMP: draft.showMP === true,
       ...adapters.resourceContext?.(context),
-      temporaryNumberExpansion, areaRule, areaEquipped,
+      ...sustained, areaEquipped,
       mpDiscountScope: draft.mpDiscountScope, mpDiscountAmounts: personalMP ? draft.mpDiscountAmounts : undefined,
-      ...(item.kind === '魔法' ? markedReductionContext(row) : {}),
     });
     const performance = item.performance;
     const count = temporaryNumberExpansion && actionCountLabel(effectiveItem, row.timing) === '対象数' ? resource.uses : row.count;
@@ -22186,7 +22225,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const groupLabel = effectiveItem.potionMasterUse || effectiveItem.selfOnly || fixedSpellTarget(effectiveItem) ? '' : selectedGroupLabel(row);
     const line = performance && (performance.power != null || performed)
       ? `${performance.power != null ? `2d${performance.power >= 0 ? '+' : ''}${performance.power} ` : ''}【${item.name}】${performed}${row.target ? `→${groupLabel || declarationLine(row.target)}` : ''}` : '';
-    return { ...resource, suffix: suffix ? `（${suffix}）` : '', line, groupLabel, name: item.custom || item.manualText ? declarationLine(row.actionName) || item.name : item.potionName || item.name,
+    return { ...resource, sustained, suffix: suffix ? `（${suffix}）` : '', line, groupLabel, name: item.custom || item.manualText ? declarationLine(row.actionName) || item.name : item.potionName || item.name,
       note: [item.condition === 'なし' ? '' : item.condition, performance?.requirement && `必要楽素 ${performance.requirement}`, performance?.instrument, ...material].filter(Boolean).join('、'),
       selfOnly,
       countLabel: actionCountLabel(effectiveItem, row.timing), targetLabel: effectiveItem.target, ...override };
@@ -22597,41 +22636,82 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     return { attacks, choices, links, attached, positions };
   }
-  function numberSpellBindings(positions) {
-    const feats = draft.rows.filter(row => temporaryNumberFeat(row, catalog.get(row.id)) || row.timing === 'declare' && catalog.get(row.id)?.areaRule);
-    const eligible = [];
+  // Keep numberSpellKey as the saved field for compatibility with earlier presets.
+  function castBindings(bindings) {
+    const feats = draft.rows.filter(row => {
+      const item = catalog.get(row.id);
+      return row.timing === 'declare' && (castBadges.has(castFamily(item)) ||
+        row.numberSpellKey !== undefined && (temporaryNumberFeat(row, item) || item?.areaRule));
+    });
     const links = new Map(), choices = new Map();
     numberLinks = links;
     if (!feats.length || session.prep) return { links, choices };
     const reserved = new Set(draft.rows.flatMap(row => [row.actionKey, row.attackKey, row.numberSpellKey]).filter(Boolean));
-    const used = new Set();
+    const used = new Set(bindings.attacks.keys());
+    const eligible = [...bindings.attacks].filter(([,target]) => eligibleMysticAttack(target.weapon, {mode:'melee'}));
     for (const [index, row] of draft.rows.entries()) {
       const item = catalog.get(row.id);
       if (item?.kind !== '魔法' || !isAllowedTiming(item, row)) continue;
       const { effectiveItem } = effectiveDeclaration(row, item);
-      const area = /^1エリア\(半径[0-9]+m\)\/(?:[0-9]+|すべて)$/u.test(oneLine(effectiveItem.target).normalize('NFKC').replace(/\s/g,''));
-      if (!area && (effectiveItem.selfOnly || fixedSpellTarget(effectiveItem) || !spellNumberRules(effectiveItem).canExpand)) continue;
       if (typeof row.actionKey !== 'string' || !row.actionKey || used.has(row.actionKey)) {
         do { row.actionKey = 'spell-' + ++nextSpellId; } while (reserved.has(row.actionKey));
         reserved.add(row.actionKey);
       }
       used.add(row.actionKey);
-      eligible.push([row.actionKey, { row, area, caption: `${(positions?.get(row) ?? index) + 1}行目・${item.displayName || item.name}` }]);
+      eligible.push([row.actionKey, { row, spell:effectiveItem, caption: `${(bindings.positions.get(row) ?? index) + 1}行目・${item.displayName || item.name}` }]);
     }
-    // Keep a deleted target's reference so it cannot move to a different spell.
+    function fits(feat, { row, spell }) {
+      const item = catalog.get(feat.id), family = castFamily(item);
+      if (spell?.id === 'TC-014-19') return false;
+      if (family === 'マルチアクション') return row.timing === 'main';
+      if (!spell) return false;
+      if (item.areaRule) return areaTarget(spell);
+      if (temporaryNumberFeat(feat, item)) return spellNumberRules(spell).canExpand;
+      if (family === 'ダブルキャスト') return row.timing === 'main';
+      if (family === '魔法制御' || family === '魔法収束') {
+        // BM p.31: a numeric area cap is different from 空間/すべて.
+        return areaTarget(spell) && !spell.target.trim().endsWith('すべて') ||
+          family === '魔法制御' && (/貫通|突破/u.test(spell.shape || spell.range) || spell.id === 'TC-014-25');
+      }
+      const roll = spell.spellRoll;
+      if (family === 'クリティカルキャスト') return roll?.kind === 'damage' && !roll.bands;
+      if (family === 'バイオレントキャスト') return roll?.kind === 'damage' && spell.duration === '一瞬' ||
+        roll?.kind === 'healing' && /アンデッド.*ダメージ/u.test(roll.note || '');
+      if (family === 'クイックキャスト') return !roll?.resist || roll.resist === 'eliminate';
+      return family === 'カニングキャスト';
+    }
     const pending = spellsState !== 'loaded' && draft.rows.some(row => !catalog.has(row.id));
-    for (const feat of feats) {
-      const available = eligible.filter(([, target]) => target.area === Boolean(catalog.get(feat.id)?.areaRule));
-      if (feat.numberSpellKey === undefined && available.length === 1 && !pending) feat.numberSpellKey = available[0][0];
-      const target = available.find(([key]) => key === feat.numberSpellKey)?.[1];
-      if (target && !links.has(target.row)) links.set(target.row, [feat]);
+    const family = row => castFamily(catalog.get(row.id)) || row.id;
+    const available = feat => eligible.filter(([,target]) => fits(feat,target) &&
+      !(links.get(target.row) || []).some(other => other !== feat && family(other) === family(feat)));
+    // An explicit selection takes precedence over a sole automatic match. An
+    // explicit detach or removal of a target must never redirect a declaration.
+    for (const feat of [...feats.filter(f => f.numberSpellKey), ...feats.filter(f => f.numberSpellKey === undefined)]) {
+      const options = available(feat);
+      if (!pending && feat.numberSpellKey === undefined && options.length === 1 && !needsCheck(feat, options[0][1])) feat.numberSpellKey = options[0][0];
+      const target = options.find(([key]) => key === feat.numberSpellKey)?.[1];
+      if (target) links.set(target.row, [...(links.get(target.row) || []), feat]);
     }
-    for (const feat of feats) choices.set(feat, eligible.filter(([, target]) =>
-      target.area === Boolean(catalog.get(feat.id)?.areaRule) && (!links.has(target.row) || links.get(target.row)[0] === feat)));
+    function needsCheck(feat,target) {
+      const family = castFamily(catalog.get(feat.id));
+      const roll = target.spell?.spellRoll;
+      if (family === 'クイックキャスト' && !roll?.resist) return '抵抗：消滅のみ';
+      if (family === 'バイオレントキャスト' && roll?.kind === 'healing') return '対アンデッドのみ';
+      return '';
+    }
+    for (const feat of feats) choices.set(feat, available(feat).map(([id, target]) =>
+      [id, {...target, check:needsCheck(feat,target)}]));
     return { links, choices };
   }
+  function combinedLinks(bindings, number) {
+    const links = new Map(bindings.links);
+    for (const [row, feats] of number.links) {
+      links.set(row, [...(links.get(row) || []), ...feats].sort((a,b) => draft.rows.indexOf(a) - draft.rows.indexOf(b)));
+    }
+    return links;
+  }
   function compactBindings(bindings, number) {
-    const links = new Map([...bindings.links, ...number.links]);
+    const links = combinedLinks(bindings, number);
     const attached = new Map(bindings.attached);
     for (const [target, feats] of number.links) for (const feat of feats) attached.set(feat, target.actionKey);
     const choices = new Map([...bindings.choices, ...number.choices]);
@@ -22887,12 +22967,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     let saved;
     try { saved = JSON.parse(view.localStorage.getItem(CANDIDATE_PREFS + selected)); }
     catch { /* Defaults apply even if storage is inaccessible or damaged. */ }
-    return { hidden:strings(saved?.hidden, []), folded:strings(saved?.folded, ['その他の秘伝']) };
+    return { hidden:strings(saved?.hidden, []), hiddenGroups:strings(saved?.hiddenGroups, []), folded:strings(saved?.folded, ['その他の秘伝']) };
   }
   function saveCandidatePrefs() {
     try {
       view.localStorage.setItem(CANDIDATE_PREFS + selected, JSON.stringify({
-        hidden:[...candidatePrefs.hidden], folded:[...candidatePrefs.folded],
+        hidden:[...candidatePrefs.hidden], hiddenGroups:[...candidatePrefs.hiddenGroups], folded:[...candidatePrefs.folded],
       }));
       unsavedCandidates.delete(selected);
       tell('', candidateStatus);
@@ -22929,7 +23009,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         masterPotionName ||= item.potionMasterControl;
         continue;
       }
-      const label = item.kind === '秘伝' ? '流派秘伝' : item.kind === 'ポーション' ? (compact ? 'ポーション（主）' : 'ポーション（主動作）') : RULE_SYMBOLS[item.school]?.label || item.kind;
+      const label = item.kind === '秘伝' || item.markedReduction ? '流派秘伝' : item.kind === 'ポーション' ? (compact ? 'ポーション（主）' : 'ポーション（主動作）') : RULE_SYMBOLS[item.school]?.label || item.kind;
       const entries = timing ? [{ item, timing }] : [];
       for (const extension of item.extensions || []) {
         const alternate = session.prep ? (extension.timings?.includes('prep') ? 'prep' : '') : extension.timings?.find(key => key !== 'prep');
@@ -23000,7 +23080,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       list.append(group);
     }
     if (unknownMystic.length) {
-      const extra = element('details', undefined, 'dc-candidate-group dc-unknown-mystic');
+      const extra = element(editingCandidates ? 'section' : 'details', undefined, 'dc-candidate-group dc-unknown-mystic');
       extra.open = seeUnknownMystic;
       if (!compact) extra.addEventListener('toggle', () => { seeUnknownMystic = extra.open; });
       const buttons = element('div', undefined, 'dc-ability-buttons');
@@ -23014,7 +23094,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         buttons.append(add);
         if (focusId === item.id) focusButton = add;
       }
-      extra.append(element('summary', `その他の秘伝（${unknownMystic.length}）`), buttons);
+      extra.append(element(editingCandidates ? 'h4' : 'summary', `その他の秘伝（${unknownMystic.length}）`), buttons);
       list.append(extra);
       total += unknownMystic.length;
     }
@@ -23080,7 +23160,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const sections = [...list.children].map(group => {
       const title = group.querySelector('h4,summary');
       const mystic = group.tagName === 'DETAILS';
-      const key = mystic ? 'その他の秘伝' : title.textContent;
+      const key = group.classList.contains('dc-unknown-mystic') ? 'その他の秘伝' : title.textContent;
       let toggle;
       if (compact) {
         const fold = event => {
@@ -23092,10 +23172,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           saveCandidatePrefs();
           filterGroups();
         };
-        if (mystic) {
+        if (editingCandidates) {
+          const check = checkbox(title.textContent, !candidatePrefs.hiddenGroups.has(key), show => {
+            if (show) candidatePrefs.hiddenGroups.delete(key);
+            else candidatePrefs.hiddenGroups.add(key);
+            for (const input of group.querySelectorAll('.dc-display-item input')) input.disabled = !show;
+            saveCandidatePrefs();
+          });
+          check.classList.add('dc-display-group');
+          title.replaceChildren(check);
+        } else if (mystic) {
           toggle = title;
           toggle.addEventListener('click', fold);
-        } else if (!editingCandidates) {
+        } else {
           toggle = button(key, fold, 'dc-group-toggle');
           title.replaceChildren(toggle);
         }
@@ -23111,6 +23200,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             saveCandidatePrefs();
           });
           label.classList.add('dc-display-item');
+          label.querySelector('input').disabled = candidatePrefs.hiddenGroups.has(key);
           node.replaceWith(label);
           node = label;
         }
@@ -23135,7 +23225,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         let found = false;
         for (const {id, names, node} of options) {
           node.hidden = query ? !names.some(name => name.includes(query))
-            : compact && !editingCandidates && candidatePrefs.hidden.has(id);
+            : compact && !editingCandidates && (candidatePrefs.hiddenGroups.has(key) || candidatePrefs.hidden.has(id));
           if (!node.hidden) found = true;
         }
         const drugs = group.querySelector('.dc-potion-choices');
@@ -23178,8 +23268,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (editingCandidates) {
         const reset = button('すべて表示', () => {
           candidatePrefs.hidden.clear();
+          candidatePrefs.hiddenGroups.clear();
           candidatePrefs.folded.clear();
-          for (const input of list.querySelectorAll('.dc-display-item input')) input.checked = true;
+          for (const input of list.querySelectorAll('.dc-display-group input,.dc-display-item input')) {
+            input.checked = true;
+            input.disabled = false;
+          }
           saveCandidatePrefs();
         }, 'quiet');
         heading.append(reset, button('完了', finish, 'dc-display-done'));
@@ -23240,7 +23334,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   }
   function currentCompactBindings() {
     const attacks = attackBindings();
-    return compactBindings(attacks, numberSpellBindings(attacks.positions));
+    return compactBindings(attacks, castBindings(attacks));
   }
   function compactLinkControl(field) {
     return field === numberSpellBindingField ? 'number-spell-link' : 'attack-link';
@@ -23256,7 +23350,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     refreshOutput();
     focusSelectedRow(row, focus);
     const name = catalog.get(row.id)?.name || '宣言';
-    const label = field === numberSpellBindingField ? '魔法' : '攻撃';
+    const label = bindingLabel(row, field);
     moveStatus.textContent = target
       ? `${name}を${groups.captions.get(target.row)}に適用しました。`
       : `${name}を${label}未指定にしました。`;
@@ -23498,7 +23592,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     handle.append(gripDots());
     handle.type = 'button';
     handle.dataset.dcControl = 'move';
-    const action = field === numberSpellBindingField ? '魔法' : '攻撃';
+    const action = bindingLabel(row, field);
     const attachHint = field ? `。${action}の枠に重ねて適用` : '';
     handle.title = attached ? `${action}の枠に重ねて付け替え。解除は隣の選択欄から`
       : '行の間へドラッグ、または上下矢印、Home、Endで並べ替え' + attachHint;
@@ -23572,8 +23666,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     });
     return handle;
   }
+  function bindingLabel(row, field) {
+    if (castFamily(catalog.get(row.id)) === 'マルチアクション') return '攻撃・魔法';
+    return field === numberSpellBindingField ? '魔法' : '攻撃';
+  }
   function makeCompactLinkPicker(row, name, field, groups) {
-    const action = field === numberSpellBindingField ? '魔法' : '攻撃';
+    const action = bindingLabel(row, field);
     const picker = select([], `${name}を適用する${action}`);
     picker.className = 'dc-attack-link dc-inline-binding';
     picker.dataset.dcControl = compactLinkControl(field);
@@ -23582,12 +23680,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     return picker;
   }
   function updateCompactLinkPicker(picker, row, groups) {
-    const action = picker.dataset.dcControl === 'number-spell-link' ? '魔法' : '攻撃';
+    const action = bindingLabel(row, picker.dataset.dcControl === 'number-spell-link' ? numberSpellBindingField : attackBindingField);
     const current = groups.attached.get(row) || '';
     const targets = groups.choices.get(row) || [];
     const empty = current ? '適用を外す' : targets.length ? action + '未指定' : action + '候補なし';
     const options = [['', empty], ...targets.map(([key, target]) => [
-      key, groups.captions.get(target.row) + (key === current ? '（現在）' : '')
+      key, groups.captions.get(target.row) + (target.check ? '（' + target.check + '）' : '') + (key === current ? '（現在）' : '')
     ])];
     // Target names can change as the user types. Preserve native options, focus
     // and keyboard selection unless the available action keys actually change.
@@ -23748,6 +23846,14 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         controls.append(box);
       } else controls.append(toggle);
     }
+    if (effective.sustained?.artLabel) {
+      controls.append(checkbox(effective.sustained.artLabel, effective.sustained.enabled, checked => {
+        row.artMode = effective.sustained.artMode;
+        row.useSchoolArt = checked;
+        clearFeedback();
+        refreshOutput();
+      }));
+    }
     const extra = adapters.renderRowOptions?.(rowContext);
     if (extra) controls.append(extra);
     const details = element('p', '', 'dc-muted dc-resource-note');
@@ -23824,7 +23930,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (restored !== row) { draft.rows[i] = restored; changedIds = undefined; }
     }
     const bindings = attackBindings();
-    const number = numberSpellBindings(bindings.positions);
+    const number = castBindings(bindings);
     const groups = compact && compactBindings(bindings, number);
     const units = compact ? draft.rows.flatMap(row => groups.attached.has(row) ? []
       : [{ rows: [...(groups.links.get(row) || []), row], key: groups.targets.get(row) || '' }]) : [];
@@ -23932,8 +24038,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       if (numberTargets && !compact) {
         const key = numberTargets.find(([id, target]) => id === row.numberSpellKey && number.links.get(target.row)?.includes(row))?.[0] || '';
-        const label = key ? '適用しない' : numberTargets.length ? '適用する魔法を選択' : '対象の魔法なし';
-        const picker = select([['', label], ...numberTargets.map(([id, target]) => [id, target.caption])], item.areaRule ? item.name + 'を使う魔法' : '魔法拡大／数を使う魔法', key);
+        const action = bindingLabel(row,field);
+        const label = key ? '適用しない' : numberTargets.length ? '適用する' + action + 'を選択' : '対象の' + action + 'なし';
+        const picker = select([['', label], ...numberTargets.map(([id, target]) => [id, target.caption])], item.name + 'を使う' + bindingLabel(row,field), key);
         picker.dataset.dcControl = 'number-spell-link';
         picker.className = 'dc-attack-link';
         picker.disabled = !numberTargets.length;
@@ -24735,7 +24842,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       update(nextRow, nextItem, index, result, declared, resolvedWeapon, nextPsychokinesisMode = '', shot, shots = [], effects = {}) {
       row = nextRow;
       item = nextItem;
-      const area = catalog.get(numberLinks.get(row)?.[0]?.id)?.areaRule;
+      const area = result.sustained?.areaRule;
       const listedLimit = /^1エリア\(半径[0-9]+m\)\/([0-9]+)$/u.exec(oneLine(item.target).normalize('NFKC').replace(/\s/g,''))?.[1];
       if (item.spellRoll && (listedLimit || area)) {
         // Keep the catalog immutable: another cast of the same spell may not be expanded.
@@ -25024,8 +25131,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (personalMP && draft.rows.length) delete draft.followMPStandard;
     const markedReduction = markedRuleFor(draft.rows);
     const bindings = attackBindings();
-    const number = numberSpellBindings(bindings.positions);
+    const number = castBindings(bindings);
     const groups = compact && compactBindings(bindings, number);
+    const allLinks = groups?.links || combinedLinks(bindings, number);
     const evaluations = new Map();
     const usage = new Map();
     for (const [index, row] of draft.rows.entries()) {
@@ -25146,7 +25254,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     limitWarning.textContent = warning;
     limitWarning.hidden = !warning;
     const value = formatDeclaration(draft.rows, catalog, { resolve: row => evaluations.get(row),
-      showMP: draft.showMP === true, attackLinks: groups ? groups.links : new Map([...bindings.links, ...number.links]) });
+      showMP: draft.showMP === true, attackLinks: allLinks });
     if (output.value !== value) {
       output.value = value;
     }
@@ -25175,7 +25283,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     privateOutput.parentElement.hidden = !privateOutput.textContent;
     hpOutput.value = formatIndependentHPRoll(summary);
     hpCopy.parentElement.hidden = !hpOutput.value;
-    refreshSpellRolls(evaluations, groups ? { ...bindings, positions: groups.positions } : bindings);
+    refreshSpellRolls(evaluations, { ...bindings, links:allLinks, positions:groups?.positions || bindings.positions });
     saveSession();
   }
   function updatePreviewToggle() {
@@ -25399,6 +25507,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   function updateCatalog() {
     const items = adapters.catalog?.(pc, spells) || declarationCatalog(pc, spells);
     learnedMarkedRule = items.find(item => item.markedReduction)?.markedReduction;
+    learnedAreaRule = items.find(item => item.areaRule)?.areaRule;
     catalog = new Map(items.map(item => [item.id, item]));
     catalog.set('potion:custom', { id: 'potion:custom', name: 'ポーション（自由入力）', kind: 'ポーション',
       timings: ['main'], custom: true });
@@ -25952,6 +26061,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     sealList.setAttribute('role', 'group');
     continued = checkbox(markedRuleFor(draft.rows)?.labels.continued ?? '', false, checked => {
       draft.annaContinues = checked;
+      drawSelection();
       refreshOutput();
     });
     sealBox.append(element('summary', '魔法印'));
