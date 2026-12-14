@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.22
+  version: v1.20.23
   date: 2026-12-14
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.22</title>
+  <title>収支・所持品｜SW2.5 v1.20.23</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -2709,6 +2709,78 @@
 #duringComposer .dc-manual-pair { display:inline-flex; gap:2px; max-width:100%; }
 
 /* CASH-SESSION-CSS-END */
+/* Cashbook turn controls: keep the native checkbox, select, and disclosure behavior. */
+#duringComposer.declaration-composer {
+  --cash-control-height:24px;
+  --cash-control-pad:6px;
+  --cash-control-size:12px;
+}
+#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-discount-toggle, .dc-turn-options > details > summary),
+#duringComposer .dc-candidates > .dc-preview-head > :is(button, .dc-search) {
+  box-sizing:border-box; min-block-size:var(--cash-control-height); block-size:var(--cash-control-height);
+  border:1px solid var(--dc-frame); border-radius:5px; margin-block:0;
+  padding:0 var(--cash-control-pad); font-size:var(--cash-control-size); line-height:1.2;
+}
+#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-turn-options > details > summary) {
+  color:var(--dc-ink); background:var(--paper); font-weight:600;
+}
+#duringComposer .dc-turn-strip .dc-prep-toggle {
+  position:relative; display:inline-flex; align-items:center; white-space:nowrap;
+}
+#duringComposer .dc-turn-strip .dc-prep-toggle input {
+  position:absolute; inline-size:1px; block-size:1px; margin:0; clip-path:inset(50%);
+}
+#duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked) {
+  color:#fff; background:var(--session-selected-bg); border-color:var(--session-selected-bg);
+}
+#duringComposer .dc-turn-strip .dc-battle-rule { position:relative; min-block-size:0; margin-block:0; }
+#duringComposer .dc-turn-strip .dc-battle-rule select {
+  appearance:none; padding-inline-end:calc(var(--cash-control-pad) + 12px); cursor:pointer;
+}
+#duringComposer .dc-turn-strip .dc-battle-rule::after {
+  content:'▾' / ''; pointer-events:none; position:absolute; inset-inline-end:var(--cash-control-pad);
+  inset-block-start:50%; transform:translateY(-50%); color:var(--dc-ink); font-size:var(--cash-control-size);
+}
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary {
+  display:inline-flex; align-items:center; gap:3px; list-style:none; white-space:nowrap;
+}
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary::marker { content:''; }
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary::-webkit-details-marker { display:none; }
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { content:'▾' / ''; }
+#duringComposer .dc-turn-strip .dc-turn-options > details[open] > summary {
+  background:var(--workspace-blue-soft);
+}
+#duringComposer .dc-candidates > .dc-preview-head { column-gap:5px; }
+#duringComposer .dc-candidates > .dc-preview-head > button:is(.dc-display-settings,.dc-display-done) {
+  order:1; inline-size:calc(4em + 2 * var(--cash-control-pad) + 2px); margin-inline-start:auto;
+}
+#duringComposer .dc-candidates > .dc-preview-head > .dc-display-settings > span { display:none; }
+/* The existing aria-label remains the accessible name. */
+#duringComposer .dc-candidates > .dc-preview-head > .dc-display-settings::before {
+  content:'表示設定' / ''; font-size:inherit;
+}
+#duringComposer .dc-candidates > .dc-preview-head > .dc-search {
+  flex:1 1 7.5em; max-inline-size:none; min-inline-size:0;
+}
+@container tech-head (max-width:385px) {
+  #duringComposer .dc-candidates > .dc-preview-head > .dc-search {
+    order:2; flex-basis:100%; max-inline-size:100%;
+  }
+}
+@media (max-width:700px) {
+  #duringComposer.declaration-composer { --cash-control-height:30px; --cash-control-pad:4px; --cash-control-size:13px; }
+  #duringComposer .dc-turn-strip > :is(.dc-toolbar, .dc-turn-options) { gap:4px; }
+  #duringComposer .dc-turn-strip .dc-discount-toggle { min-inline-size:0; min-width:0; }
+  #duringComposer .dc-candidates > .dc-preview-head > .dc-search {
+    min-block-size:34px; block-size:34px; font-size:16px;
+  }
+}
+@media (forced-colors:active) {
+  #duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked) {
+    color:HighlightText; background:Highlight; border-color:Highlight;
+  }
+  #duringComposer .dc-turn-strip .dc-battle-rule::after { color:ButtonText; }
+}
   </style>
 </head>
 <body>
@@ -2718,7 +2790,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.22</span>
+          <span class="version">v1.20.23</span>
         </div>
       </div>
       <div class="topActions">
@@ -2814,7 +2886,8 @@
           </details>
           <details class="disclosure"><summary>コマの追加パレット</summary>
             <p>専用CSVを登録すると、装備判定・道具の回復・戦利品の式を「変更内容を確認」からコマに追加できます。魔法を使うときは「セッション中」で対象と実消費MPを確認し、「宣言文をコピー」を押してください。</p>
-            <p>「使う技」は見出しで分類を畳み、「技の表示設定」（狭い画面では歯車）で技を個別に隠せます。同じブラウザーでキャラごとに覚えます。隠した技も名前で検索できます。</p>
+            <p>「使う技」は見出しで分類を畳み、「表示設定」で分類や技を隠せます。同じブラウザーでキャラごとに覚えます。隠した技も名前で検索できます。</p>
+            <p>「[反]」は割り込みや判定の前後に使う能力を示す、ツール独自の記号です。</p>
             <p>「技を追加」で「このキャラに保存」を選ぶと、次回もこのブラウザーの「追加した技」に表示します。「×」は候補だけを外します。ゆとシートには書き込みません。</p>
             <p>「MP軽減」には、装備・特技の自動軽減に加えて引く分を指定します。「初期値に設定」で、同じブラウザーの次の宣言にも使えます。</p>
             <p>戦利品のお守りは遭遇時と撃破時の両方で装備した場合だけ。成長や装備変更後は最新版から再出力してください。設置済みのコマには自動同期しません。</p>
@@ -2970,6 +3043,12 @@
           <button id="closeChangelogBtn" type="button" class="small">閉じる</button>
         </div>
         <div class="modalBody">
+          <div class="changelogItem">
+            <h3>v1.20.23</h3>
+            <p class="changelogDate">2026-12-14</p>
+            <ul><li>複数のタブで行動宣言プリセットを編集したとき、別のキャラの保存を上書きしないようにしました。同じキャラに変更がある場合はお知らせします。</li>
+            <li>セッション中の操作帯と「使う技」の表示を整えました。</li></ul>
+          </div>
           <div class="changelogItem">
             <h3>v1.20.22</h3>
             <p class="changelogDate">2026-12-14</p>
@@ -3606,7 +3685,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.22";
+    const VERSION = "v1.20.23";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -7150,13 +7229,7 @@
       return showConfirm("表計算アプリで数式として解釈される可能性のある文字列が" + risk.count + "セルあります。\n列：" + risk.columns.map(column => column.name + "（" + column.count + "件）").join("、") +
         "\n\nCSVの名前・値は変更せず保存します。信頼できないデータは表計算アプリで直接開かず、対象列を文字列として取り込んでください。内容を変更せずに保存しますか？", { confirmText: "内容を変えずに保存", danger: true });
     }
-    async function exportPriceItemsCsv(items, filename, message, forceDetails = false) {
-      const detailKeys = forceDetails || (items || []).some(item => Object.keys(itemDetails(item)).length) ? ITEM_DETAIL_FIELDS.map(field => field.key) : [];
-      const rows = [["name", "price", "aliases", "category", "note", ...detailKeys]];
-      (items || []).forEach(item => {
-        rows.push([normalizeItemNameWidth(item.name), item.price, normalizeItemAliases(item.name, item.aliases).join("|"), item.category || "", item.note || "", ...detailKeys.map(key => item[key] ?? "")]);
-      });
-      if (!await approveCsvTextExport(rows)) return false;
+    function downloadApprovedCsvRows(rows, filename) {
       const csv = rows.map(cols => cols.map(v => {
         const s = String(v ?? "");
         return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
@@ -7170,6 +7243,15 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    }
+    async function exportPriceItemsCsv(items, filename, message, forceDetails = false) {
+      const detailKeys = forceDetails || (items || []).some(item => Object.keys(itemDetails(item)).length) ? ITEM_DETAIL_FIELDS.map(field => field.key) : [];
+      const rows = [["name", "price", "aliases", "category", "note", ...detailKeys]];
+      (items || []).forEach(item => {
+        rows.push([normalizeItemNameWidth(item.name), item.price, normalizeItemAliases(item.name, item.aliases).join("|"), item.category || "", item.note || "", ...detailKeys.map(key => item[key] ?? "")]);
+      });
+      if (!await approveCsvTextExport(rows)) return false;
+      downloadApprovedCsvRows(rows, filename);
       showToast(message);
       return true;
     }
@@ -7734,18 +7816,7 @@
     }
     async function downloadProcessCsvRows(rows, filename) {
       if (!await approveCsvTextExport(rows)) return false;
-      const csv = rows.map(cols => cols.map(v => {
-        const s = String(v ?? "");
-        return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-      }).join(",")).join("\n");
-      const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadApprovedCsvRows(rows, filename);
       return true;
     }
     function buildCsvAuthoringGuide() {
@@ -14253,6 +14324,17 @@
         tbody.appendChild(tr);
       });
     }
+    function syncDictionaryBrowseOptions(id, options) {
+      const select = el(id), chosen = select.value;
+      const html = '<option value="">指定なし</option>' + options.map(([key, label]) =>
+        '<option value="' + esc(JSON.stringify(key)) + '">' + esc(label) + '</option>'
+      ).join("");
+      if (select._optionsHtml !== html) {
+        select.innerHTML = html;
+        select._optionsHtml = html;
+      }
+      select.value = options.some(([key]) => JSON.stringify(key) === chosen) ? chosen : "";
+    }
     function renderConfirmedPriceTable(force = true) {
       const queryValue = itemSearchQuery("dictionarySearch");
       // 検索だけなら巨大な性能JSONを含む辞書全体を再シリアライズしない。
@@ -14276,16 +14358,10 @@
       });
       root.innerHTML = "";
       const items = state.confirmedPriceItems || [];
-      const skillOptions=itemAttributeOptions(items.filter(item=>isPriceItemVisible(item)&&!isSchoolExclusiveItem(item)),"browseSkills"), skillChosen=el("dictionarySkill").value;
-      const skillOptionsHtml='<option value="">指定なし</option>'+skillOptions.map(([key,label])=>'<option value="'+esc(JSON.stringify(key))+'">'+esc(label)+'</option>').join('');
-      if (el("dictionarySkill")._optionsHtml !== skillOptionsHtml) { el("dictionarySkill").innerHTML=skillOptionsHtml; el("dictionarySkill")._optionsHtml=skillOptionsHtml; }
-      el("dictionarySkill").value=skillOptions.some(([key])=>JSON.stringify(key)===skillChosen) ? skillChosen : "";
+      syncDictionaryBrowseOptions("dictionarySkill", itemAttributeOptions(items.filter(item => isPriceItemVisible(item) && !isSchoolExclusiveItem(item)), "browseSkills"));
       const browseMode=el("dictionaryBrowseMode").value, skillMode=browseMode === "skills", schoolMode=browseMode === "schools";
       el("dictionarySkillLabel").hidden=!skillMode; el("dictionarySchoolLabel").hidden=!schoolMode;
-      const schoolOptions=schoolBrowseOptions(items.filter(isPriceItemVisible)), schoolChosen=el("dictionarySchool").value;
-      const schoolOptionsHtml='<option value="">指定なし</option>'+schoolOptions.map(([key,label])=>'<option value="'+esc(JSON.stringify(key))+'">'+esc(label)+'</option>').join('');
-      if(el("dictionarySchool")._optionsHtml!==schoolOptionsHtml){el("dictionarySchool").innerHTML=schoolOptionsHtml;el("dictionarySchool")._optionsHtml=schoolOptionsHtml;}
-      el("dictionarySchool").value=schoolOptions.some(([key])=>JSON.stringify(key)===schoolChosen)?schoolChosen:"";
+      syncDictionaryBrowseOptions("dictionarySchool", schoolBrowseOptions(items.filter(isPriceItemVisible)));
       const skillFilter=skillMode && el("dictionarySkill").value ? JSON.parse(el("dictionarySkill").value) : "";
       const schoolFilter=schoolMode && el("dictionarySchool").value ? JSON.parse(el("dictionarySchool").value) : "";
       const modeMatches=item=>isPriceItemVisible(item) && (schoolMode ? isSchoolExclusiveItem(item) : !isSchoolExclusiveItem(item) && (!skillMode || itemTagValues(item.browseSkills).length>0));
@@ -16121,9 +16197,8 @@
       let run = [];
       const flush = () => { if (run.length) runs.push(run); run = []; };
       for (const section of bounds) {
-        const kind = CASHBOOK_ORGANIZE_KINDS.findIndex(([, titles]) => titles.includes(section.title));
-        const body = lines.slice(section.start + 1, section.end);
-        const parsed = kind >= 0 && initialPurchaseLineGroups(body, CASHBOOK_ORGANIZE_KINDS[kind][0]);
+        const kind = CASHBOOK_ORGANIZE_KINDS.find(([, titles]) => titles.includes(section.title))?.[0];
+        const parsed = kind && initialPurchaseLineGroups(lines.slice(section.start + 1, section.end), kind);
         if (!parsed?.blocks?.length) { flush(); continue; }
         // 枠外に手書き・見出し・収入などがあれば、そこで並び替えの範囲を切る。
         if (run.length && lines.slice(run.at(-1).end + 1, section.start).some(line => line.trim())) flush();
@@ -16134,14 +16209,15 @@
       for (const sections of runs.reverse()) {
         const first = sections[0].start, last = sections.at(-1).end;
         const gaps = sections.slice(1).map((section, i) => lines.slice(sections[i].end + 1, section.start));
-        const formatted = CASHBOOK_ORGANIZE_KINDS.flatMap((_, kind) => {
+        const grouped = CASHBOOK_ORGANIZE_KINDS.flatMap(([kind]) => {
           const same = sections.filter(section => section.kind === kind);
           if (!same.length) return [];
           const lead = same.flatMap(section => section.parsed.leading), blocks = same.flatMap(section => section.parsed.blocks);
-          if (kind === 1) blocks.sort((a, b) => a.part - b.part);
+          if (kind === "accessory") blocks.sort((a, b) => a.part - b.part);
           return [[lines[same[0].start], ...lead, ...blocks.flatMap(block => block.lines.map(standardizeCashbookPurchaseLine)), lines[same[0].end]]];
-        }).flatMap((section, i) => [...(gaps[i - 1] || []), ...section]);
-        formatted.push(...gaps.slice(new Set(sections.map(section => section.kind)).size - 1).flat());
+        });
+        const formatted = grouped.flatMap((section, i) => [...(gaps[i - 1] || []), ...section]);
+        formatted.push(...gaps.slice(grouped.length - 1).flat());
         if (formatted.join("\n") !== lines.slice(first, last + 1).join("\n")) {
           lines.splice(first, last - first + 1, ...formatted); changed++;
         }
@@ -22062,7 +22138,6 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   const sessions = new Map();
   // Keep the last recoverable state per character in memory, never in the saved format.
   const savedDraftText = new WeakMap();
-  const presets = new Map();
   const openRowSettings = new WeakSet();
   const compact = adapters.compactWorkbench === true;
   const techDisplayTitle = compact ? '技の表示設定' : '表示設定';
@@ -22376,16 +22451,86 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     return recoverable;
   }
-  try {
-    const saved = JSON.parse(view.localStorage.getItem(STORAGE) || '[]');
-    if (Array.isArray(saved)) {
-      for (const entry of saved) {
-        if (Array.isArray(entry) && typeof entry[0] === 'string' && Array.isArray(entry[1])) {
-          presets.set(entry[0], entry[1].filter(p => typeof p?.name === 'string' && Array.isArray(p.rows)));
-        }
-      }
+  // Keep each PC's displayed snapshot, not a tab-wide copy that can overwrite other PCs.
+  function readPresetStore(keys, text) {
+    const entries = JSON.parse(text);
+    if (!Array.isArray(entries)) throw new Error('プリセットの形式が不正です。');
+    const own = entries.filter(entry => Array.isArray(entry) && keys.includes(entry[0]));
+    const presets = new Map();
+    let writable = true;
+    for (const [key, items, ...extra] of own) {
+      if (extra.length || presets.has(key) || !Array.isArray(items)) writable = false;
+      if (!Array.isArray(items)) continue;
+      const valid = items.filter(p => typeof p?.name === 'string' && ['turn', 'prep'].includes(p.mode) && Array.isArray(p.rows));
+      if (valid.length !== items.length) writable = false;
+      presets.set(key, [...(presets.get(key) || []), ...valid]);
     }
-  } catch { /* 未保存または利用不可 */ }
+    // Keep valid entries available for loading and export even when a partial read prevents writing.
+    return { entries, snapshot: writable ? JSON.stringify(own) : null, presets };
+  }
+
+  // Re-read the latest committed record under a second exclusive transaction.
+  // Even if another tab saved in between, the legacy copy can never revert to an older write.
+  function mirrorPresets(db) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('data', 'readwrite');
+      const get = tx.objectStore('data').get(STORAGE);
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => resolve();
+      get.onsuccess = () => {
+        try {
+          if (typeof get.result !== 'string') throw new Error();
+          view.localStorage.setItem(STORAGE, get.result);
+        } catch (error) { reject(error); }
+      };
+    });
+  }
+
+  // Web Locks alone cannot make another tab's localStorage cache up to date.
+  // Import the legacy value on first write; from then on IndexedDB is authoritative.
+  function presetTransaction(keys, edit) {
+    return new Promise((resolve, reject) => {
+      const open = view.indexedDB.open(STORAGE, 1);
+      let blocked = false;
+      open.onblocked = () => { blocked = true; reject(new Error('プリセットの保存先を開けません。')); };
+      open.onupgradeneeded = () => {
+        if (blocked) open.transaction.abort();
+        else open.result.createObjectStore('data');
+      };
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        if (blocked) { db.close(); return; }
+        try {
+          const tx = db.transaction('data', edit ? 'readwrite' : 'readonly');
+          const store = tx.objectStore('data');
+          const get = store.get(STORAGE);
+          let current, update;
+          get.onsuccess = () => {
+            try {
+              const raw = get.result === undefined ? (view.localStorage.getItem(STORAGE) ?? '[]') : get.result;
+              current = readPresetStore(keys, raw);
+              update = edit?.(current);
+              if (update !== undefined) {
+                current = readPresetStore(keys, update);
+                store.put(update, STORAGE);
+              }
+            } catch { tx.abort(); }
+          };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+          tx.oncomplete = async () => {
+            if (update !== undefined) {
+              current.written = true;
+              try { await mirrorPresets(db); }
+              catch { current.warning = '保存しましたが、旧版用の控えは更新できませんでした。'; }
+            }
+            db.close();
+            resolve(current);
+          };
+        } catch (error) { db.close(); reject(error); }
+      };
+    });
+  }
 
   function element(tag, content, cls) {
     const el = doc.createElement(tag);
@@ -25301,19 +25446,24 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     drawSelection();
     refreshOutput();
   }
-  function writePresets(next) {
-    const updated = new Map(presets).set(selected, next);
-    const aliasKeys = presetKey(pc).filter(key => key !== selected);
-    for (const key of aliasKeys) updated.delete(key);
-    try { view.localStorage.setItem(STORAGE, JSON.stringify([...updated])); }
-    catch { tell('このブラウザーにプリセットを保存できませんでした。', presetStatus); return false; }
-    for (const key of aliasKeys) presets.delete(key);
-    presets.set(selected, next);
-    return true;
-  }
-  function drawPresets() {
+  async function drawPresets(enteredName, current) {
     const mode = session.prep ? 'prep' : 'turn';
     const keys = presetKey(pc);
+    if (!current) {
+      const loading = feedback();
+      presetStatus = loading;
+      presetArea.replaceChildren(loading);
+      try { current = await presetTransaction(keys); }
+      catch {
+        // A legacy copy may still be useful for rescue. Never save over it on a failed read.
+        try { current = readPresetStore(keys, view.localStorage.getItem(STORAGE) ?? '[]'); }
+        catch { current = { presets: new Map() }; }
+        current.snapshot = null;
+        current.warning = '最新のプリセットを読み取れません。表示できるのは旧版用の控えのみです。';
+      }
+      if (!loading.isConnected) return;
+    }
+    const { snapshot, presets } = current;
     const stored = keys.reduce((combined, key) => mergeDeclarationPresets(combined, presets.get(key) || []), []);
     const forMode = stored.filter(p => p.mode === mode);
     const picker = select([['', '保存済みの組み合わせ'], ...forMode.map(p => [p.name, p.name])], '保存済みプリセット', selectedPreset);
@@ -25322,10 +25472,35 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     name.setAttribute('aria-label', 'プリセット名');
     name.maxLength = 80;
     function updateButtons() {
-      load.disabled = remove.disabled = exportPreset.disabled = !picker.value;
+      load.disabled = exportPreset.disabled = !picker.value;
+      remove.disabled = !picker.value || snapshot === null;
       save.textContent = forMode.some(p => p.name === oneLine(name.value)) ? 'プリセットを上書き' : 'プリセットを保存';
     }
-    const save = button('プリセットを保存', () => {
+    // Compare the displayed PC (including aliases) inside the same transaction as the write.
+    async function writePresets(next) {
+      if (snapshot === null) return;
+      const entered = name.value, picked = picker.value;
+      try {
+        const saved = await presetTransaction(keys, latest => {
+          if (!picker.isConnected || name.value !== entered || picker.value !== picked || snapshot !== latest.snapshot) return;
+          const updated = latest.entries.filter(entry => !Array.isArray(entry) || !keys.includes(entry[0]));
+          updated.push([keys[0], next]);
+          return JSON.stringify(updated);
+        });
+        if (!picker.isConnected) return;
+        if (saved.written) return saved;
+        if (name.value !== entered || picker.value !== picked) {
+          tell('操作中に選択や名前が変わったため、保存を中止しました。', presetStatus);
+          return;
+        }
+        selectedPreset = '';
+        drawPresets(entered, saved);
+        tell('保存せずに、このPCのプリセット一覧を更新しました。下書きはそのままです。別のタブでの変更を確認してから、もう一度操作してください。', presetStatus);
+      } catch {
+        if (picker.isConnected) tell('プリセットを保存できませんでした。ブラウザーの保存設定と空き容量を確認してください。', presetStatus);
+      }
+    }
+    const save = button('プリセットを保存', async () => {
       const presetName = oneLine(name.value);
       if (!presetName) { tell('プリセット名を入力してください。', presetStatus); name.focus(); return; }
       if (!draft.rows.length) { tell('保存する技を追加してください。', presetStatus); return; }
@@ -25334,9 +25509,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const previous = forMode.find(p => p.name === presetName);
       if (previous && !view.confirm(`「${presetName}」を上書きしますか？`)) return;
       const rows = draft.rows.map(row => presetRow(row, catalog.get(row.id)));
-      if (!writePresets([...stored.filter(p => p.mode !== mode || p.name !== presetName), { name: presetName, mode, rows }])) return;
+      const saved = await writePresets([...stored.filter(p => p.mode !== mode || p.name !== presetName), { name: presetName, mode, rows }]);
+      if (!saved) return;
       selectedPreset = presetName;
-      drawPresets();
+      drawPresets(undefined, saved);
       showSuccess('プリセットを保存しました。');
       presetArea.querySelector('select').focus();
     });
@@ -25381,11 +25557,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (unknown.length || rankNotes.length) tell(['読み込みました。', unknown.length && `登録情報にない技：${unknown.join('、')}。`, ...rankNotes].filter(Boolean).join(' '), presetStatus);
       else showSuccess('プリセットを読み込みました。');
     });
-    const remove = button('プリセットを削除', () => {
+    const remove = button('プリセットを削除', async () => {
       if (!picker.value || !view.confirm(`「${picker.value}」を削除しますか？`)) return;
-      if (!writePresets(stored.filter(p => p.mode !== mode || p.name !== picker.value))) return;
+      const saved = await writePresets(stored.filter(p => p.mode !== mode || p.name !== picker.value));
+      if (!saved) return;
       selectedPreset = '';
-      drawPresets();
+      drawPresets(undefined, saved);
       showSuccess('プリセットを削除しました。');
       presetArea.querySelector('select').focus();
     });
@@ -25395,7 +25572,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       updateButtons();
     });
     name.addEventListener('input', updateButtons);
-    name.value = picker.value;
+    name.value = enteredName ?? picker.value;
     presetStatus = feedback();
     presetArea.replaceChildren(
       element('p', '技・順番・ランク・魔法ごとの選択をこのPC用に保存します。対象は保存しません。', 'dc-muted'),
@@ -25430,16 +25607,22 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           ? parsed.presets
           : Array.isArray(parsed) ? parsed.filter(entry => Array.isArray(entry) && keys.includes(entry[0]) && Array.isArray(entry[1])).flatMap(entry => entry[1]) : null;
         if (!Array.isArray(incoming)) { tell('このPCのプリセットJSONを選んでください。', presetStatus); return; }
-        const current = keys.reduce((combined, key) => mergeDeclarationPresets(combined, presets.get(key) || []), []);
-        const next = mergeDeclarationPresets(current, incoming);
-        if (next.length === current.length) { tell('追加できる新しいプリセットはありません。', presetStatus); return; }
-        if (!writePresets(next)) return;
-        drawPresets();
-        tell(`${next.length - current.length}件のプリセットを取り込みました。`, presetStatus);
+        const next = mergeDeclarationPresets(stored, incoming);
+        if (next.length === stored.length) { tell('追加できる新しいプリセットはありません。', presetStatus); return; }
+        const saved = await writePresets(next);
+        if (!saved) return;
+        drawPresets(undefined, saved);
+        tell(`${next.length - stored.length}件のプリセットを取り込みました。`, presetStatus);
       } catch { if (file.isConnected) tell('プリセットJSONを読み込めませんでした。', presetStatus); }
       finally { file.value = ''; }
     });
-    transfer.append(exportPreset, button(compact ? 'プリセットJSONを読み込む' : 'プリセットJSONを読込', () => file.click()), file);
+    const importPreset = button(compact ? 'プリセットJSONを読み込む' : 'プリセットJSONを読込', () => file.click());
+    if (current.warning) presetArea.append(element('p', current.warning, 'dc-warning'));
+    if (snapshot === null) {
+      save.disabled = importPreset.disabled = true;
+      presetArea.append(element('p', '元のデータを保護するため、保存・削除・取り込みはできません。', 'dc-warning'));
+    }
+    transfer.append(exportPreset, importPreset, file);
     presetArea.append(transfer);
     updateButtons();
   }
@@ -27650,6 +27833,13 @@ function refreshDuringPanel() {
       el("postSessionOriginal").addEventListener("click", () => { if (postSessionWorkspace.raw) downloadJson(postSessionWorkspace.raw, "character_before_session_" + getTodayText() + ".json", "元JSONの控えを保存しました"); });
     }
 
+    function readStoredSetting(key, validate, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? validate(JSON.parse(raw)) : fallback;
+      } catch { return fallback; }
+    }
+
     (async function init() {
       initializeDataManagement();
       initializeUpdateNotice();
@@ -27663,13 +27853,10 @@ function refreshDuringPanel() {
       const savedAutoLearn = localStorage.getItem("sw25_auto_learn_prices");
       try { state.accessoryOverviewEnabled = localStorage.getItem(ACCESSORY_OVERVIEW_STORAGE_KEY) === "1"; }
       catch { state.accessoryOverviewEnabled = false; }
-      try { state.duringDisplay = validateDuringDisplay(JSON.parse(localStorage.getItem(DURING_DISPLAY_KEY) || "{}")); }
-      catch { state.duringDisplay = { ...DEFAULT_DURING_DISPLAY }; }
+      state.duringDisplay = readStoredSetting(DURING_DISPLAY_KEY, validateDuringDisplay, { ...DEFAULT_DURING_DISPLAY });
       renderDuringDisplay();
-      try { state.visibleOptionalGroups = validateVisibleOptionalGroups(JSON.parse(localStorage.getItem(OPTIONAL_GROUPS_STORAGE_KEY) || "[]")); }
-      catch { state.visibleOptionalGroups = []; }
-      try { state.sessionCounter = validateSessionCounterSettings(JSON.parse(localStorage.getItem(SESSION_COUNTER_STORAGE_KEY) || JSON.stringify(DEFAULT_SESSION_COUNTER))); }
-      catch { state.sessionCounter = { ...DEFAULT_SESSION_COUNTER }; }
+      state.visibleOptionalGroups = readStoredSetting(OPTIONAL_GROUPS_STORAGE_KEY, validateVisibleOptionalGroups, []);
+      state.sessionCounter = readStoredSetting(SESSION_COUNTER_STORAGE_KEY, validateSessionCounterSettings, { ...DEFAULT_SESSION_COUNTER });
       renderSessionCounterSettings();
       state.autoLearnPrices = savedAutoLearn !== "0";
       const autoLearnToggle = el("autoLearnPriceToggle");
