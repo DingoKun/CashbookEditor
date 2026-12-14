@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.23
+  version: v1.20.24
   date: 2026-12-14
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.23</title>
+  <title>収支・所持品｜SW2.5 v1.20.24</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -676,7 +676,7 @@
     #itemCatalogTitle { line-height: 1.2; }
     .catalogFilters { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px; }
     .catalogFilters label { margin: 0; }
-    .catalogMainFilters { grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 4px 6px; }
+    .catalogMainFilters { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 6px; }
     .catalogMainFilters > :first-child { grid-column: span 2; }
     .catalogPanel .catalogFilters > label { min-width: 0; }
     .catalogFindWays { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; }
@@ -1628,7 +1628,7 @@
     .postCard :is(.postDateRow,.postFumbleRow,.postForm) label { display:grid; gap:2px; min-width:0; margin:0; }
     .postCard input:not([type]) { width:100%; min-width:0; border:1px solid var(--line); border-radius:4px; padding-inline:5px; height:var(--edit-height); }
     .postFumbleRow, .postDateRow { display:grid; grid-template-columns:minmax(0,16em) auto auto; gap:5px; align-items:end; justify-content:start; }
-    .postFumbleRow { grid-template-columns:minmax(0,17em) 5em auto; }
+    .postFumbleRow { grid-template-columns:minmax(0,17em) 7em auto; }
     .postFumbleRow :is(input,select) { width:100%; min-width:0; }
     #postFumblePoints { align-content:center; min-height:var(--edit-height); font-weight:700; }
     .postOptions, .postOptions label, .sectionCheck { display:flex; align-items:center; gap:5px; margin:0; }
@@ -1648,7 +1648,8 @@
       .sourceLoadRow { grid-template-columns:minmax(0,1fr); }
       .sourceLoadActions button { flex:1 1 auto; }
       #postSessionToken { font-size:16px; }
-      .postFumbleRow { grid-template-columns:minmax(0,1fr) 4em auto; }
+      .postFumbleRow { grid-template-columns:minmax(0,1fr) 7em; }
+      #postFumblePoints { grid-column:1 / -1; min-height:1.3em; line-height:1.3; text-align:end; overflow-wrap:anywhere; }
       .postHistoryMain label { font-size:12px; }
     }
     .postCopyGuide { padding:10px 12px; }
@@ -1659,7 +1660,7 @@
       .postForm { grid-template-columns:1fr; }
       .postTable { font-size:13px; }
       .postRawPair { grid-template-columns:1fr; }
-      #postFumblePoints { max-width:9em; font-size:12px; line-height:1.3; word-break:keep-all; }
+      #postFumblePoints { font-size:12px; word-break:keep-all; }
     }
 
     .toolBrand { display:flex; align-items:center; gap:8px; min-width:0; }
@@ -2709,6 +2710,9 @@
 #duringComposer .dc-manual-pair { display:inline-flex; gap:2px; max-width:100%; }
 
 /* CASH-SESSION-CSS-END */
+/* Keep the preset name and save location stable when the button label changes. */
+.dc-preset-controls > input:not([type=file]) { flex-basis: 8em; min-inline-size: 0; }
+.dc-preset-controls > input + button { min-inline-size: calc(9em + 2 * var(--edit-padding-x) + 2px); }
 /* Cashbook turn controls: keep the native checkbox, select, and disclosure behavior. */
 #duringComposer.declaration-composer {
   --cash-control-height:24px;
@@ -2721,8 +2725,9 @@
   border:1px solid var(--dc-frame); border-radius:5px; margin-block:0;
   padding:0 var(--cash-control-pad); font-size:var(--cash-control-size); line-height:1.2;
 }
-#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-turn-options > details > summary) {
-  color:var(--dc-ink); background:var(--paper); font-weight:600;
+#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-discount-toggle, .dc-turn-options > details > summary) {
+  font-family:inherit; font-size:13px; font-weight:600; line-height:1.2;
+  color:var(--dc-ink); background:var(--paper); box-shadow:none;
 }
 #duringComposer .dc-turn-strip .dc-prep-toggle {
   position:relative; display:inline-flex; align-items:center; white-space:nowrap;
@@ -2730,29 +2735,55 @@
 #duringComposer .dc-turn-strip .dc-prep-toggle input {
   position:absolute; inline-size:1px; block-size:1px; margin:0; clip-path:inset(50%);
 }
-#duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked) {
-  color:#fff; background:var(--session-selected-bg); border-color:var(--session-selected-bg);
+#duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked),
+#duringComposer .dc-turn-strip .dc-discount-toggle[data-active=true] {
+  font-weight:600; color:#fff; background:var(--session-selected-bg); border-color:var(--session-selected-bg);
 }
 #duringComposer .dc-turn-strip .dc-battle-rule { position:relative; min-block-size:0; margin-block:0; }
-#duringComposer .dc-turn-strip .dc-battle-rule select {
-  appearance:none; padding-inline-end:calc(var(--cash-control-pad) + 12px); cursor:pointer;
+#duringComposer.declaration-composer .dc-turn-strip .dc-battle-rule select {
+  -webkit-appearance:none; appearance:none; text-indent:0; cursor:pointer;
+  padding-inline:var(--cash-control-pad) calc(var(--cash-control-pad) + 13px);
 }
-#duringComposer .dc-turn-strip .dc-battle-rule::after {
-  content:'▾' / ''; pointer-events:none; position:absolute; inset-inline-end:var(--cash-control-pad);
-  inset-block-start:50%; transform:translateY(-50%); color:var(--dc-ink); font-size:var(--cash-control-size);
+#duringComposer.declaration-composer .dc-turn-strip .dc-discount-toggle {
+  position:relative; white-space:nowrap;
+  padding-inline:var(--cash-control-pad) calc(var(--cash-control-pad) + 13px);
 }
+#duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle)::after,
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary::after {
+  content:''; pointer-events:none; display:block; flex:none; inline-size:0; block-size:0;
+  border-inline:4px solid transparent; border-top:5px solid currentColor;
+}
+#duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle)::after {
+  position:absolute; inset-inline-end:var(--cash-control-pad); inset-block-start:50%;
+  transform:translateY(-50%); z-index:1;
+}
+#duringComposer .dc-turn-strip .dc-battle-rule::after { color:var(--dc-ink); }
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary {
-  display:inline-flex; align-items:center; gap:3px; list-style:none; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:5px; list-style:none; white-space:nowrap;
 }
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary::marker { content:''; }
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary::-webkit-details-marker { display:none; }
-#duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { content:'▾' / ''; }
+#duringComposer .dc-turn-strip .dc-discount-toggle[aria-expanded=true]:not([data-active=true]),
 #duringComposer .dc-turn-strip .dc-turn-options > details[open] > summary {
   background:var(--workspace-blue-soft);
 }
-#duringComposer .dc-candidates > .dc-preview-head { column-gap:5px; }
+/* Reserve identical tracks for the two modes; reset replaces the effect/add pair. */
+#duringComposer .dc-candidates > .dc-preview-head {
+  --tech-edge:calc(2 * var(--cash-control-pad) + 2px);
+  --tech-short:calc(4 * var(--cash-control-size) + var(--tech-edge));
+  --tech-wide:calc(5 * var(--cash-control-size) + var(--tech-edge));
+  display:grid; column-gap:4px; reading-flow:grid-rows;
+  grid-template-columns:max-content var(--tech-wide) var(--tech-add, var(--tech-short)) minmax(0, 1fr) var(--tech-short);
+}
+#duringComposer .dc-candidates > .dc-preview-head > h3 { grid-column:1; inline-size:5em; }
+#duringComposer .dc-candidates > .dc-preview-head > button {
+  grid-row:1; grid-column:2; font-family:inherit; font-weight:600;
+}
+#duringComposer .dc-candidates > .dc-preview-head > .dc-manual-open { grid-column:3; }
+#duringComposer.hide-effects .dc-candidates > .dc-preview-head { --tech-add:0px; }
+#duringComposer.hide-effects .dc-candidates > .dc-preview-head > .dc-manual-open { grid-column:2; }
 #duringComposer .dc-candidates > .dc-preview-head > button:is(.dc-display-settings,.dc-display-done) {
-  order:1; inline-size:calc(4em + 2 * var(--cash-control-pad) + 2px); margin-inline-start:auto;
+  grid-column:5; inline-size:100%; margin:0;
 }
 #duringComposer .dc-candidates > .dc-preview-head > .dc-display-settings > span { display:none; }
 /* The existing aria-label remains the accessible name. */
@@ -2760,26 +2791,40 @@
   content:'表示設定' / ''; font-size:inherit;
 }
 #duringComposer .dc-candidates > .dc-preview-head > .dc-search {
-  flex:1 1 7.5em; max-inline-size:none; min-inline-size:0;
+  grid-row:1; grid-column:4; justify-self:end;
+  inline-size:100%; max-inline-size:224px; min-inline-size:0;
 }
-@container tech-head (max-width:385px) {
+@container tech-head (max-width:367px) {
   #duringComposer .dc-candidates > .dc-preview-head > .dc-search {
-    order:2; flex-basis:100%; max-inline-size:100%;
+    grid-row:2; grid-column:1/-1;
+  }
+}
+@container tech-head (max-width:287px) {
+  #duringComposer .dc-candidates > .dc-preview-head > h3 {
+    inline-size:3em; min-block-size:3em; white-space:normal; align-content:center;
   }
 }
 @media (max-width:700px) {
   #duringComposer.declaration-composer { --cash-control-height:30px; --cash-control-pad:4px; --cash-control-size:13px; }
-  #duringComposer .dc-turn-strip > :is(.dc-toolbar, .dc-turn-options) { gap:4px; }
+  #duringComposer > .dc-turn-strip { justify-content:center; }
+  #duringComposer .dc-turn-strip:has(.dc-seals:not([hidden])) { --cash-control-pad:3px; }
+  #duringComposer .dc-turn-strip > :is(.dc-toolbar, .dc-turn-options) { gap:4px; justify-content:center; }
   #duringComposer .dc-turn-strip .dc-discount-toggle { min-inline-size:0; min-width:0; }
   #duringComposer .dc-candidates > .dc-preview-head > .dc-search {
-    min-block-size:34px; block-size:34px; font-size:16px;
+    font-size:16px;
+  }
+  #duringComposer .dc-candidates > .dc-preview-head > .dc-search::placeholder {
+    font-size:var(--cash-control-size);
   }
 }
 @media (forced-colors:active) {
-  #duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked) {
+  #duringComposer .dc-turn-strip .dc-prep-toggle:has(input:checked),
+  #duringComposer .dc-turn-strip .dc-discount-toggle[data-active=true] {
     color:HighlightText; background:Highlight; border-color:Highlight;
   }
-  #duringComposer .dc-turn-strip .dc-battle-rule::after { color:ButtonText; }
+  #duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle)::after,
+  #duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { forced-color-adjust:none; color:ButtonText; }
+  #duringComposer .dc-turn-strip .dc-discount-toggle[data-active=true]::after { color:HighlightText; }
 }
   </style>
 </head>
@@ -2790,7 +2835,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.23</span>
+          <span class="version">v1.20.24</span>
         </div>
       </div>
       <div class="topActions">
@@ -2887,7 +2932,6 @@
           <details class="disclosure"><summary>コマの追加パレット</summary>
             <p>専用CSVを登録すると、装備判定・道具の回復・戦利品の式を「変更内容を確認」からコマに追加できます。魔法を使うときは「セッション中」で対象と実消費MPを確認し、「宣言文をコピー」を押してください。</p>
             <p>「使う技」は見出しで分類を畳み、「表示設定」で分類や技を隠せます。同じブラウザーでキャラごとに覚えます。隠した技も名前で検索できます。</p>
-            <p>「[反]」は割り込みや判定の前後に使う能力を示す、ツール独自の記号です。</p>
             <p>「技を追加」で「このキャラに保存」を選ぶと、次回もこのブラウザーの「追加した技」に表示します。「×」は候補だけを外します。ゆとシートには書き込みません。</p>
             <p>「MP軽減」には、装備・特技の自動軽減に加えて引く分を指定します。「初期値に設定」で、同じブラウザーの次の宣言にも使えます。</p>
             <p>戦利品のお守りは遭遇時と撃破時の両方で装備した場合だけ。成長や装備変更後は最新版から再出力してください。設置済みのコマには自動同期しません。</p>
@@ -3027,7 +3071,7 @@
           <fieldset id="duringDisplayOptions">
             <legend>セッション中の表示</legend>
             <label><input type="checkbox" data-display="history" checked>宣言履歴</label>
-            <label><input type="checkbox" data-display="effects" checked><span>「効果を見る」<span class="display-context">ボタン</span></span></label>
+            <label><input type="checkbox" data-display="effects" checked><span>「効果を表示」<span class="display-context">ボタン</span></span></label>
             <label><input type="checkbox" data-display="presets" checked>プリセット</label>
             <p class="hint" role="status" hidden></p>
           </fieldset>
@@ -3043,6 +3087,12 @@
           <button id="closeChangelogBtn" type="button" class="small">閉じる</button>
         </div>
         <div class="modalBody">
+          <div class="changelogItem">
+            <h3>v1.20.24</h3>
+            <p class="changelogDate">2026-12-14</p>
+            <ul><li>スマホの手番設定を中央に揃え、戦闘ルールなどの矢印と文字が重ならないようにしました。</li>
+            <li>宣言文の割り込み・判定前後を示す独自記号を省きました。</li></ul>
+          </div>
           <div class="changelogItem">
             <h3>v1.20.23</h3>
             <p class="changelogDate">2026-12-14</p>
@@ -3201,12 +3251,12 @@
           <div class="catalogFindWays" role="group" aria-label="アイテムの探し方"><button id="catalogBrowseListBtn" type="button" class="small" aria-controls="catalogSearch" aria-pressed="true" title="分類・部位から探します。流派専用品は別の一覧です">通常分類</button><button id="catalogBrowseSkillsBtn" type="button" class="small" aria-controls="catalogRelatedSkills" aria-pressed="false" title="技能を選択欄で指定します">技能別アイテム</button><button id="catalogBrowseSchoolsBtn" type="button" class="small" aria-controls="catalogSchoolLabel" aria-pressed="false" title="流派専用品だけを流派ごとに探します">流派</button><button id="catalogBrowseCraftBtn" type="button" class="small" aria-controls="catalogCraftTarget" title="作成する対象を選び、CSVに対応が登録された素材を探します" hidden>素材</button></div>
           <div class="catalogFilters catalogMainFilters">
             <label>検索<input id="catalogSearch" type="search" placeholder="名前・種類・技能・効果など" title="名前・略称・メモ・書籍・種類・関連技能・使用条件・効果概要・回復情報から検索"></label>
-            <label id="catalogSkillLabel" class="catalogSkillField" hidden>技能 <small id="catalogSkillCount" class="catalogSkillCount"></small><select id="catalogRelatedSkills" title="辞書で選んだ技能の表示対象に指定された品を探します。" aria-describedby="catalogSkillHint"></select></label>
-            <label id="catalogSchoolLabel" hidden>流派<select id="catalogSchools"><option value="">指定なし</option></select></label>
-            <label id="catalogCraftTargetLabel" class="catalogSkillField" hidden>作成対象<select id="catalogCraftTarget" title="CSVに作成対象が登録された素材だけを表示します。選択だけでは購入しません。" aria-describedby="catalogCraftTargetHint"></select></label>
             <label>大分類<select id="catalogMajor"></select></label>
             <label id="catalogMinorLabel">小分類<select id="catalogMinor"></select></label>
+            <label id="catalogCraftTargetLabel" class="catalogSkillField" hidden>作成対象<select id="catalogCraftTarget" title="CSVに作成対象が登録された素材だけを表示します。選択だけでは購入しません。" aria-describedby="catalogCraftTargetHint"></select></label>
             <label id="catalogEquipSlotLabel" hidden>装備部位<select id="catalogEquipSlot"></select></label>
+            <label id="catalogSkillLabel" class="catalogSkillField" hidden>技能 <small id="catalogSkillCount" class="catalogSkillCount"></small><select id="catalogRelatedSkills" title="辞書で選んだ技能の表示対象に指定された品を探します。" aria-describedby="catalogSkillHint"></select></label>
+            <label id="catalogSchoolLabel" hidden>流派<select id="catalogSchools"><option value="">指定なし</option></select></label>
           </div>
           <p id="catalogSkillHint" class="hint" hidden></p>
           <p id="catalogCraftTargetHint" class="hint" hidden>作成対象に対応する品だけ表示中。<button id="catalogClearCraftTargetBtn" type="button" class="small">対象を解除</button></p>
@@ -3685,7 +3735,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.23";
+    const VERSION = "v1.20.24";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -21885,7 +21935,7 @@ const TIMINGS = {
   main: { label: '主動作', symbol: '[主]' },
   prep: { label: '戦闘準備', symbol: '[準]' },
   move: { label: '移動', symbol: '[移]' },
-  react: { label: '割り込み・判定前後', symbol: '[反]' },
+  react: { label: '割り込み・判定前後', symbol: '' },
 };
 const STORAGE = 'sw25-declaration-presets-v1';
 const SAVED_TARGETS = 'sw25-declaration-saved-targets-v1:';
@@ -23054,7 +23104,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     const options = [];
     const hint = element('p', '効果が登録済みの技は、タップして確認してから追加できます。', 'dc-muted dc-effect-touch-hint');
-    const toggle = button('効果を見る', () => {
+    const toggle = button('効果を表示', () => {
       showCandidateEffects = !showCandidateEffects;
       hideAll();
       sync();
@@ -23439,6 +23489,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       if (search.parentNode === heading) {
         search.placeholder = '技名検索';
+        search.setAttribute('aria-label', search.placeholder);
         heading.append(search);
       }
       candidates.onkeydown = editingCandidates ? event => {
@@ -24114,7 +24165,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const otherTimings = session.prep ? [] : Object.keys(TIMINGS).filter(key => key !== 'prep' && isAllowedTiming(item, { ...row, timing: key }));
       const rowTitle = element('div', undefined, 'dc-row-title');
       if (otherTimings.length > 1) {
-        const timingPicker = select(otherTimings.map(key => [key, item.unclassifiedMystic ? TIMINGS[key].label : TIMINGS[key].symbol]), `${index + 1}行目・${name}の動作`, row.timing);
+        const timingPicker = select(otherTimings.map(key => [key, item.unclassifiedMystic || key === 'react' ? TIMINGS[key].label : TIMINGS[key].symbol]), `${index + 1}行目・${name}の動作`, row.timing);
         if (item.unclassifiedMystic) timingPicker.classList.add('dc-mystic-mode');
         timingPicker.dataset.dcControl = 'timing';
         timingPicker.addEventListener('change', () => {
@@ -26136,7 +26187,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const value = manualMP(draft);
       const active = Boolean(value.all || value.magic);
       trigger.dataset.active = String(active);
-      trigger.textContent = (active ? manualMPCaption(value).replace('すべて', '全て') : 'MP軽減') + ' ▾';
+      trigger.textContent = value.magic
+        ? '魔法MP−' + (value.all + value.magic) + (value.all ? '・他−' + value.all : '')
+        : value.all ? 'MP軽減−' + value.all : 'MP軽減';
       trigger.setAttribute('aria-label', '手動MP軽減：' + manualMPCaption(value));
       trigger.title = '装備・特技の自動軽減に追加する分';
       if (!opened && !force) return;
@@ -26149,6 +26202,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       save.disabled = !ok || sameManualMP(value, mpStandard);
       statusLine.textContent = ok ? message || 'このキャラの標準：' + manualMPCaption(mpStandard) : '軽減量は0～999の整数で入力してください。';
       statusLine.classList.toggle('dc-warning', !ok);
+      if (opened && listeners) position(); // Keep the panel aligned when a longer MP label wraps the controls.
     }
     function position() {
       placeTurnPanel(trigger, drawer);
