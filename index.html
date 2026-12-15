@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.24
-  date: 2026-12-14
+  version: v1.20.29
+  date: 2026-12-15
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
 -->
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.24</title>
+  <title>収支・所持品｜SW2.5 v1.20.29</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -56,7 +56,10 @@
       line-height: 1.25;
       font-size: 13px;
     }
-    .container { max-width: 1280px; margin: 0 auto; padding: 8px; }
+    .container { --page-width:1280px; --page-pad:8px; max-width:var(--page-width); margin:0 auto; padding:var(--page-pad); }
+    .container > :is(#mainTopbar,#sessionWorkspaceHeader) {
+      max-width:calc(var(--page-width) - 2 * var(--page-pad)); margin-inline:auto;
+    }
     .topbar {
       display: flex;
       align-items: center;
@@ -2106,10 +2109,61 @@
 .dc-row :is(.dc-row-fields, .dc-row-body) input[type=number] { inline-size: 5em; }
 .dc-count { display: inline-flex; flex: none; align-items: center; gap: 3px; font-size: .85em; }
 .dc-row .dc-count input[type=number] { inline-size: 3.7em; padding-inline: 4px; }
-.dc-extension { flex-basis: 100%; min-inline-size: 0; }
-.dc-extension small { display: block; }
+.dc-extension {
+  flex-basis:100%; min-inline-size:0; display:flex; flex-wrap:wrap;
+  align-items:center; gap:0 8px; overflow-wrap:anywhere;
+}
+.dc-extension small { min-inline-size:0; max-inline-size:100%; }
 .dc-resource-note { margin: 0; font-size: .92em; }
 .dc-row-fields .dc-resource-note { flex-basis: 100%; }
+/* Selected spell: one normal row; uncommon inputs stay inside their own disclosure. */
+.dc-row-fields .dc-spell-mp {
+  container-type:inline-size; flex:1 0 100%; min-inline-size:0;
+  display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px;
+}
+.dc-spell-mp .dc-spell-line, .dc-spell-mp .dc-spell-tools {
+  display:flex; align-items:center; flex-wrap:wrap; gap:3px 6px; min-inline-size:0;
+}
+.dc-spell-mp .dc-spell-tools { max-inline-size:100%; }
+.dc-spell-mp .dc-spell-tools .dc-spell-factor,
+.dc-spell-mp .dc-spell-tools .dc-spell-adjust-fields {
+  display:flex; align-items:center; flex-wrap:wrap; gap:3px 6px; max-inline-size:100%;
+}
+.dc-spell-mp .dc-spell-tools label:not(.dc-check) { flex-wrap:nowrap; gap:3px; white-space:nowrap; margin:0; }
+#duringComposer .dc-spell-mp .dc-spell-tools select { width:auto; min-inline-size:0; }
+.dc-spell-mp .dc-spell-tools.dc-spell-adjust:not([hidden]) { display:contents; }
+.dc-spell-mp .dc-spell-result { white-space:nowrap; }
+#duringComposer .dc-spell-mp .dc-spell-art { gap:3px; margin:0; min-block-size:24px; }
+#duringComposer .dc-spell-mp .dc-spell-art input { margin:0; }
+@media (max-width:760px), (pointer:coarse) {
+  #duringComposer .dc-spell-mp .dc-spell-art { min-block-size:30px; }
+}
+.dc-spell-mp .dc-spell-charge { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.dc-spell-mp .dc-spell-cost { max-width:100%; display:inline-flex; flex-wrap:wrap; align-items:center; }
+.dc-spell-mp .dc-spell-tip-anchor { position:relative; color:var(--workspace-navy); text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
+.dc-spell-mp .dc-spell-tip {
+  display:none; position:absolute; z-index:20; inset-block-end:100%; inset-inline-start:-3em;
+  width:max-content; max-width:min(19em,65vw); padding:5px 8px; color:white; background:#17385b;
+  white-space:pre-line; overflow-wrap:anywhere; font-size:13px; font-weight:normal; text-align:start;
+  border-radius:4px; box-shadow:0 2px 6px #0003;
+}
+.dc-spell-mp .dc-spell-tip-anchor:is(:focus-visible,:hover):not([data-dismissed]) .dc-spell-tip { display:block; }
+#duringComposer .dc-spell-mp button { white-space:normal; padding-inline:5px; }
+#duringComposer .dc-spell-mp button[aria-expanded]::after { content:" ▾"; }
+#duringComposer .dc-spell-mp button[aria-expanded=true]::after { content:" ▴"; }
+#duringComposer .dc-spell-mp button[aria-expanded=true] { background:var(--action-bg,#e5f0ff); color:var(--workspace-navy); }
+.dc-spell-mp .dc-spell-info { flex-basis:100%; overflow-wrap:anywhere; }
+.dc-spell-mp .dc-spell-tools label { max-inline-size:100%; }
+.dc-spell-mp .dc-spell-tools select { max-inline-size:100%; }
+.dc-row-body .dc-count[hidden] { display:none !important; }
+.dc-spell-mp [hidden], .dc-row-fields .dc-spell-mp [hidden] { display:none !important; }
+#duringComposer .dc-row:has(> .dc-row-fields:not([hidden]) .dc-spell-mp) > [data-dc-resource-note]:not(.dc-warning) { display:none; }
+@container (max-width: 298px) {
+  #duringComposer .dc-spell-mp .dc-spell-line { gap:3px; }
+  #duringComposer .dc-spell-mp button { padding-inline:3px; }
+  .dc-spell-mp .dc-spell-caption { display:none; }
+}
+
 .dc-hp-copy textarea { margin-block-start: 4px; }
 .dc-spell-rolls[hidden], .dc-spell-roll-controls label[hidden] { display: none; }
 .dc-spell-rolls > p { margin-block: 4px; }
@@ -2315,7 +2369,7 @@
   position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px;
   min-block-size:40px; padding:3px 8px; box-sizing:border-box;
 }
-#duringComposer .dc-turn-strip > :is(.dc-toolbar, .dc-turn-options, .dc-turn-result) {
+#duringComposer .dc-turn-strip :is(.dc-toolbar, .dc-turn-options, .dc-turn-result) {
   display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; min-inline-size:0; max-inline-size:100%;
 }
 #duringComposer .dc-turn-strip .dc-prep-toggle { padding-inline:2px; border:0; background:transparent; }
@@ -2353,7 +2407,12 @@
   #duringComposer .dc-row > [data-dc-resource-note]:not(.dc-warning):has(.dc-mark-cost) { max-inline-size:11em; }
 }
 #duringComposer .dc-row-summary:empty, #duringComposer .dc-editing .dc-row-summary { display:none; }
-#duringComposer .dc-row:not(.dc-editing) .dc-row-body > :not(.dc-row-title, .dc-quick-target, .dc-card-rank, :has(.dc-warning)) { display:none; }
+#duringComposer .dc-row:not(.dc-editing) .dc-row-body > :not(.dc-row-title, .dc-quick-target, .dc-card-rank, .dc-part-check, :has(.dc-warning)) { display:none; }
+.dc-part-check { display:inline-flex; align-items:center; max-inline-size:100%; flex-wrap:wrap; gap:3px; }
+.dc-part-check .dc-count { font-size:inherit; }
+#duringComposer .dc-part-check input[type=number] { inline-size:4.2em; }
+#duringComposer .dc-part-check button { padding-inline:5px; min-height:var(--edit-height); }
+#duringComposer .dc-row:not(.dc-editing) .dc-part-check[data-automatic] { display:none; }
 #duringComposer .dc-row:not(.dc-editing) .dc-card-rank > span:not(.dc-warning),
 #duringComposer .dc-row:not(.dc-editing) .dc-quick-target :is(input,.dc-target-label),
 #duringComposer .dc-editing .dc-target-caption,
@@ -2705,6 +2764,11 @@
 #duringComposer .dc-manual-panel { display:grid; gap:4px; min-width:0; margin-block:4px; }
 #duringComposer .dc-manual-panel[hidden], #duringComposer .dc-manual-panel [hidden],
 #duringComposer .dc-manual-pair:has([data-dc-ability][hidden]) { display:none; }
+#duringComposer .dc-free-options { min-inline-size:0; max-inline-size:100%; }
+#duringComposer .dc-free-options summary { cursor:pointer; color:var(--workspace-navy); }
+#duringComposer .dc-free-options[open] { flex-basis:100%; }
+#duringComposer .dc-free-options .dc-controls { margin-block-start:4px; }
+#duringComposer .dc-free-options select { max-inline-size:100%; }
 #duringComposer .dc-manual-query { flex:1 1 12em; min-width:0; max-width:100%; }
 #duringComposer .dc-manual-results { max-height:min(24vh,12rem); overflow:auto; }
 #duringComposer .dc-manual-pair { display:inline-flex; gap:2px; max-width:100%; }
@@ -2719,13 +2783,13 @@
   --cash-control-pad:6px;
   --cash-control-size:12px;
 }
-#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-discount-toggle, .dc-turn-options > details > summary),
+#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-discount-toggle, .dc-tool-settings-toggle, .dc-turn-options > details > summary),
 #duringComposer .dc-candidates > .dc-preview-head > :is(button, .dc-search) {
   box-sizing:border-box; min-block-size:var(--cash-control-height); block-size:var(--cash-control-height);
   border:1px solid var(--dc-frame); border-radius:5px; margin-block:0;
   padding:0 var(--cash-control-pad); font-size:var(--cash-control-size); line-height:1.2;
 }
-#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-discount-toggle, .dc-turn-options > details > summary) {
+#duringComposer .dc-turn-strip :is(.dc-prep-toggle, .dc-battle-rule select, .dc-discount-toggle, .dc-tool-settings-toggle, .dc-turn-options > details > summary) {
   font-family:inherit; font-size:13px; font-weight:600; line-height:1.2;
   color:var(--dc-ink); background:var(--paper); box-shadow:none;
 }
@@ -2744,16 +2808,16 @@
   -webkit-appearance:none; appearance:none; text-indent:0; cursor:pointer;
   padding-inline:var(--cash-control-pad) calc(var(--cash-control-pad) + 13px);
 }
-#duringComposer.declaration-composer .dc-turn-strip .dc-discount-toggle {
+#duringComposer.declaration-composer .dc-turn-strip :is(.dc-discount-toggle,.dc-tool-settings-toggle) {
   position:relative; white-space:nowrap;
   padding-inline:var(--cash-control-pad) calc(var(--cash-control-pad) + 13px);
 }
-#duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle)::after,
+#duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle,.dc-tool-settings-toggle)::after,
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary::after {
   content:''; pointer-events:none; display:block; flex:none; inline-size:0; block-size:0;
   border-inline:4px solid transparent; border-top:5px solid currentColor;
 }
-#duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle)::after {
+#duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle,.dc-tool-settings-toggle)::after {
   position:absolute; inset-inline-end:var(--cash-control-pad); inset-block-start:50%;
   transform:translateY(-50%); z-index:1;
 }
@@ -2808,7 +2872,7 @@
   #duringComposer.declaration-composer { --cash-control-height:30px; --cash-control-pad:4px; --cash-control-size:13px; }
   #duringComposer > .dc-turn-strip { justify-content:center; }
   #duringComposer .dc-turn-strip:has(.dc-seals:not([hidden])) { --cash-control-pad:3px; }
-  #duringComposer .dc-turn-strip > :is(.dc-toolbar, .dc-turn-options) { gap:4px; justify-content:center; }
+  #duringComposer .dc-turn-strip :is(.dc-toolbar, .dc-turn-options) { gap:4px; justify-content:center; }
   #duringComposer .dc-turn-strip .dc-discount-toggle { min-inline-size:0; min-width:0; }
   #duringComposer .dc-candidates > .dc-preview-head > .dc-search {
     font-size:16px;
@@ -2822,9 +2886,72 @@
   #duringComposer .dc-turn-strip .dc-discount-toggle[data-active=true] {
     color:HighlightText; background:Highlight; border-color:Highlight;
   }
-  #duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle)::after,
+  #duringComposer .dc-turn-strip :is(.dc-battle-rule,.dc-discount-toggle,.dc-tool-settings-toggle)::after,
   #duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { forced-color-adjust:none; color:ButtonText; }
   #duringComposer .dc-turn-strip .dc-discount-toggle[data-active=true]::after { color:HighlightText; }
+}
+/* 設定列だけをひとまとまりにし、極端な拡大時はこの列だけを横スクロールする。 */
+#duringComposer .dc-turn-settings {
+  display:flex; align-items:center; gap:12px; max-inline-size:100%; min-inline-size:0;
+  overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin;
+}
+#duringComposer .dc-turn-settings :is(.dc-toolbar,.dc-tool-settings,.dc-turn-options,.dc-selected-tools,.dc-equipment-tools) {
+  flex:none; flex-wrap:nowrap; max-inline-size:none;
+}
+#duringComposer .dc-turn-strip .dc-prep-toggle,
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary { gap:0; }
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { margin-inline-start:5px; }
+#duringComposer .dc-turn-settings :is(button,select,summary,.dc-prep-toggle):focus-visible,
+#duringComposer .dc-turn-settings .dc-prep-toggle:has(:focus-visible) {
+  outline:2px solid currentColor; outline-offset:-3px;
+}
+#duringComposer .dc-seals[inert] > summary { opacity:.55; }
+#duringComposer .dc-turn-strip .dc-turn-options > details > summary[data-dirty=true] {
+  box-shadow:inset 0 -3px var(--warn-marker);
+}
+#duringComposer :is(.dc-candidates,.dc-preview) > .dc-preview-head {
+  background:var(--workspace-blue-soft);
+  box-shadow:0 0 0 4px var(--workspace-blue-soft);
+}
+#duringComposer :is(.dc-candidates,.dc-preview) > .dc-preview-head > h3 {
+  color:var(--dc-ink); font-weight:800;
+}
+#duringComposer .dc-selected-heading { font-weight:600; }
+#accessoryTable .accessoryNoteLine {
+  display:grid; align-items:start; grid-template-columns:minmax(0,1fr) auto; column-gap:3px;
+}
+#accessoryTable .accessoryNoteLine:not(:focus-within) :is(.accessorySheetNote,.accessoryNoteMirror) {
+  max-height:calc(2.5em + 4px); overflow:hidden;
+}
+#accessoryTable .accessoryNoteLine:focus-within :is(.accessorySheetNote,.accessoryNoteMirror) {
+  max-height:min(20em,50dvh); min-height:4em;
+}
+#accessoryTable .entryNote:not(:focus-within) .accessoryNoteLine + small { display:none; }
+@media (max-width:700px) {
+  #accessoryTable .accessoryNoteLine:not(:focus-within) :is(.accessorySheetNote,.accessoryNoteMirror) {
+    max-height:var(--edit-height);
+  }
+  #duringComposer .dc-turn-settings,
+  #duringComposer .dc-turn-settings :is(.dc-toolbar,.dc-turn-options,.dc-selected-tools) { gap:4px; }
+  #duringComposer .dc-turn-settings .dc-tools-prefix { display:none; }
+}
+@media (max-width:420px) {
+  #duringComposer .dc-turn-settings { --cash-control-pad:3px; }
+  #duringComposer .dc-turn-settings:has(.dc-equipment-tools):has(.dc-seals:not([hidden])) :is(.dc-prep-prefix,.dc-target-suffix) { display:none; }
+}
+@media (max-width:365px) {
+  #duringComposer .dc-turn-settings:is(:has(.dc-equipment-tools),:has(.dc-seals:not([hidden]))) :is(.dc-prep-prefix,.dc-target-suffix) { display:none; }
+}
+@media (max-width:370px) {
+  #duringComposer .dc-turn-settings :is(.dc-battle-rule,.dc-discount-toggle,.dc-tool-settings-toggle,details > summary)::after { border-inline-width:3px; }
+  #duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { margin-inline-start:2px; }
+  #duringComposer.declaration-composer .dc-turn-strip :is(.dc-battle-rule select,.dc-discount-toggle,.dc-tool-settings-toggle) {
+    padding-inline-end:calc(var(--cash-control-pad) + 9px);
+  }
+  #duringComposer .dc-turn-settings:has(.dc-equipment-tools):has(.dc-seals:not([hidden])) {
+    --cash-control-pad:1px; gap:2px;
+  }
+  #duringComposer .dc-turn-settings:has(.dc-equipment-tools):has(.dc-seals:not([hidden])) :is(.dc-toolbar,.dc-turn-options,.dc-selected-tools) { gap:2px; }
 }
   </style>
 </head>
@@ -2835,7 +2962,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.24</span>
+          <span class="version">v1.20.29</span>
         </div>
       </div>
       <div class="topActions">
@@ -2906,7 +3033,7 @@
           <aside class="helpSafety" aria-label="保存についての大切な注意"><strong>ゆとシートへは自動保存しません</strong><p>この画面で編集した後、出力JSONをゆとシートへ取り込み、内容を確認して保存してください。「途中保存」はこのブラウザ内だけの保存です。読み込み前には、ゆとシート側の編集も保存しておきます。</p></aside>
           <h2 class="helpSectionTitle">基本の使い方</h2>
           <div class="helpSteps">
-            <div class="helpStep"><strong>1．キャラクターを読み込む</strong><p>保存したゆとシートの閲覧URLを貼り付け、「ゆとシートを読み込む」を押します。読み込み後、「マイリスト」の隣の「☆登録」を押すと、次回は「マイリスト」から読み込めます。CSVの登録は任意です。</p><button type="button" class="helpLinkButton" data-help-topic="helpCsvGuide">CSVを使う場合</button></div>
+            <div class="helpStep"><strong>1．キャラクターを読み込む</strong><p>保存したゆとシートの閲覧URLを貼り付け、「キャラクターシートを読み込む」を押します。読み込み後、「マイリスト」の隣の「☆登録」を押すと、次回は「マイリスト」から読み込めます。CSVの登録は任意です。</p><button type="button" class="helpLinkButton" data-help-topic="helpCsvGuide">CSVを使う場合</button></div>
             <div class="helpStep"><strong>2．アイテムを追加・買い足す</strong><p>品名と価格は手入力できます。辞書があれば「アイテムを探す」から追加できます。消耗品・カードの購入は「買い足す」を使い、現在数だけの訂正ではお金は変わりません。図鑑・手入力・テキスト出力はシート読み込み不要です。</p><button type="button" class="helpLinkButton" data-help-topic="helpItemSearch">探す・購入の手順</button></div>
             <div class="helpStep"><strong>3．中断するときは途中保存</strong><p>「途中保存・再開」から保存し、同じブラウザで再開できます。ゆとシートへの保存とは別です。辞書の端末移行は「設定バックアップ」を使います。</p><button type="button" class="helpLinkButton" data-help-topic="helpWorkDraftGuide">保存・再開の手順</button></div>
             <div class="helpStep"><strong>4．JSONを出力する</strong><p>変更前後を確認し、反映する欄を選びます。</p><button type="button" class="helpLinkButton" data-help-topic="helpOutputGuide">変更内容を確認</button></div>
@@ -3088,44 +3215,35 @@
         </div>
         <div class="modalBody">
           <div class="changelogItem">
-            <h3>v1.20.24</h3>
+            <h3>v1.20.29</h3>
+            <p class="changelogDate">2026-12-15</p>
+            <ul><li>MPの内訳と奈落魔法の拡張表示を短くしました。</li>
+            <li>拡張を切り替えても、引き続き使える魔法拡大・MP調整は開いたままになります。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.28</h3>
+            <p class="changelogDate">2026-12-15</p>
+            <ul><li>魔法拡大とMP調整を開いたときの余白と重複表示を減らし、距離や軽減を横に並べて確認できるようにしました。</li>
+            <li>アンナマリーアがある魔法の詳細も、縦に間延びしないよう調整しました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.27</h3>
+            <p class="changelogDate">2026-12-15</p>
+            <ul><li>セッション画面のタブと手番設定の位置を揃え、装飾品の長い備考を読みやすくしました。</li>
+            <li>魔法拡大と手動のMP調整を分け、適用条件・消費MP・軽減内訳を確認しやすくしました。</li>
+            <li>設定JSONの取り込みで、別タブの変更や未指定の辞書を上書きしないよう確認します。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.26</h3>
             <p class="changelogDate">2026-12-14</p>
-            <ul><li>スマホの手番設定を中央に揃え、戦闘ルールなどの矢印と文字が重ならないようにしました。</li>
-            <li>宣言文の割り込み・判定前後を示す独自記号を省きました。</li></ul>
+            <ul><li>自由入力に「魔法行使1回」と「賦術として扱う」を追加しました。</li>
+            <li>「1体X」の部位数が不明なときは、1部位ぶんのMPを確定値として扱いません。</li></ul>
           </div>
           <div class="changelogItem">
-            <h3>v1.20.23</h3>
+            <h3>v1.20.25</h3>
             <p class="changelogDate">2026-12-14</p>
-            <ul><li>複数のタブで行動宣言プリセットを編集したとき、別のキャラの保存を上書きしないようにしました。同じキャラに変更がある場合はお知らせします。</li>
-            <li>セッション中の操作帯と「使う技」の表示を整えました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.22</h3>
-            <p class="changelogDate">2026-12-14</p>
-            <ul><li>個々の技のチェックを残して、分類ごとに表示を切り替えられるようにしました。</li>
-            <li>魔法行使に付ける宣言と持続する宣言を区別し、アンナマリーアを流派秘伝にまとめました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.21</h3>
-            <p class="changelogDate">2026-12-14</p>
-            <ul><li>「技を追加」で「このキャラに保存」を選ぶと、同じブラウザーで次回も候補に表示します。</li>
-            <li>「マイリスト」「MP軽減」「対象設定」に表記を揃え、設定パネルの位置とスマホの名前表示を整えました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.20</h3>
-            <p class="changelogDate">2026-12-14</p>
-            <ul><li>PCの「☆登録」の高さを隣のボタンと同じ24pxに揃えました。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.19</h3>
-            <p class="changelogDate">2026-12-13</p>
-            <ul><li>スマホの行動宣言ボタンを基本30pxにしました。文字サイズと入力欄の高さは変わりません。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.18</h3>
-            <p class="changelogDate">2026-12-13</p>
-            <ul><li>習得した流派秘伝を動作別に表示し、対応する攻撃や魔法の式に反映します。個別の効果には更新した行動宣言データが必要です。</li>
-            <li>補足説明を一括または画面別に切り替えられるようにしました。注意・エラーは引き続き表示します。</li></ul>
+            <ul><li>自由入力の宣言に「近接攻撃1回」と「10秒持続」を指定できるようにしました。</li>
+            <li>「1体X」は登録済みの部位数で消費MPを計算します。</li></ul>
           </div>
 
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
@@ -3140,7 +3258,8 @@
           <button id="closeSettingsBackupBtn" type="button" class="small">閉じる</button>
         </div>
         <div class="modalBody">
-          <p class="hint">辞書・自作加工・配色・表示設定が対象です。マイリスト・買い足し目標・キャラクターJSON・編集中の作業は含みません。</p>
+          <p class="hint">対象：価格辞書・価格候補・自作加工・価格の自動収集・配色・共通の表示設定・カウンター設定。</p>
+          <p class="hint">対象外：マイリスト・買い足し目標・キャラクターJSON・キャラクター別の技や表示設定・対象設定・MP軽減・途中保存・編集中の作業・行動宣言JSON。プリセットは専用のJSONで移します。</p>
           <div class="helpSteps">
             <div class="helpStep">
               <strong>個人バックアップ</strong>
@@ -3154,7 +3273,7 @@
             </div>
             <div class="helpStep">
               <strong>読み込み</strong>
-              <p>通常は辞書・自作加工を統合し、登録済みCSVは保持します。配色・表示設定はチェックにかかわらず反映します。</p>
+              <p>通常は辞書・自作加工を統合し、登録済みCSVは保持します。置換でもJSONにない項目は消しません。配色・共通設定はどちらでも反映します。</p>
               <label style="display:flex; align-items:center; gap:6px; margin:6px 0;">
                 <input id="settingsImportReplace" type="checkbox" class="checkBig" />
                 辞書・自作加工と、含まれるCSVを置換
@@ -3380,13 +3499,13 @@
         <div class="characterUrlPanel sourceLoadPanel" id="characterLoadPanel">
           <div id="loadedCharacterPanel" class="loadedCharacterPanel" hidden>
             <div class="loadedCharacterIdentity"><span class="loadedCharacterLabel">編集中のキャラクター</span><strong id="loadedCharacterName" class="loadedCharacterName"></strong></div>
-            <button id="toggleCharacterUrlBtn" type="button" class="small" aria-controls="characterUrlEntry" aria-expanded="false">別のキャラを読み込む</button>
+            <button id="toggleCharacterUrlBtn" type="button" class="small" aria-controls="characterUrlEntry" aria-expanded="false">別のシートを読み込む</button>
           </div>
           <div id="characterUrlEntry" class="characterUrlEntry">
             <label for="characterUrl">ゆとシートの閲覧URL</label>
             <div class="sourceLoadRow">
               <input id="characterUrl" type="url" placeholder="ゆとシートの閲覧URLを貼り付け" aria-describedby="characterLoadStatus" />
-              <button id="loadCharacterUrlBtn" type="button" class="primary">ゆとシートを読み込む</button>
+              <button id="loadCharacterUrlBtn" type="button" class="primary">キャラクターシートを読み込む</button>
             </div>
           </div>
           <p id="characterLoadStatus" class="hint" role="status" aria-live="polite"></p>
@@ -3408,6 +3527,7 @@
       <div class="sectionBody">
           <p class="hint">確認した候補だけ辞書へ登録します。</p>
         <label style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><input id="autoLearnPriceToggle" type="checkbox" class="checkBig" checked> キャラクター読み込み時に価格候補を自動収集</label>
+        <p id="autoLearnSaveError" role="alert" class="hint" hidden></p>
         <div class="toolbar"><button id="learnCurrentPricesBtn" type="button" class="small">入力価格を候補へ追加</button><button id="exportLearnedPriceBtn" type="button" class="small">価格候補をCSVで保存</button></div>
         <div class="toolbar">
           <button id="checkLearnedDuplicatesBtn" type="button" class="small">候補の重複チェック</button>
@@ -3735,7 +3855,7 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.24";
+    const VERSION = "v1.20.29";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
@@ -8007,20 +8127,21 @@
     function getSettingsBackupSummary(data) {
       const csvTexts = data.csvTexts || {};
       return [
-        `登録済み価格辞書 ${Array.isArray(data.confirmedPriceItems) ? data.confirmedPriceItems.length : 0}件`,
-        `価格候補 ${Array.isArray(data.learnedPriceItems) ? data.learnedPriceItems.length : 0}件`,
+        Array.isArray(data.confirmedPriceItems) ? `登録済み価格辞書 ${data.confirmedPriceItems.length}件` : data.csvTexts?.priceCsvText ? "価格CSVを辞書に統合" : "登録済み価格辞書は変更しません",
+        Array.isArray(data.learnedPriceItems) ? `価格候補 ${data.learnedPriceItems.length}件` : "価格候補は変更しません",
         Array.isArray(data.userProcessItems) ? `自作加工 ${data.userProcessItems.length}件` : data.legacyUserProcessData ? "旧版の自作加工は取り込みません" : "自作加工は変更しません",
         `CSV本文 ${csvTexts.priceCsvText || csvTexts.processCsvText || csvTexts.generalSkillCsvText || csvTexts.honorCsvText || csvTexts.pcPaletteCsvText ? "あり" : "なし"}`,
         ...(data.legacyRequirementData ? ["旧版の必要品対応表は反映しません。必要な品を含む価格CSVを登録してください"] : [])
       ].join("、");
     }
     function buildSettingsExport(profile = "shared") {
-      flushPendingPriceSaves();
+      if (!flushPendingPriceSaves()) throw new Error("辞書に未保存の編集があります。CSV出力や再保存の後に設定を書き出してください。");
+      const current = readSettingsDictionaries(settingsStorageSnapshot(), profile === "personal-backup");
       const includeCsv = profile === "personal-backup";
       const data = {
-        confirmedPriceItems: clonePlain(state.confirmedPriceItems || []),
-        learnedPriceItems: clonePlain(state.learnedPriceItems || []),
-        userProcessItems: clonePlain(state.customProcessItems || []),
+        confirmedPriceItems: current.confirmedPriceItems,
+        learnedPriceItems: current.learnedPriceItems,
+        userProcessItems: current.userProcessItems,
         autoLearnPrices: Boolean(state.autoLearnPrices),
         accessoryOverviewEnabled: state.accessoryOverviewEnabled,
         duringDisplay: { ...state.duringDisplay },
@@ -8081,11 +8202,50 @@
       return url.href;
     }
     function exportSettingsBackup(profile) {
-      const payload = buildSettingsExport(profile);
+      let payload;
+      try { payload = buildSettingsExport(profile); }
+      catch (error) { setSettingsBackupStatus("書き出せませんでした：" + error.message); return; }
       const label = profile === "personal-backup" ? "personal" : "shared";
       const filename = `sw25-settings-${VERSION.replaceAll(".", "_")}-${label}-${getTodayText()}.json`;
       downloadJson(payload, filename, "設定バックアップJSONを出力しました");
       setSettingsBackupStatus(`出力しました：${getSettingsBackupSummary(payload.data)}`);
+    }
+    function validateSettingsPrices(items, scope) {
+      const label = priceSaveScopes[scope].label;
+      if (!Array.isArray(items)) throw new Error(label + "は一覧形式で指定してください。");
+      const nameOf = scope === "confirmed" ? getDictionaryItemNameInfo : getKnownItemNameInfo;
+      for (const [i, item] of items.entries()) {
+        const price = item?.price, numeric = typeof price === "number" ? price :
+          typeof price === "string" && /^\+?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(price.trim()) ? Number(price.replace(/,/g, "")) : NaN;
+        if (typeof item?.name !== "string" || !nameOf(item.name).name || !Number.isFinite(numeric) || numeric < 0 ||
+            (scope === "learned" && numeric === 0 && item.priceKnown !== true) ||
+            (item.aliases != null && typeof item.aliases !== "string" && !(Array.isArray(item.aliases) && item.aliases.every(v => typeof v === "string")))) {
+          throw new Error(label + "の" + (i + 1) + "件目が不正です。名前・価格・別名を確認してください。");
+        }
+      }
+      return items;
+    }
+    function readSettingsDictionaries(snapshot, keepOriginal = false) {
+      // 画面の一覧は古いタブの内容かもしれない。空の保存値・壊れた一覧を未登録とみなさない。
+      const read = (key, label, validate) => {
+        const raw = snapshot.get(key);
+        try { return validate(raw === null ? [] : JSON.parse(raw)); }
+        catch { throw new Error("保存済みの" + label + "を読み取れません。上書きせず中止しました。保存内容を確認してください。"); }
+      };
+      const current = {};
+      for (const [scope, { key, label, field }] of Object.entries(priceSaveScopes)) {
+        current[field] = read(key, label, items => validateSettingsPrices(items, scope));
+      }
+      current.userProcessItems = read(USER_PROCESS_STORAGE_KEY, "自作加工", items => {
+        const normalized = validateUserProcessItems(items, []);
+        return keepOriginal ? items : normalized;
+      });
+      return current;
+    }
+    function emptySettingsFields(data, current) {
+      return [["confirmedPriceItems", "登録済み価格辞書"], ["learnedPriceItems", "価格候補"], ["userProcessItems", "自作加工"]]
+        .filter(([field]) => data[field]?.length === 0 && current[field].length > 0)
+        .map(([field, label]) => label + "（現在" + current[field].length + "件）");
     }
     function normalizeSettingsPayload(payload) {
       if (!payload || typeof payload !== "object") throw new Error("JSONの形式を確認してください。");
@@ -8093,10 +8253,15 @@
       if (toNumber(payload.formatVersion, 0) > SETTINGS_EXPORT_FORMAT_VERSION) {
         throw new Error("この設定JSONは新しい形式です。ツールを更新してから読み込んでください。");
       }
-      const data = payload.data && typeof payload.data === "object" ? payload.data : {};
+      const data = payload.data;
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("設定データの形式を確認してください。");
+      if (Object.hasOwn(data, "csvTexts") && (!data.csvTexts || typeof data.csvTexts !== "object" || Array.isArray(data.csvTexts))) throw new Error("CSVの設定形式を確認してください。");
       const hasUserProcesses = toNumber(payload.formatVersion, 0) >= 10 && Object.hasOwn(data, "userProcessItems");
       if (hasUserProcesses && !Array.isArray(data.userProcessItems)) throw new Error("自作加工の設定形式を確認してください。");
       const csvTexts = data.csvTexts && typeof data.csvTexts === "object" ? data.csvTexts : {};
+      for (const field of ["priceCsvText", "processCsvText"]) {
+        if (Object.hasOwn(csvTexts, field) && typeof csvTexts[field] !== "string") throw new Error("価格・加工CSVの設定形式を確認してください。");
+      }
       if (Object.hasOwn(csvTexts, "generalSkillCsvText") && typeof csvTexts.generalSkillCsvText !== "string") throw new Error("一般技能CSVの設定形式を確認してください。");
       if (Object.hasOwn(csvTexts, "pcPaletteCsvText") && typeof csvTexts.pcPaletteCsvText !== "string") throw new Error("追加パレットCSVの設定形式を確認してください。");
       if (Object.hasOwn(csvTexts, "honorCsvText") && typeof csvTexts.honorCsvText !== "string") throw new Error("流派・名誉点CSVの設定形式を確認してください。");
@@ -8104,8 +8269,8 @@
       // v1.9.0だけの独立対応表はこの版で使わない。元の保存値は削除せず、設定読込時に明示する。
       const legacyRequirementData = Object.hasOwn(data, "requirementRows") || Object.hasOwn(csvTexts, "requirementCsvText");
       return {
-        confirmedPriceItems: Array.isArray(data.confirmedPriceItems) ? data.confirmedPriceItems : [],
-        learnedPriceItems: Array.isArray(data.learnedPriceItems) ? data.learnedPriceItems : [],
+        confirmedPriceItems: Object.hasOwn(data, "confirmedPriceItems") ? validateSettingsPrices(data.confirmedPriceItems, "confirmed") : null,
+        learnedPriceItems: Object.hasOwn(data, "learnedPriceItems") ? validateSettingsPrices(data.learnedPriceItems, "learned") : null,
         userProcessItems: hasUserProcesses ? data.userProcessItems : null,
         legacyUserProcessData: !hasUserProcesses && Object.hasOwn(data, "userProcessItems"),
         legacyRequirementData,
@@ -8149,6 +8314,7 @@
           assertUnchanged(key, previous);
           write(key, next);
           committed.push([key, previous, next]);
+          assertUnchanged(key, next);
         }
       } catch (error) {
         let incomplete = false;
@@ -8170,28 +8336,36 @@
       // 旧形式にCSV本文がある場合も、壊れたCSVで設定を部分更新しない。
       const priceCsvImported = typeof data.csvTexts.priceCsvText === "string" && Boolean(data.csvTexts.priceCsvText);
       const priceCsvItems = priceCsvImported ? parsePriceCsvItems(data.csvTexts.priceCsvText) : null;
+      if (priceCsvImported && !priceCsvItems.length) throw new Error("価格CSVに読み込める品がありません。JSONのCSV本文を確認してください。");
       if (data.csvTexts.generalSkillCsvText) parseGeneralSkillCsv(data.csvTexts.generalSkillCsvText);
       if (data.csvTexts.pcPaletteCsvText) pcPaletteParseCsv(data.csvTexts.pcPaletteCsvText);
       if (data.csvTexts.honorCsvText) parseHonorCatalog(data.csvTexts.honorCsvText);
       const replace = Boolean(options.replace);
-      const hasCurrentProcessCsv = Boolean(localStorage.getItem("sw25_process_csv_text"));
+      const current = readSettingsDictionaries(expected);
+      if (replace && emptySettingsFields(data, current).length && !options.allowEmpty) throw new Error("空の一覧で置き換える前に、削除内容を確認してください。");
+      const hasCurrentProcessCsv = Boolean(expected.get("sw25_process_csv_text"));
       const incomingProcessCsv = typeof data.csvTexts.processCsvText === "string" && data.csvTexts.processCsvText && (replace || !hasCurrentProcessCsv);
       const processPlan = incomingProcessCsv ? buildProcessCsvReplacementPlan(data.csvTexts.processCsvText) : null;
       const validationCsv = processPlan?.items ?? state.processCsvItems ?? [];
       // 自作10の検証は、価格など既存の設定を書き換える前に終える。旧customは一切取り込まない。
-      const nextUserProcesses = data.userProcessItems === null ? null : mergeUserProcessItems(state.customProcessItems || [], data.userProcessItems, replace, validationCsv);
-      if (nextUserProcesses !== null) assertUserProcessStorageWritable();
-      let confirmed = consolidateLearnedPriceItems([
-        ...(replace ? [] : state.confirmedPriceItems || []),
-        ...data.confirmedPriceItems
-      ], { allowZero: true, preserveDistinctNames: true });
+      const changeUser = data.userProcessItems !== null && (replace || data.userProcessItems.length > 0);
+      const nextUserProcesses = changeUser ? mergeUserProcessItems(current.userProcessItems, data.userProcessItems, replace, validationCsv) : current.userProcessItems;
+      if (changeUser) assertUserProcessStorageWritable();
+      const changeConfirmed = priceCsvImported || (data.confirmedPriceItems !== null && (replace || data.confirmedPriceItems.length > 0));
+      const changeLearned = data.learnedPriceItems !== null && (replace || data.learnedPriceItems.length > 0);
+      const mergeRows = field => [
+        ...(replace && data[field] !== null ? [] : current[field]),
+        ...(data[field] || [])
+      ];
+      let confirmed = consolidateLearnedPriceItems(mergeRows("confirmedPriceItems"), { allowZero: true, preserveDistinctNames: true });
       if (priceCsvImported) confirmed = buildPriceDictionaryPlan(priceCsvItems, "価格CSV", confirmed).proposed;
-      const learned = learnedPricesWithoutAuthoritativeMatches(consolidateLearnedPriceItems([
-        ...(replace ? [] : state.learnedPriceItems || []),
-        ...data.learnedPriceItems
-      ]), confirmed);
-      const writes = new Map([[priceSaveScopes.confirmed.key, JSON.stringify(confirmed)], [priceSaveScopes.learned.key, JSON.stringify(learned)]]);
-      if (nextUserProcesses !== null) writes.set(USER_PROCESS_STORAGE_KEY, JSON.stringify(nextUserProcesses));
+      let learned = consolidateLearnedPriceItems(mergeRows("learnedPriceItems"));
+      if (changeLearned) learned = learnedPricesWithoutAuthoritativeMatches(learned, confirmed);
+      // 欠落項目と統合時の空配列は書き戻さない（旧形式の未指定項目も保持）。
+      const writes = new Map();
+      if (changeConfirmed) writes.set(priceSaveScopes.confirmed.key, JSON.stringify(confirmed));
+      if (changeLearned) writes.set(priceSaveScopes.learned.key, JSON.stringify(learned));
+      if (changeUser) writes.set(USER_PROCESS_STORAGE_KEY, JSON.stringify(nextUserProcesses));
       if (data.autoLearnPrices !== null) writes.set("sw25_auto_learn_prices", data.autoLearnPrices ? "1" : "0");
       if (data.accessoryOverviewEnabled !== null) writes.set(ACCESSORY_OVERVIEW_STORAGE_KEY, data.accessoryOverviewEnabled ? "1" : "0");
       if (data.duringDisplay !== null) writes.set(DURING_DISPLAY_KEY, JSON.stringify(data.duringDisplay));
@@ -8219,12 +8393,13 @@
       acknowledgePriceSave("confirmed");
       rebuildPricePresetCache();
       acknowledgePriceSave("learned");
-      if (nextUserProcesses !== null) state.customProcessItems = nextUserProcesses;
+      state.customProcessItems = nextUserProcesses;
 
       if (data.autoLearnPrices !== null) {
         state.autoLearnPrices = data.autoLearnPrices;
         const toggle = el("autoLearnPriceToggle");
         if (toggle) toggle.checked = state.autoLearnPrices;
+        el("autoLearnSaveError").hidden = true;
       }
       if (hasTheme) applyThemeColor(data.themeColor, false);
       if (data.accessoryOverviewEnabled !== null) state.accessoryOverviewEnabled = data.accessoryOverviewEnabled;
@@ -8254,6 +8429,7 @@
       generateOutputs({ preserveManualOutput: true });
 
       return {
+        writtenSettings: writes,
         confirmed: state.confirmedPriceItems.length,
         learned: state.learnedPriceItems.length,
         customProcess: state.customProcessItems.length,
@@ -8406,26 +8582,40 @@
     }
     async function importSettingsBackupFile(file) {
       if (!file) return;
-      let payload, expected;
+      let payload, expected, data, current;
       try {
         payload = JSON.parse(await file.text());
-        normalizeSettingsPayload(payload);
+        data = normalizeSettingsPayload(payload);
         if (!flushPendingPriceSaves()) throw new Error("未保存の辞書の編集があります。先にCSV出力や再保存を行ってください。");
         expected = settingsStorageSnapshot();
+        current = readSettingsDictionaries(expected);
+        if (!navigator.locks?.request) throw new Error("この環境ではタブ間の同時取込を防げないため中止しました。最新版のブラウザでHTTPS版またはローカルファイルを開いてください。");
       } catch (err) {
         setSettingsBackupStatus(`読み込みできませんでした：${err.message || err}`);
         showToast("設定JSONを読み込めませんでした");
         return;
       }
       const replace = Boolean(el("settingsImportReplace") && el("settingsImportReplace").checked);
-      const data = normalizeSettingsPayload(payload);
+      const cleared = replace ? emptySettingsFields(data, current) : [];
+      const warning = cleared.length ? "\n注意：" + cleared.join("、") + "の既存データをすべて削除します。" : "";
       const ok = await showConfirm(
-        `${replace ? "辞書・自作加工・JSONに入っているCSVを置き換えます。CSV本文が入っていない種類は、登録済みのCSVを削除しません。" : "辞書・自作加工は追加・統合し、登録済みのCSVは保持します。旧形式の価格CSVは辞書に統合します。"}\n${getSettingsBackupSummary(data)}\n\nキャラクターJSONや現在の入力欄は変更しません。`,
-        { confirmText: replace ? "置き換えて読み込む" : "追加・統合", danger: replace }
+        `${replace ? "JSONに含まれる辞書・自作加工と本文のあるCSVだけを置き換えます。" : "辞書・自作加工は追加・統合し、登録済みのCSVは保持します。旧形式の価格CSVは辞書に統合します。"}\n${getSettingsBackupSummary(data)}${warning}${replace && data.csvTexts.priceCsvText ? "\n旧形式の価格CSVも読み込み、価格辞書に統合します。" : ""}\n\nキャラクターJSONや現在の入力欄は変更しません。`,
+        { confirmText: cleared.length ? "削除を含めて置換" : replace ? "置き換えて読み込む" : "追加・統合", danger: replace }
       );
       if (!ok) return;
       let stats;
-      try { stats = applyImportedSettings(payload, { replace, expected }); }
+      try {
+        // 設定取込同士を排他。通常の辞書編集はロック外なので、確認時と書込直前の照合・書込後の再確認も必要。
+        stats = await navigator.locks.request("sw25-settings-import", { ifAvailable: true }, async lock => {
+          if (!lock) throw new Error("別のタブで設定を読み込み中です。終了後に再読み込みし、内容を確認してください。");
+          const result = applyImportedSettings(payload, { replace, expected, allowEmpty: cleared.length > 0 });
+          await new Promise(resolve => setTimeout(resolve, 40));
+          for (const [key, value] of result.writtenSettings) {
+            if (localStorage.getItem(key) !== value) throw new Error("保存後に別の変更を検出しました。再読み込みして、反映された内容を確認してください。");
+          }
+          return result;
+        });
+      }
       catch (err) { setSettingsBackupStatus("読み込みできませんでした：" + err.message); return; }
       const csvNote = [
         stats.priceCsvImported ? "価格CSV本文を反映" : "",
@@ -9653,10 +9843,11 @@
       const managed = Boolean(row.extraSlotOriginName || row.extraSlotAuto || row.extraSlotKey !== undefined);
       const typed = accessoryExtraSlotRuleForChild(source, row);
       const skillMissing = typed?.skill && state.rawJson && Number(state.rawJson[typed.skill] || 0) < typed.level;
-      const inactive = Boolean(skillMissing || row.extraSlotInactive || managed && (!source?.name || source.extraSlotsDisabled || source.name !== row.extraSlotOriginName));
+      const sourceInactive = Boolean(row.extraSlotInactive || managed && (!source?.name || source.extraSlotsDisabled || source.name !== row.extraSlotOriginName));
+      const inactive = Boolean(skillMissing || sourceInactive);
       const parts = Array.isArray(row.extraSlotParts) ? row.extraSlotParts : [];
       return { parts, anchorPart: getAccessoryAnchorPart(row), child: true, unknown: !parts.length || Boolean(source?.extraSlotRulesInvalid), inactive,
-        note: row.extraSlotNote || "", excludedSuffix:typed?.excludedSuffix };
+        note: row.extraSlotNote || "", excludedSuffix:typed?.excludedSuffix, sourceInactive, typed };
     }
     function accessoryExtraSlotRuleForChild(source, child) {
       return source && parseAccessoryExtraSlotRules(accessoryRuleItem(source)?.extraSlotRules).rules.flatMap(rule => Array(rule.count).fill(rule))[Number(child.extraSlotKey)];
@@ -9683,12 +9874,13 @@
     }
     function accessoryFrameLabel(row) {
       const frame = accessoryExtraFrameInfo(row);
-      if (frame.inactive) return "提供元要確認";
+      if (frame.sourceInactive) return "提供元要確認";
+      if (frame.inactive) return "技能要確認";
       return frame.unknown ? "未確認" : frame.parts.some(part => ["任意", "他"].includes(part)) ? "任意" : frame.parts.join("・") + "限定";
     }
     function accessoryRowWarnings(row) {
       const warnings = [], frame = accessoryExtraFrameInfo(row), item = accessoryRuleItem(row);
-      if (row.child && frame.inactive) warnings.push("追加枠の提供元が変更・解除されています。品は保持しています。枠を確認してください。");
+      if (row.child && frame.sourceInactive) warnings.push("追加枠の提供元が変更・解除されています。品は保持しています。枠を確認してください。");
       else if (row.child && frame.unknown) warnings.push("追加枠の制限は未確認です。「設定」で指定できます。");
       if (row.name && accessoryFrameExcludesName(frame, row.name)) warnings.push("名称末尾が「" + frame.excludedSuffix + "」の品は、この追加枠に装備できません。");
       else if (row.name && item) {
@@ -9696,7 +9888,25 @@
         if (match === "mismatch") warnings.push("辞書の装備可能部位と、この枠の制限が一致しません。");
         else if (match === "unknown" && !frame.inactive) warnings.push("装備可能部位・枠の制限を確認してください。");
       }
-      if (frame.note) warnings.push("枠の条件：" + frame.note);
+      const rule = frame.typed;
+      let note = frame.note;
+      if (!frame.sourceInactive && rule?.skill) {
+        const skill = rule.skill === "lvRan" ? "レンジャー" : "スカウト";
+        const level = state.rawJson?.[rule.skill];
+        const known = (typeof level === "number" || typeof level === "string") && /^[0-9]+$/.test(String(level).trim());
+        if (!known || Number(level) < rule.level)
+          warnings.push(skill + rule.level + "以上が必要（" + (known ? "現在" + Number(level) : "未確認") + "）。");
+        // 手書きや未知の制限を残し、自動設定された定型文だけを縮める。
+        if (!row.extraSlotCustom && note === rule.note) {
+          note = note.replace("装備には" + skill + "技能" + rule.level + "レベルが必要。", "");
+          if (rule.excludedSuffix) note = note.replace("名称末尾が「" + rule.excludedSuffix + "」の品は追加枠に装備できません。", "");
+        }
+        if (rule.excludedSuffix && !accessoryFrameExcludesName(frame, row.name || ""))
+          warnings.push("末尾「" + rule.excludedSuffix + "」不可。");
+      }
+      // 元の文言は追加枠の「設定」→「条件・注意」に残す。
+      if (note && (row.extraSlotCustom || frame.sourceInactive || note !== "本体を外すと、この枠の装飾品も外れる。"))
+        warnings.push("枠の条件：" + note);
       if (row.extraSlotAutoWarning) warnings.push(row.extraSlotAutoWarning);
       warnings.push(...accessoryOccupancyWarnings(row));
       return warnings;
@@ -10481,7 +10691,7 @@
       floatingName.title = floatingName.textContent;
       floatingName.hidden = !loaded;
       const toggle = el("toggleCharacterUrlBtn");
-      toggle.textContent = open ? "URL入力を閉じる" : "別のキャラを読み込む";
+      toggle.textContent = open ? "URL入力を閉じる" : "別のシートを読み込む";
       toggle.setAttribute("aria-expanded", String(open));
       toggle.disabled = characterReadBusy;
       scheduleFloatingRemainingVisibility();
@@ -14986,10 +15196,11 @@
       const hint = row.autoSheetNote && row.note ? '<small class="hint">キャラクターJSON用（購入明細には入れません）</small>' : "";
       const note = esc(row.note || automatic);
       const field = '<textarea class="accessorySheetNote" rows="1" data-action="accessoryField" data-i="' + i +
-        '" data-key="note" aria-label="備考・効果" title="JSONの装飾品欄の備考・効果へ反映します">\n' + note + '</textarea>';
+        '" data-key="note" aria-label="備考・効果" title="選択すると全文を確認・編集できます。JSONの装飾品欄の備考・効果へ反映します">\n' + note + '</textarea>';
       // field-sizing 非対応のブラウザーでも、折り返し・末尾の改行・幅の変化を同じ高さにする。
-      return (globalThis.CSS?.supports?.("field-sizing", "content") ? field :
-        '<div class="accessoryNoteFallback">' + field + '<span class="accessoryNoteMirror" aria-hidden="true">' + note + '&#8203;</span></div>') + hint + details;
+      const editor = globalThis.CSS?.supports?.("field-sizing", "content") ? field :
+        '<div class="accessoryNoteFallback">' + field + '<span class="accessoryNoteMirror" aria-hidden="true">' + note + '&#8203;</span></div>';
+      return '<div class="accessoryNoteLine">' + editor + (note ? '<button class="small" type="button" data-action="focusAccessoryNote" aria-label="備考・効果の全文を編集">全文</button>' : '') + '</div>' + hint + details;
     }
     function renderAccessoryTable() {
       ensureItemEntryColumns(el("accessoryTable"),true);
@@ -17700,6 +17911,11 @@
       if (action === "goStockPurchase") { goStockPurchase(); return; }
       if (action === "editPriceDetails") { openPriceDetails(i); return; }
       if (action === "accessoryFrameSettings") { openAccessoryFrame(i); return; }
+      if (action === "focusAccessoryNote") {
+        const field = t.closest(".accessoryNoteLine")?.querySelector("textarea");
+        if (field) { field.focus(); field.setSelectionRange(0, 0); field.scrollTop = 0; }
+        return;
+      }
       if (action === "applyAccessorySheetNote") {
         const row = state.accessories[i];
         const candidate = row?.name && !row.note ? accessorySheetNote(row) : "";
@@ -18344,8 +18560,17 @@
     });
 
     el("autoLearnPriceToggle").addEventListener("change", e => {
-      state.autoLearnPrices = e.target.checked;
-      localStorage.setItem("sw25_auto_learn_prices", state.autoLearnPrices ? "1" : "0");
+      const next = e.target.checked, error = el("autoLearnSaveError");
+      try {
+        localStorage.setItem("sw25_auto_learn_prices", next ? "1" : "0");
+        if (localStorage.getItem("sw25_auto_learn_prices") !== (next ? "1" : "0")) throw new Error();
+        state.autoLearnPrices = next;
+        error.hidden = true;
+      } catch {
+        e.target.checked = state.autoLearnPrices;
+        error.textContent = "価格候補の自動収集設定を保存できませんでした。元の表示に戻しました。保存領域・別タブの変更を確認してください。";
+        error.hidden = false;
+      }
     });
     el("learnCurrentPricesBtn").addEventListener("click", learnCurrentPricesWithConfirmation);
     el("exportLearnedPriceBtn").addEventListener("click", exportLearnedPricesCsv);
@@ -18666,7 +18891,7 @@
         localStorage.setItem(key, claim);
         if (!shouldShow) return;
         const heading = [...document.querySelectorAll("#changelogModal .changelogItem h3")].find(node => node.textContent.trim() === VERSION);
-        const summary = heading?.nextElementSibling?.querySelector("li")?.textContent.replace(/\s+/g, " ").trim() || "使いやすさと辞書データの扱いを改善しました。";
+        const summary = heading?.closest(".changelogItem")?.querySelector("li")?.textContent.replace(/\s+/g, " ").trim() || "使いやすさと辞書データの扱いを改善しました。";
         el("updateNoticeTitle").textContent = VERSION + " に更新しました";
         el("updateNoticeSummary").textContent = summary.length > 100 ? summary.slice(0, 99) + "…" : summary;
         // 同時に開かれた別タブが表示権を得たら、自分は控える。
@@ -20710,7 +20935,23 @@ function targetPartDetails(row, item, context = {}) {
     }
   }
   const knownCount = targets.filter(target => target.parts.length).length;
-  return { mode, targets, count: targets.reduce((sum, target) => sum + target.count, 0),
+  const count = targets.reduce((sum, target) => sum + target.count, 0);
+  // 1体X always affects every part. Only a full set of captured bodies fixes the total.
+  const exactPartCount = mode === 'allParts' && knownCount > 0 && knownCount === targets.length ? count : null;
+  // A count entered here belongs to these recipients, not to the spell or its preset.
+  // Distinguish a confirmed single part from an unregistered name (and from no name).
+  let partCheck;
+  if (mode === 'allParts') {
+    const key = JSON.stringify([row.id, normalize(item.target), row.extensions ?? [],
+      targets.map(entry => [targetKey(entry.name, context.casterName), entry.parts.length])]);
+    const unknown = Math.max(1, targets.length) - knownCount;
+    const known = count - (targets.length - knownCount);
+    const entered = row.partCheck?.key === key ? wholeNumber(row.partCheck.remaining) : null;
+    const remaining = unknown && entered != null && entered >= unknown && entered <= 99 * unknown ? entered : null;
+    const total = exactPartCount ?? (remaining == null ? null : known + remaining);
+    partCheck = { key, known, unknown, remaining, total, manualMP: row.partOverrideKey === key && wholeNumber(row.mpOverride) != null };
+  }
+  return { mode, targets, count, exactPartCount, partCheck,
     capacity: targets.reduce((sum, target) => sum + (target.selected.length || target.parts.length || 1), 0),
     knownCount, hasKnown: knownCount > 0, canChooseSeveral };
 }
@@ -20766,7 +21007,8 @@ function standardMPCost(baseMP, item, context = {}) {
   const skill = item.skillName || schoolSkills[item.school];
   if (item.kind === '魔法' && skill && hasFeat(context, 'MP軽減／' + skill)) notes.push('MP軽減／' + skill);
   if (context.manaSave ?? hasFeat(context, 'マナセーブ')) notes.push('マナセーブ');
-  return { mp: Math.max(1, baseMP - notes.length), notes };
+  const reduced = baseMP - notes.length;
+  return { mp: Math.max(1, reduced), notes, ...(reduced < 1 && { floorApplied: true }) };
 }
 
 function markedMPReduction(item, context, targets, namedUses, uses, notes) {
@@ -20799,7 +21041,7 @@ function normalizeDeclarationMPDiscount(amounts, legacyScope) {
 }
 
 function additionalMPCost(cost, row, item, context, targets, namedUses, uses, notes) {
-  if (!(cost > 0) || notes.some(note => normalize(note) === '軽減不可')) return cost;
+  if (!(cost > 0) || notes.some(note => normalize(note) === '軽減不可')) return { cost };
   const { all, magic } = normalizeDeclarationMPDiscount(context.mpDiscountAmounts, context.mpDiscountScope);
   const rawOverride = row.mpDiscountOverride;
   const override = typeof rawOverride === 'number' || typeof rawOverride === 'string' ? wholeNumber(rawOverride) : null;
@@ -20815,20 +21057,71 @@ function additionalMPCost(cost, row, item, context, targets, namedUses, uses, no
   }
   const marked = markedMPReduction(item, context, targets, namedUses, uses, notes);
   const areaDiscount = context.areaEquipped && context.areaRule ? context.areaRule.discount : 0;
-  return Math.max(1, cost - manual - marked - areaDiscount);
+  const reduced = cost - manual - marked - areaDiscount;
+  return { cost: Math.max(1, reduced), floorApplied: reduced < 1 };
+}
+
+// BM pp.30–31. A multiplier of 2 adds 1 m (5 recipients), not twice the radius.
+// Keep ordinary area expansion, a school replacement and the legacy manual cost separate.
+function spellExpansionPlan(row, item, context, multiple, issues) {
+  const basic = context.battleMode === 'basic';
+  const all = hasFeat(context, '魔法拡大すべて');
+  const field = normalize(item.range).replace(/\s/gu, '').split('/')[0];
+  const distance = /^([12])\((\d+)m\)$/iu.exec(field);
+  const meters = Number(distance?.[2] ?? /^(\d+)m$/iu.exec(field)?.[1]);
+  const first = distance ? distance[1] === '1' : field === '1' || meters <= 10;
+  const canRange = !spellNumberRules(item).restrictedRange && !item.noRangeExpansion &&
+    (basic ? first : meters > 0) && (all || hasFeat(context, '魔法拡大／距離'));
+  const target = normalize(item.target).replace(/\s/gu, '');
+  const circle = /^1エリア\(半径([2-5])m\)\/(\d+|空間|すべて)$/iu.exec(target);
+  const radius = Number(circle?.[1]);
+  const cap = wholeNumber(circle?.[2]);
+  const canArea = circle && !context.areaRule && !item.noAreaExpansion &&
+    (!basic || cap > 0) && (all || hasFeat(context, '魔法拡大／範囲'));
+  const range = factor(row.rangeExpansion);
+  const area = factor(row.areaExpansion);
+  const extra = factor(row.extraMultiplier);
+  const maxRange = canRange && (all || !multiple && area === 1) ? basic ? 2 : 10 : 1;
+  const maxArea = canArea && (all || range === 1) ? 7 - radius : 1;
+  if (range > maxRange) {
+    if (!field) issues.push('射程不明のため距離拡大を確認できません。');
+    else if (!all && (multiple || area > 1)) issues.push((multiple ? '数' : '範囲') + 'と距離の併用には《魔法拡大すべて》が必要です。');
+    else if (spellNumberRules(item).restrictedRange || item.noRangeExpansion) issues.push('魔法拡大／距離の対象外です。');
+    else if (!all && !hasFeat(context, '魔法拡大／距離')) issues.push('距離を拡大するには《魔法拡大／距離》が必要です。');
+    else issues.push(basic ? '基本戦闘の距離拡大は射程1→2のみです。' : 'この射程では指定の距離倍率を確認できません。');
+  }
+  if (area > maxArea && !(range > 1 && !all))
+    issues.push(context.areaRule ? '秘伝の範囲変更と通常の範囲拡大は併用できません。' : 'この条件では指定の範囲拡大を使えません。');
+  const combined = area > 1 && extra > 1;
+  const confirmed = row.separateAreaExtra === true;
+  if (combined && !confirmed) issues.push('範囲と追加倍率が重複していないか確認してください。');
+  const valid = range <= maxRange && area <= maxArea && (!combined || confirmed);
+  const summary = [], description = [];
+  let maxTargets;
+  if (valid && range > 1) {
+    summary.push('距離×' + range);
+    description.push('距離×' + range + '・射程' + (basic ? '2' : meters * range + 'm'));
+  }
+  if (valid && area > 1) {
+    const step = area - 1;
+    if (cap != null) maxTargets = cap + 5 * step;
+    summary.push('範囲＋' + (basic ? 5 * step + '体' : step + 'm'));
+    description.push([!basic && '半径' + (radius + step) + 'm', maxTargets == null ? circle[2] : '最大' + maxTargets + '体'].filter(Boolean).join('・'));
+  }
+  return { range, area, extra, maxRange, maxArea, maxTargets, basic, radius, cap, combined, confirmed,
+    countAllowed: spellNumberRules(item).canExpand && hasNumberExpansion(item, context) && (all || range === 1),
+    summary: summary.join('・'), description: description.join('／') };
 }
 
 function expansion(row, item, targets, parts, context) {
-  const range = factor(row.rangeExpansion);
-  const extra = factor(row.extraMultiplier);
-  const { area, restrictedRange, canExpand } = spellNumberRules(item);
+  const { area, canExpand } = spellNumberRules(item);
   const byParts = parts.mode === 'allParts';
-  const explicitCount = wholeNumber(row.count);
+  // Older drafts have an unbound row.count, which may be for a different target.
+  const explicitCount = byParts ? parts.partCheck.total : wholeNumber(row.count);
   const count = Math.max(1, explicitCount ?? 1);
   const namedUses = parts.hasKnown ? parts.count : targets.length;
   const creatureCount = parts.hasKnown ? parts.targets.length : targets.length;
   const targetCount = byParts ? creatureCount : Math.max(namedUses, count);
-  const all = hasFeat(context, '魔法拡大すべて');
   const issues = [];
   const notes = [];
   if (context.areaRule) {
@@ -20854,11 +21147,7 @@ function expansion(row, item, targets, parts, context) {
       coveredUses = targetCount;
     }
   }
-  if (range > 1) {
-    if (restrictedRange || !normalize(item.range)) issues.push('魔法拡大／距離の対象外です。');
-    else if (!all && !hasFeat(context, '魔法拡大／距離')) issues.push('距離を拡大するには《魔法拡大／距離》が必要です。');
-    if (uses > 1 && !all) issues.push('数と距離の併用には《魔法拡大すべて》が必要です。');
-  }
+  const plan = spellExpansionPlan(row, item, context, uses > 1, issues);
   if (byParts) {
     // MA p.64: all parts of one creature need no number expansion, but each costs one unit of MP.
     if (explicitCount != null && explicitCount < namedUses) {
@@ -20866,7 +21155,9 @@ function expansion(row, item, targets, parts, context) {
     }
     uses = Math.max(uses, count, parts.hasKnown ? namedUses : 1);
   }
-  return { uses, multiplier: uses * range * extra * (context.areaEquipped && context.areaRule ? context.areaRule.factor : 1), issues, notes, coveredUses };
+  const factorTotal = plan.range * plan.area * (plan.combined && !plan.confirmed ? 1 : plan.extra);
+  return { uses, multiplier: uses * factorTotal * (context.areaEquipped && context.areaRule ? context.areaRule.factor : 1),
+    issues, notes, coveredUses, expansionInfo: plan };
 }
 
 function buffsFor(row, item, targets, context) {
@@ -20936,7 +21227,7 @@ function evaluateRow(row, item, context = {}) {
     buffs: [], notes: [], issues: [], unresolved: [], publicMP: null, targetPartDetails: targetPartDetails(row, item, context) };
   if (fixedSpellTarget(item)) {
     // Keep legacy values in the draft for extensions that permit other targets.
-    row = { ...row, target: undefined, count: undefined, rangeExpansion: undefined };
+    row = { ...row, target: undefined, count: undefined };
     item = { ...item, selfOnly: true };
   }
   const targets = item.selfOnly ? [context.casterName || '自分'] : splitTargets(row.target);
@@ -20946,7 +21237,7 @@ function evaluateRow(row, item, context = {}) {
   const singleRecipient = /^(?:接触)?1体(?:$|[XY・/])/u.test(normalize(item.target)) && !item.selfOnly;
   const legacyUses = !row.timing && item.kind === '操気' && /^1体(?:$|[XY])/u.test(normalize(item.target))
     && !item.selfOnly && !item.timings?.includes('main');
-  const { uses, multiplier, issues, notes, coveredUses = targets.length } = magic ? expansion(row, item, targets, parts, context)
+  const { uses, multiplier, issues, notes, expansionInfo, coveredUses = targets.length } = magic ? expansion(row, item, targets, parts, context)
     : { uses: repeated || legacyUses ? Math.max((singleRecipient || legacyUses) ? targets.length : 0, factor(row.count)) : 1,
       multiplier: 1, issues: [], notes: [] };
   const { baseMP, variableMP, hpText } = resourceCosts(item, row);
@@ -20955,26 +21246,37 @@ function evaluateRow(row, item, context = {}) {
     if (listedCost) notes.push('基本消費MP' + listedCost);
   }
   const unresolved = [];
-  const override = wholeNumber(row.mpOverride);
+  const check = parts.partCheck;
+  const partsPending = check && check.total == null;
+  const override = !check || check.manualMP ? wholeNumber(row.mpOverride) : null;
+  if (check && !check.manualMP && wholeNumber(row.mpOverride) != null)
+    notes.push('以前の最終MPは未適用です。必要なら今回の値を入力してください。');
   let mp = 0;
   let mpUnit = null;
+  let mpFloorApplied = false;
   if (magic || baseMP != null || variableMP) {
     if (override != null) {
       mp = override;
+    } else if (partsPending) {
+      mp = null;
+      unresolved.push('消費MP未確認');
     } else {
       const host = magic ? context.spellCost?.({ row, item, baseMP }) : undefined;
       const adjusted = host === undefined ? standardMPCost(baseMP, item, context) : host;
       if (Array.isArray(adjusted?.notes)) notes.push(...adjusted.notes);
-      const cost = additionalMPCost(wholeNumber(adjusted?.mp ?? adjusted), row, item, context, targets, coveredUses, uses, notes);
+      const { cost, floorApplied } = additionalMPCost(wholeNumber(adjusted?.mp ?? adjusted), row, item, context, targets, coveredUses, uses, notes);
       mp = cost != null && !issues.length && Number.isSafeInteger(cost * multiplier) ? cost * multiplier : null;
-      if (mp != null) mpUnit = cost;
+      if (mp != null) {
+        mpUnit = cost;
+        mpFloorApplied = cost === 1 && Boolean(adjusted?.floorApplied || floorApplied);
+      }
       if (mp == null) unresolved.push('消費MPが未確定です。');
     }
   }
   const hpUses = item.hpScalesWithExpansion ? multiplier : uses;
   let hp = 0;
   let dice = [];
-  if (hpText && item.hpScalesWithExpansion && (issues.length || !Number.isSafeInteger(hpUses))) {
+  if (hpText && (partsPending || item.hpScalesWithExpansion && (issues.length || !Number.isSafeInteger(hpUses)))) {
     unresolved.push('消費HPが未確定です。');
   } else if (hpText) {
     ({ hp, dice } = healthCost(hpText, item, hpUses, unresolved));
@@ -20982,6 +21284,7 @@ function evaluateRow(row, item, context = {}) {
   const hpFormula = [hp ? String(hp) : '', ...dice.map(formatDice)].filter(Boolean).join('＋');
   const buffTargets = parts.mode === 'single' && parts.hasKnown ? parts.targets.map(target => target.label) : targets;
   return { targets, uses, multiplier, baseMP, mp, mpUnit, hp, dice, hpFormula, buffs: buffsFor(row, item, buffTargets, context),
+    expansionInfo, ...(mpFloorApplied && { mpFloorApplied }), manualMP: override != null && (magic || baseMP != null || variableMP),
     notes, issues, unresolved, publicMP: magic && (row.showMP ?? context.showMP) ? mp : null, targetPartDetails: parts };
 }
 
@@ -21906,6 +22209,14 @@ function declarationToolSettings(doc, { battleMode, setBattleMode, equipment, st
     toggle.type = 'button';
     toggle.className = 'quiet dc-tool-settings-toggle';
     toggle.textContent = '使用する道具';
+    if (hideBattleCaption) {
+      toggle.title = '使用する道具';
+      toggle.setAttribute('aria-label', toggle.title);
+      const prefix = doc.createElement('span');
+      prefix.className = 'dc-tools-prefix';
+      prefix.textContent = '使用する';
+      toggle.replaceChildren(prefix, '道具');
+    }
     equipment.className = 'dc-equipment-options';
     equipment.setAttribute('role', 'group');
     equipment.setAttribute('aria-label', toggle.textContent);
@@ -21968,9 +22279,21 @@ const featName = item => oneLine(item?.name).normalize('NFKC').replace(/^[《〈
 const rankOf = name => (name.match(/I{1,3}$/u)?.[0].length) || 0;
 const featureFamily = name => name.replace(/I{1,3}$/u, '');
 const attackFeatFamilies = new Set(['薙ぎ払い', 'テイルスイング', '全力攻撃', '鎧貫き', '必殺攻撃', '魔力撃', '斬り返し']);
+// Keep the old manual:text identity and optional, whitelisted metadata on each row.
+const textAbilityId = 'manual:text';
+const manualScopes = new Map([['meleeOnce', '近接攻撃1回'], ['spellOnce', '魔法行使1回'], ['tenSeconds', '10秒持続']]);
+function manualScope(row) {
+  return row?.id === textAbilityId && row.timing === 'declare' && manualScopes.has(row.manualScope) ? row.manualScope : '';
+}
+function manualSettings(row) {
+  if (manualAlchemy(row)) return {manualKind:'alchemy'};
+  if (row?.id !== textAbilityId || row.timing !== 'declare') return {};
+  const scope = manualScope(row);
+  return { ...(scope ? {manualScope:scope} : {}), ...(row.manualNoMP === true ? {manualNoMP:true} : {}) };
+}
 const attackFeat = (row, item) => row.timing === 'declare' && !item?.markedReduction &&
-  (attackFeatFamilies.has(featureFamily(featName(item))) || item?.kind === '秘伝' && (!item.mysticScope || item.mysticScope === 'physical'));
-const spellRowFeats = new Set(['魔法拡大/数', '魔法拡大/距離', '魔法拡大すべて']);
+  (manualScope(row) === 'meleeOnce' || attackFeatFamilies.has(featureFamily(featName(item))) || item?.kind === '秘伝' && (!item.mysticScope || item.mysticScope === 'physical'));
+const spellRowFeats = new Set(['魔法拡大/数', '魔法拡大/距離', '魔法拡大/範囲', '魔法拡大すべて']);
 // BM pp.28–32: links identify a particular cast. They are not numeric modifiers.
 const castBadges = new Map([
   ['魔法制御',''], ['魔法収束',''], ['ダブルキャスト','追加分は手動'], ['マルチアクション',''],
@@ -21986,6 +22309,7 @@ const temporaryNumberFeat = (row, item) => row.timing === 'declare' && item?.man
 const numberSpellBindingField = 'numberSpellKey';
 const attackBindingField = 'attackKey';
 function formulaFeatBadge(row, item) {
+  if (manualAlchemy(row)) return '賦術';
   if (item?.unclassifiedMystic) return row.timing === 'declare' ? '種別未確認' : '';
   if (item?.kind === '秘伝' && item.mysticScope) return item.manualNote || (item.mysticCombat || item.areaRule || item.mainDamage ? '' : '効果は手動');
   if (item?.kind === '秘伝' && !item.markedReduction && row.timing === 'declare') return '宣言のみ';
@@ -22034,7 +22358,12 @@ function partDestination(group, details) {
 const reusableRows = rows => rows.map(({ roll, rolled, rollResult, rolledResult, hpRoll, hpResult, result, ...row }) => ({ ...row }));
 // Presets describe what to do, not who was targeted or what happened last turn.
 function presetRow(row, item) {
-  const result = { id: row.id, timing: row.timing };
+  const result = { id: row.id, timing: row.timing, ...manualSettings(row) };
+  if (manualAlchemy(row)) {
+    // Category-only rows never inherit ranks, spell variants or action links from JSON.
+    result.actionName = declarationLine(row.actionName).slice(0, 80);
+    return result;
+  }
   if (item?.kind === '魔法' && typeof row.useSchoolArt === 'boolean') {
     result.useSchoolArt = row.useSchoolArt;
     result.artMode = row.artMode;
@@ -22053,6 +22382,10 @@ function presetRow(row, item) {
   if (points && !points.fixed && points.value !== null) result.geomancyPoints = points.value;
   number('extraMultiplier', 1, 99);
   number('rangeExpansion', 1, 10);
+  if (item.kind === '魔法') {
+    number('areaExpansion', 1, 5);
+    if (result.areaExpansion > 1 && result.extraMultiplier > 1 && row.separateAreaExtra === true) result.separateAreaExtra = true;
+  }
   return result;
 }
 const presetKey = pc => [...new Set([pcKey(pc), pc.source, pc.id].filter(Boolean).map(String))];
@@ -22084,6 +22417,7 @@ function restoredMysticRow(row, item) {
 }
 
 function manualTarget(row, item, resolved) {
+  if (manualScope(row)) return '';
   return item.omitTarget || !(resolved.selfOnly ?? item.selfOnly) ? declarationLine(row.target) : '';
 }
 
@@ -22155,7 +22489,8 @@ function formatDeclaration(rows, catalog, { resolve = () => ({}), showMP = false
     const target = (item.potionMasterUse ? '自身' : '') || fixedSpellTarget(item, resolved)
       || (names && (partDestination(resolved.groupLabel, resolved.targetPartDetails) || names));
     const publicMP = Object.hasOwn(resolved, 'publicMP') ? resolved.publicMP : resolved.mp;
-    const charge = showMP ? formatMPCharge({ ...resolved, mp: publicMP }) : '';
+    const charge = !showMP ? '' : resolved.expansionInfo?.description && publicMP > 0
+      ? 'MP' + publicMP : formatMPCharge({ ...resolved, mp: publicMP });
     const mp = charge ? `（${charge}）` : '';
     const uses = repeatableHpAction(item, timing) ? (resolved.uses ?? evaluateRow(row, item).uses) : 1;
     const repeat = uses > 1 ? `（${uses}回）` : '';
@@ -22165,11 +22500,28 @@ function formatDeclaration(rows, catalog, { resolve = () => ({}), showMP = false
   }).join('\n');
 }
 
-function checkDeclarationRows(rows, catalog) {
+// Free alchemy participates in action limits only; never infer cards or effects by name.
+const manualAlchemyTiming = timing => ['main','minor','prep'].includes(timing);
+function manualAlchemy(row) {
+  return row?.id === textAbilityId && row.manualKind === 'alchemy';
+}
+function manualAlchemyProblem(rows, prep) {
+  for (const row of rows) {
+    if (!manualAlchemy(row)) continue;
+    if (!manualAlchemyTiming(row.timing) || (prep != null && (row.timing === 'prep') !== prep))
+      return '追加した賦術の動作と場面が合いません。戦闘準備と手番の主動作・補助動作は別に指定してください。';
+    if (typeof row.actionName !== 'string' || !oneLine(row.actionName) || row.manualScope)
+      return '追加した賦術の名前と動作を確認してください。';
+  }
+  return '';
+}
+function checkDeclarationRows(rows, catalog, prep) {
+  const manualProblem = manualAlchemyProblem(rows, prep);
+  if (manualProblem) return manualProblem;
   if (rows.some(row => !isAllowedTiming(catalog.get(row.id), row))) {
     return '現在の登録情報にない技があります。選んだ技から取り除いてください。';
   }
-  const alchemy = rows.filter(row => catalog.get(row.id)?.kind === '賦術');
+  const alchemy = rows.filter(row => manualAlchemy(row) || catalog.get(row.id)?.kind === '賦術');
   if (alchemy.filter(row => row.timing === 'prep').length > 1) {
     return '戦闘準備で使う賦術は１つまでです。';
   }
@@ -22207,10 +22559,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   let showCandidateEffects = false;
   let clearCandidateEffect;
   let manualItems = [], manualOpen = false, manualQuery = '';
-  const textAbilityId = 'manual:text';
   // Keep old, tab-only entries temporary unless the user explicitly saves them.
   const manualStorageKey = () => 'sw25-declaration-manual-choices-v1:' + selected;
-  const choiceKey = entry => JSON.stringify([entry.id, entry.timing, entry.actionName || '']);
+  const choiceKey = entry => JSON.stringify([entry.id, entry.timing, entry.actionName || '', manualAlchemy(entry) ? 'alchemy' : manualScope(entry)]);
   const tabChoices = () => Array.isArray(session.manualChoices) ? session.manualChoices.filter(Boolean) : [];
   function readChoices() {
     const raw = JSON.parse(view.localStorage.getItem(manualStorageKey()) ?? '[]');
@@ -22314,6 +22665,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       : extensionTarget ? Boolean(fixedSpellTarget({ kind: item.kind, target: extensionTarget }))
       : item.selfOnly;
     const extensionItem = { ...item, ...(extensionMP != null ? { mp: extensionMP } : {}),
+      ...(item.manualText && (manualAlchemy(row) || manualSettings(row).manualNoMP) ? { mp:0 } : {}),
       ...(extensionTarget ? { target: extensionTarget } : {}),
       ...(extensionRange ? { range: extensionRange } : {}),
       selfOnly,
@@ -22331,18 +22683,23 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const areaEquipped = areaRule && hasDeclarationEquipment(pc, areaRule.equipment);
     const variant = spellVariant(row, item);
     const resource = evaluateRow(variant ? { ...row, spellVariant: variant } : row, effectiveItem, {
+      battleMode: SessionToolSettings.normalizeDeclarationBattleMode(pc.sessionOptions?.battleMode),
       casterName: pc.name, casterFeats: pc.feats, showMP: draft.showMP === true,
       ...adapters.resourceContext?.(context),
       ...sustained, areaEquipped,
       mpDiscountScope: draft.mpDiscountScope, mpDiscountAmounts: personalMP ? draft.mpDiscountAmounts : undefined,
     });
     const performance = item.performance;
-    const count = temporaryNumberExpansion && actionCountLabel(effectiveItem, row.timing) === '対象数' ? resource.uses : row.count;
+    const check = resource.targetPartDetails?.partCheck;
+    const count = check ? (resource.issues.length ? null : check.total)
+      : temporaryNumberExpansion && actionCountLabel(effectiveItem, row.timing) === '対象数' ? resource.uses : row.count;
     const suffix = [
+      manualScope(row) === 'tenSeconds' && '10秒',
       extensions.length && extensions.map(option => option.label).join('・'),
       effectiveItem.kind === '魔法' && count > 1 && (actionCountLabel(effectiveItem, row.timing) === '合計部位数'
         ? `${count}部位` : actionCountLabel(effectiveItem, row.timing) ? `×${count}` : ''),
       row.distance && `${row.distance}${item.movement?.unit || ''}`,
+      !resource.issues.length && resource.expansionInfo?.description,
       areaEquipped && areaRule.result,
       item.notation,
     ].filter(Boolean).join('／');
@@ -22350,8 +22707,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const groupLabel = effectiveItem.potionMasterUse || effectiveItem.selfOnly || fixedSpellTarget(effectiveItem) ? '' : selectedGroupLabel(row);
     const line = performance && (performance.power != null || performed)
       ? `${performance.power != null ? `2d${performance.power >= 0 ? '+' : ''}${performance.power} ` : ''}【${item.name}】${performed}${row.target ? `→${groupLabel || declarationLine(row.target)}` : ''}` : '';
+    // Each extension checkbox already lists its materials. Keep the complete note for non-UI consumers.
+    const detailNote = [item.condition === 'なし' ? '' : item.condition, performance?.requirement && `必要楽素 ${performance.requirement}`, performance?.instrument].filter(Boolean).join('、');
     return { ...resource, sustained, suffix: suffix ? `（${suffix}）` : '', line, groupLabel, name: item.custom || item.manualText ? declarationLine(row.actionName) || item.name : item.potionName || item.name,
-      note: [item.condition === 'なし' ? '' : item.condition, performance?.requirement && `必要楽素 ${performance.requirement}`, performance?.instrument, ...material].filter(Boolean).join('、'),
+      note: [detailNote, ...material].filter(Boolean).join('、'), detailNote: override.note ?? detailNote,
       selfOnly,
       countLabel: actionCountLabel(effectiveItem, row.timing), targetLabel: effectiveItem.target, ...override };
   }
@@ -22411,6 +22770,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     if (captured.length) row.targetBodies = captured;
     else delete row.targetBodies;
+    if (row.partCheck || row.partOverrideKey) {
+      const key = resolve(row, item).targetPartDetails?.partCheck?.key;
+      if (row.partCheck?.key !== key) delete row.partCheck;
+      if (row.partOverrideKey !== key) delete row.partOverrideKey;
+    }
   }
   function readTargetGroups(roles) {
     const members = names => new Set(Array.isArray(names) ? names.filter(n => typeof n === 'string').map(memberKey) : []);
@@ -22699,6 +23063,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       titlebar.querySelector('.dc-prep-toggle input').focus();
     });
     prepToggle.classList.add('dc-prep-toggle');
+    if (personalMP) {
+      prepToggle.querySelector('input').setAttribute('aria-label', '戦闘準備');
+      prepToggle.lastChild.replaceWith(element('span','戦闘','dc-prep-prefix'), '準備');
+      prepToggle.title = '戦闘準備';
+    }
     titlebar.replaceChildren();
     if (showPCName) {
       const name = element('strong', pc.name, 'dc-pc-name');
@@ -22706,7 +23075,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       titlebar.append(name);
     }
     if (changePC) {
-      const change = button('別のキャラを読込', changePC, 'quiet dc-change-pc');
+      const change = button('別のシートを読み込む', changePC, 'quiet dc-change-pc');
       const importPanel = doc.getElementById('declaration-import');
       if (importPanel) {
         change.setAttribute('aria-controls', importPanel.id);
@@ -22744,12 +23113,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (rows.some(row => row.timing === 'declare' && catalog.get(row.id)?.name === rule.exclusiveFeat))
         return rule.labels.exclusive;
     }
-    return checkDeclarationRows(rows, catalog);
+    return checkDeclarationRows(rows, catalog, session.prep);
   }
-  function appendAbility(item, timing, extension, actionName) {
+  function appendAbility(item, timing, extension, actionName, details) {
     const variant = spellVariant({}, item);
     const row = { id: item.id, name: item.name, timing, rank: initialDeclarationRank(pc, item.cards), target: '',
-      ...(item.manualText ? { actionName: declarationLine(actionName).slice(0, 80) } : {}),
+      ...(item.manualText ? { actionName: declarationLine(actionName).slice(0, 80), ...manualSettings(details) } : {}),
       ...(variant ? { spellVariant: variant } : {}),
       ...(extension ? { extensions: [extension.id] } : {}) };
     // After switching an alchemy row to a main action, further compatible rows
@@ -22797,10 +23166,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     // Explicit choices take precedence so an automatic match cannot displace one.
     const feats = draft.rows.filter(row => attackFeat(row, catalog.get(row.id)));
-    const family = row => catalog.get(row.id)?.mysticCombat?.family || featureFamily(featName(catalog.get(row.id)));
+    const family = row => manualScope(row) ? 'manual:' + oneLine(row.actionName).normalize('NFKC')
+      : catalog.get(row.id)?.mysticCombat?.family || featureFamily(featName(catalog.get(row.id)));
     const compatible = (feat, target) => {
       const item = catalog.get(feat.id);
-      if (!target || !featFitsWeapon(item, target.weapon)) return false;
+      if (!target || !(manualScope(feat) === 'meleeOnce'
+        ? eligibleMysticAttack(target.weapon, {mode:'melee'}) : featFitsWeapon(item, target.weapon))) return false;
       const dedicated = catalog.get(target.row.id)?.mainDamage;
       return item.mysticCombat?.condition === '専用主動作' ? Boolean(dedicated) : !dedicated;
     };
@@ -22835,7 +23206,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   function castBindings(bindings) {
     const feats = draft.rows.filter(row => {
       const item = catalog.get(row.id);
-      return row.timing === 'declare' && (castBadges.has(castFamily(item)) ||
+      return row.timing === 'declare' && (manualScope(row) === 'spellOnce' || castBadges.has(castFamily(item)) ||
         row.numberSpellKey !== undefined && (temporaryNumberFeat(row, item) || item?.areaRule));
     });
     const links = new Map(), choices = new Map();
@@ -22857,9 +23228,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     function fits(feat, { row, spell }) {
       const item = catalog.get(feat.id), family = castFamily(item);
-      if (spell?.id === 'TC-014-19') return false;
+      if (spell?.id === 'TC-014-19' || spell?.id === 'manual:known:TC-014-19') return false;
       if (family === 'マルチアクション') return row.timing === 'main';
       if (!spell) return false;
+      // An explicit manual link labels a cast. It never grants a feat or an MP modifier.
+      if (manualScope(feat) === 'spellOnce') return true;
       if (item.areaRule) return areaTarget(spell);
       if (temporaryNumberFeat(feat, item)) return spellNumberRules(spell).canExpand;
       if (family === 'ダブルキャスト') return row.timing === 'main';
@@ -22876,7 +23249,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       return family === 'カニングキャスト';
     }
     const pending = spellsState !== 'loaded' && draft.rows.some(row => !catalog.has(row.id));
-    const family = row => castFamily(catalog.get(row.id)) || row.id;
+    const family = row => manualScope(row) === 'spellOnce' ? 'manual:spell:' + oneLine(row.actionName).normalize('NFKC')
+      : castFamily(catalog.get(row.id)) || row.id;
     const available = feat => eligible.filter(([,target]) => fits(feat,target) &&
       !(links.get(target.row) || []).some(other => other !== feat && family(other) === family(feat)));
     // An explicit selection takes precedence over a sole automatic match. An
@@ -22957,22 +23331,61 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     keep.title = '同じブラウザーで次回も「使う技」に表示します。ゆとシートは変更しません。';
     const controls = element('div', undefined, 'dc-controls');
     controls.append(query, keep);
+    const registered = element('details', undefined, 'dc-free-options');
+    registered.append(element('summary', '登録済みの技から探す'));
     const list = element('div', undefined, 'dc-ability-buttons dc-manual-results');
     const notFound = element('small', '', 'dc-muted');
     const free = element('div', undefined, 'dc-controls');
     const timingKeys = session.prep ? ['prep'] : ['main','minor','declare','react'];
     const timing = select(timingKeys.map(key => [key, TIMINGS[key].label]), '自由入力の動作');
-    const addFree = button('この名前で追加', () => commit(catalog.get(textAbilityId), timing.value, oneLine(query.value)), 'quiet');
-    free.append(timing, addFree, element('small', '自由入力：効果・式は計算しません。', 'dc-muted'));
+    const hint = element('small', '', 'dc-muted');
+    const alchemy = checkbox('賦術として扱う', false, syncAlchemy);
+    const asAlchemy = alchemy.querySelector('input');
+    function syncAlchemy() {
+      alchemy.hidden = !manualAlchemyTiming(timing.value);
+      if (alchemy.hidden) asAlchemy.checked = false;
+      hint.textContent = asAlchemy.checked
+        ? '賦術の併用を確認します。MPは0（変更可）、カードと効果は手動です。'
+        : '自由入力：効果・式は計算しません。';
+    }
+    timing.addEventListener('change', syncAlchemy);
+    syncAlchemy();
+    const details = element('details', undefined, 'dc-free-options');
+    const title = element('summary', '詳細');
+    const fields = element('div', undefined, 'dc-controls');
+    const scope = select([['', '単独（指定なし）'], ...manualScopes], '宣言特技の適用');
+    const note = element('small', '', 'dc-muted');
+    const noMP = checkbox('MP消費なし', false, syncOptions);
+    const zero = noMP.querySelector('input');
+    const label = element('label', '適用 ');
+    label.append(scope);
+    fields.append(label, noMP);
+    details.append(title, fields, note);
+    function syncOptions() {
+      details.hidden = timing.value !== 'declare';
+      if (details.hidden) { details.open = false; scope.value = ''; zero.checked = false; }
+      title.textContent = ['詳細', manualScopes.get(scope.value), zero.checked && 'MPなし'].filter(Boolean).join('・');
+      note.textContent = scope.value === 'meleeOnce' ? '近接攻撃に紐付けます。数値の補正は手動です。'
+        : scope.value === 'spellOnce' ? '魔法の行使1回に紐付けます。適用条件の確認と効果の反映は手動です。'
+        : scope.value === 'tenSeconds' ? '攻撃に紐付けず、宣言文に「10秒」と表示します。'
+        : '適用先を指定せず、単独で宣言します。';
+    }
+    timing.addEventListener('change', syncOptions);
+    scope.addEventListener('change', syncOptions);
+    syncOptions();
+    const addFree = button('この名前で追加', () => commit(catalog.get(textAbilityId), timing.value, oneLine(query.value),
+      manualSettings({id:textAbilityId, timing:timing.value, manualScope:scope.value, manualNoMP:zero.checked})), 'quiet');
+    free.append(timing, alchemy, details, addFree, hint);
     let limit = 12;
     const key = value => oneLine(value).normalize('NFKC').toLowerCase()
       .replace(/[ァ-ヶ]/gu, ch => String.fromCharCode(ch.charCodeAt(0) - 96)).replace(/[\s・《》【】]/gu, '');
-    function commit(item, mode, name) {
+    function commit(item, mode, name, details) {
       if (!item || !mode || (item.manualText && !name)) return;
-      if (!appendAbility(item, mode, undefined, name)) return;
+      const entry = { id:item.id, timing:mode, ...(name ? { actionName:name } : {}), ...details,
+        ...(item.manualText && asAlchemy.checked && manualAlchemyTiming(mode) ? {manualKind:'alchemy'} : {}) };
+      if (!appendAbility(item, mode, undefined, name, entry)) return;
       let notice = '';
       if (keep.querySelector('input').checked && (item.manualSource || item.manualText)) {
-        const entry = { id:item.id, timing:mode, ...(name ? { actionName:name } : {}) };
         notice = changeChoice(entry, true) ? 'このキャラの候補に保存しました。' : '候補を保存できませんでした。';
       }
       manualOpen = false;
@@ -23005,13 +23418,17 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }, 'quiet'));
       notFound.textContent = q && !matches.length ? 'この場面で使える登録候補はありません。' : '';
       notFound.hidden = !notFound.textContent;
-      free.hidden = !oneLine(query.value) || matches.some(match => match.order === 0);
+      const exact = matches.some(match => match.order === 0);
+      free.hidden = !oneLine(query.value) || exact;
+      registered.hidden = !q;
+      registered.querySelector('summary').textContent = exact ? '同名の登録済みの技を選ぶ' : '登録済みの技から探す';
     }
     query.addEventListener('input', () => { limit = 12; search(); });
     panel.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); opener.click(); }
     });
-    panel.append(controls, list, notFound, free);
+    registered.append(list, notFound);
+    panel.append(controls, free, registered);
     search();
     return panel;
   }
@@ -23330,10 +23747,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       for (const saved of retained()) {
         const item = catalog.get(saved?.id);
         if (!item || !isAllowedTiming(item, saved) || (saved.timing === 'prep') !== session.prep) continue;
-        const label = (item.manualText && saved.actionName) || item.name;
-        const add = button(label, () => appendAbility(item, saved.timing, undefined, saved.actionName), 'quiet');
+        if (manualAlchemyProblem([saved], session.prep)) continue;
+        const scope = manualAlchemy(saved) ? 'alchemy' : manualScope(saved);
+        const context = scope === 'alchemy' ? '賦術・' + TIMINGS[saved.timing].label : manualScopes.get(scope);
+        const label = ((item.manualText && saved.actionName) || item.name) + (context ? '（' + context + '）' : '');
+        const add = button(label, () => appendAbility(item, saved.timing, undefined, saved.actionName, saved), 'quiet');
         add.dataset.dcAbility = item.id;
-        candidateIds.set(add, JSON.stringify(['manual', item.id, saved.timing, saved.actionName]));
+        candidateIds.set(add, JSON.stringify(['manual', item.id, saved.timing, saved.actionName, ...(scope ? [scope] : [])]));
         candidateNames.set(add, [label].map(searchName));
         effects?.bind(add, item);
         const clear = button('×', () => {
@@ -23545,10 +23965,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     drawSelection();
     refreshOutput();
     focusSelectedRow(row, focus);
-    const name = catalog.get(row.id)?.name || '宣言';
+    const name = (manualScope(row) && oneLine(row.actionName)) || catalog.get(row.id)?.name || '宣言';
     const label = bindingLabel(row, field);
     moveStatus.textContent = target
-      ? `${name}を${groups.captions.get(target.row)}に適用しました。`
+      ? `${name}を${groups.captions.get(target.row)}に${manualScope(row) ? '紐付けました（効果は手動）' : '適用しました'}。`
       : `${name}を${label}未指定にしました。`;
   }
   function moveRow(from, to) {
@@ -23898,7 +24318,209 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     picker.disabled = !targets.length;
     picker.title = picker.disabled ? `適用できる${action}がありません` : picker.selectedOptions[0]?.text || empty;
   }
-  function drawRowOptions(card, body, rowTitle, actions, row, item, effective, fixedTarget, index) {
+  function partCountField(row, item) {
+    const group = element('span', '', 'dc-part-check');
+    const single = button('1部位', () => {
+      input.value = input.min;
+      input.dispatchEvent(new view.Event('input', { bubbles: true }));
+    }, 'quiet');
+    const field = element('label', '', 'dc-count');
+    const caption = element('span');
+    const input = element('input');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.placeholder = '？';
+    input.addEventListener('input', () => {
+      const check = resolve(row, item).targetPartDetails.partCheck;
+      if (!check?.unknown) return;
+      if (input.value && input.validity.valid) row.partCheck = { key: check.key, remaining: input.valueAsNumber };
+      else delete row.partCheck;
+      refreshOutput();
+    });
+    field.append(caption, input);
+    group.append(single, field);
+    return group;
+  }
+  function refreshPartCheck(card, details) {
+    const group = card?.querySelector('.dc-part-check');
+    if (!group) return;
+    const { key, known, unknown, remaining, total, manualMP } = details.partCheck;
+    const single = group.querySelector('button');
+    const input = group.querySelector('input');
+    const caption = group.querySelector('label span');
+    const changed = input.dataset.recipients !== key;
+    if (changed) {
+      input.dataset.recipients = key;
+      input.min = String(unknown || 1);
+      input.max = String(unknown ? MAX_ACTION_COUNT * unknown : total);
+      input.readOnly = !unknown;
+      group.toggleAttribute('data-automatic', !unknown);
+      single.hidden = !unknown;
+      single.textContent = unknown > 1 ? '各1部位' : '1部位';
+      caption.textContent = !unknown ? '合計部位数' : known ? known + '＋未登録' + unknown + '体分' : unknown > 1 ? unknown + '体の合計部位数' : '部位数';
+      const names = details.targets.filter(target => !target.parts.length).map(target => target.name);
+      const label = !unknown ? '登録済みの合計部位数' : (names.join('、') || '今回の1体') + 'の' + (unknown > 1 ? '合計' : '') + '部位数';
+      input.setAttribute('aria-label', label);
+      input.title = label;
+      single.setAttribute('aria-label', label + 'を' + single.textContent + 'にする');
+    }
+    if (changed || input !== doc.activeElement) input.value = (unknown ? remaining : total) ?? '';
+    const override = card.querySelector('[data-part-final-mp]');
+    if (override && changed && !manualMP) override.value = '';
+  }
+  const updateMPControls = new WeakMap();
+  // Extension changes can redraw the whole selection, even for one spell.
+  // Hand off only the open panel names for each surviving row, never its DOM or draft data.
+  function currentSpellPanels() {
+    const open = new Map();
+    for (const [row, card] of selectedCards) {
+      const toggles = card.querySelectorAll('[data-spell-panel][aria-expanded="true"]');
+      if (toggles.length) open.set(row, Array.from(toggles, toggle => toggle.dataset.spellPanel));
+    }
+    return open;
+  }
+  function spellMPControls(card, controls, row, item, effective, numberField, openPanels) {
+    const box = element('div', undefined, 'dc-spell-mp');
+    const line = element('div', undefined, 'dc-spell-line');
+    const cost = element('span', undefined, 'dc-spell-cost');
+    const amount = element('span', '', 'dc-spell-charge');
+    const discount = element('span', undefined, 'dc-spell-tip-anchor');
+    const value = element('span');
+    const tooltip = element('span', '', 'dc-spell-tip');
+    tooltip.id = controls.id + '-tip';
+    tooltip.role = 'tooltip';
+    discount.tabIndex = 0;
+    discount.setAttribute('aria-describedby', tooltip.id);
+    discount.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { discount.dataset.dismissed = ''; event.stopPropagation(); }
+    });
+    for (const event of ['pointerenter','focus']) discount.addEventListener(event, () => delete discount.dataset.dismissed);
+    discount.append(value, tooltip);
+    cost.append(element('span', '消費', 'dc-spell-caption'), amount, discount);
+    line.append(cost);
+    box.append(line);
+    controls.append(box);
+
+    function fold(name, id) {
+      const panel = element('div', undefined, 'dc-spell-tools');
+      panel.id = controls.id + '-' + id;
+      panel.hidden = !openPanels?.includes(id);
+      const toggle = button(name, () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute('aria-expanded', String(!panel.hidden));
+        if (id === 'expand') toggle.textContent = panel.hidden ? toggle.dataset.closedLabel || name : name;
+      }, 'quiet');
+      toggle.dataset.spellPanel = id;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+      toggle.setAttribute('aria-controls', panel.id);
+      line.append(toggle);
+      box.append(panel);
+      return { panel, toggle };
+    }
+    const magic = item.kind === '魔法';
+    const expansion = magic && fold('魔法拡大','expand');
+    const adjust = fold('MP調整','adjust');
+    const adjustFields = element('div', undefined, 'dc-spell-adjust-fields');
+    adjust.panel.classList.add('dc-spell-adjust');
+    adjust.panel.append(adjustFields);
+    function selector(key, name) {
+      const field = element('label', name);
+      const input = select([], name + 'の倍率', '');
+      input.addEventListener('change', () => {
+        row[key] = Number(input.value);
+        if (key === 'areaExpansion') delete row.separateAreaExtra;
+        refreshOutput();
+      });
+      field.append(input);
+      const group = element('div', undefined, 'dc-spell-factor');
+      const result = element('span', '', 'dc-spell-result');
+      group.append(field, result);
+      expansion.panel.append(group);
+      return (max, selected, text, caption) => {
+        group.hidden = max < 2 && selected <= 1;
+        if (group.hidden) return;
+        result.textContent = caption;
+        result.hidden = !caption;
+        const labels = Array.from({length:max}, (_, i) => [i + 1, i ? text(i) : '×1']);
+        if (selected > max) labels.push([selected, '×' + selected + '（要確認）']);
+        const sig = signature(labels);
+        if (input.dataset.options !== sig) {
+          input.dataset.options = sig;
+          input.replaceChildren(...labels.map(([n, label]) => {
+            const option = element('option', label);
+            option.value = String(n);
+            option.disabled = n > max;
+            return option;
+          }));
+        }
+        input.value = String(selected);
+      };
+    }
+    const range = magic && selector('rangeExpansion', '距離');
+    const area = magic && selector('areaExpansion', '範囲');
+    const description = element('span', '', 'dc-spell-info');
+    if (magic) expansion.panel.append(description);
+    const extraInput = magic && numberField('extraMultiplier', '追加倍率', 1, 99, adjustFields);
+    const extraReset = button('追加倍率を×1に戻す', () => {
+      extraInput.value = '1';
+      extraInput.dispatchEvent(new view.Event('input', {bubbles:true}));
+      adjust.toggle.focus();
+    }, 'quiet');
+    const independent = checkbox('別の効果として掛け合わせる', false, checked => {
+      row.separateAreaExtra = checked;
+      refreshOutput();
+    });
+    const duplicate = element('div', undefined, 'dc-spell-tools');
+    if (magic) {
+      extraInput.placeholder = '1';
+      duplicate.append(element('span', '範囲の倍率を追加倍率にも入れている場合は、追加倍率を戻してください。', 'dc-spell-info'), extraReset, independent);
+      box.append(duplicate);
+    }
+    if (personalMP && (row.mpDiscountOverride != null || ((effective.baseMP > 0 || effective.mpUnit > 0) &&
+        item.manualCostTrigger !== 'no-reduction' && !effective.notes?.includes('軽減不可'))))
+      numberField('mpDiscountOverride', '手動軽減', 0, 999, adjustFields);
+    numberField('mpOverride', '最終MP', 0, 999, adjustFields);
+    const info = element('span', '', 'dc-muted dc-spell-info');
+    adjust.panel.append(info);
+    updateMPControls.set(card, result => {
+      const plan = result.expansionInfo;
+      const actual = result.mpUnit == null || result.manualMP ? 0 : Math.max(0, result.baseMP - result.mpUnit);
+      amount.textContent = 'MP ' + (result.mp ?? '未確定') + (result.manualMP ? '（手動）' : '');
+      discount.hidden = !actual;
+      value.textContent = actual ? '（軽減−' + actual + '）' : '';
+      const labels = (result.notes || []).map(note => note.replaceAll('／','/').replaceAll('ＭＰ','MP')
+        .replace(/^この行の手動軽減/u, '手動軽減').replace(/^(MP軽減\/.+|マナセーブ)$/u, v => /[−-]\d+$/u.test(v) ? v : v + ' −1'));
+      const rule = result.sustained?.areaRule;
+      if (rule && labels.some(label => label.startsWith(rule.label + '：'))) labels.push(rule.label + ' −' + rule.discount);
+      const math = actual || result.mpFloorApplied
+        ? '基本MP' + result.baseMP + ' → ' + result.mpUnit + (result.mpFloorApplied ? '（最低1）' : '') : '';
+      const total = result.mpUnit != null && result.multiplier > 1 ? 'MP' + result.mpUnit + ' × ' + result.multiplier + ' ＝ ' + result.mp : '';
+      const notes = [math,...labels,total].filter(Boolean);
+      tooltip.textContent = notes.join('\n');
+      info.textContent = notes.join('、');
+      info.hidden = !notes.length;
+      if (!plan) return;
+      const stale = plan.range > plan.maxRange || plan.area > plan.maxArea;
+      expansion.toggle.hidden = !stale && plan.maxRange < 2 && plan.maxArea < 2;
+      if (expansion.toggle.hidden) {
+        expansion.panel.hidden = true;
+        expansion.toggle.setAttribute('aria-expanded', 'false');
+      }
+      expansion.toggle.dataset.closedLabel = stale ? '魔法拡大・要確認' : plan.summary || '魔法拡大';
+      expansion.toggle.textContent = expansion.panel.hidden ? expansion.toggle.dataset.closedLabel : '魔法拡大';
+      expansion.toggle.setAttribute('aria-label', ['魔法拡大', plan.summary, stale && '要確認'].filter(Boolean).join(' '));
+      const captions = plan.description.split('／');
+      const shot = plan.range > 1 ? captions.shift().replace(/^距離×\d+・/u,'') : '';
+      range(plan.maxRange, plan.range, i => '×' + (i+1), shot);
+      area(plan.maxArea, plan.area, i => '×' + (i+1) + '（＋' + (plan.basic ? i*5 + '体' : i + 'm') + '）', captions.join('／'));
+      description.textContent = stale ? '使えない設定を×1に戻してください。' : '';
+      description.hidden = !description.textContent;
+      duplicate.hidden = !plan.combined;
+      independent.querySelector('input').checked = plan.confirmed;
+    });
+  }
+
+  function drawRowOptions(card, body, rowTitle, actions, row, item, effective, fixedTarget, index, openPanels) {
     const rowContext = { doc, pc, item, row, prep: session.prep,
       update: patch => {
         Object.assign(row, patch);
@@ -23960,12 +24582,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (max != null) input.max = max;
       input.value = row[key] ?? '';
       if (key === 'count') input.placeholder = label === '対象数' ? '自動' : '1';
+      if (key === 'mpOverride' && (manualAlchemy(row) || manualSettings(row).manualNoMP)) input.placeholder = '0';
+      if (key === 'mpOverride' && effective.targetPartDetails?.partCheck) input.dataset.partFinalMp = '';
       if (key === 'mpDiscountOverride') {
         input.placeholder = '共通';
         input.title = '空欄は今回の手動軽減を使用。0はこの行の手動軽減なし。';
       }
       input.addEventListener('input', () => {
         const value = input.value && input.validity.valid ? input.valueAsNumber : undefined;
+        if (key === 'mpOverride' && effective.targetPartDetails?.partCheck) {
+          const check = resolve(row, item).targetPartDetails.partCheck;
+          if (check && value != null) row.partOverrideKey = check.key;
+          else delete row.partOverrideKey;
+        }
         if (key === 'count' && label === '対象数' && value != null) {
           const automatic = resolve(row, item).targetPartDetails;
           const matchesRecipients = automatic?.hasKnown
@@ -23973,10 +24602,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             : value === targetParts(row.target).length;
           if (!matchesRecipients) delete row.targetGroup;
         }
+        if (key === 'extraMultiplier') delete row.separateAreaExtra;
         rowContext.update({ [key]: value });
       });
       field.append(input);
       parent.append(field);
+      return input;
     }
     if (item.movement?.unit === 'm') numberField('distance', '移動距離（m）', 0, item.movement.limit, body);
     const dynamicRecovery = item.recoveryForName;
@@ -24003,17 +24634,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (dynamicRecovery || !tools.hidden) body.append(tools);
     if (dynamicRecovery) body.querySelector('.dc-potion-name')?.addEventListener('input', drawPotionRecovery);
     if (item.quantity != null) controls.append(element('span', `登録所持数 ${item.quantity}`));
-    if (effective.countLabel) numberField('count', effective.countLabel, 1, MAX_ACTION_COUNT, body);
-    if (item.manualText) numberField('mpOverride', '今回の最終MP', 0, 999);
-    else if (item.mp != null || item.kind === '魔法' || /^MP/u.test(item.cost || '')) {
-      numberField('extraMultiplier', '追加倍率', 1, 99);
-      if (!fixedTarget) numberField('rangeExpansion', '距離拡大の倍率', 1, 10);
-      // A missing expansion/target can invalidate the total, not the listed base cost.
-      if (personalMP && (row.mpDiscountOverride != null || ((effective.baseMP > 0 || effective.mpUnit > 0) &&
-          item.manualCostTrigger !== 'no-reduction' && !effective.notes?.includes('軽減不可'))))
-        numberField('mpDiscountOverride', 'この行の手動軽減', 0, 999);
-      numberField('mpOverride', '今回の最終MP', 0, 999);
-    }
+    if (effective.targetPartDetails?.partCheck) body.append(partCountField(row, item));
+    else if (effective.countLabel) numberField('count', effective.countLabel, 1, MAX_ACTION_COUNT, body);
+    if (item.manualText) numberField('mpOverride', '最終MP', 0, 999);
+    else if (item.mp != null || item.kind === '魔法' || /^MP/u.test(item.cost || ''))
+      spellMPControls(card, controls, row, item, effective, numberField, openPanels);
     for (const option of item.extensions || []) {
       const enabled = row.extensions?.includes(option.id) || false;
       const optionLabel = `${option.label} ${(option.materials || []).map(entry => `${entry.name}×${entry.quantity}`).join('、')}`;
@@ -24027,7 +24652,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         }
         row.extensions = checked ? [...selected, option.id] : selected;
         if (['single', 'allParts'].includes(resolve(row, item).targetPartDetails?.mode)) captureBodies(row);
-        drawSelection(new Set([row.id]));
+        drawSelection(new Set([row.id]), currentSpellPanels());
         const current = selectedCards.get(row).querySelector('.dc-row-fields');
         [...current.querySelectorAll('input[type="checkbox"]')].find(input => input.parentElement.dataset.extension === option.id)?.focus();
         refreshOutput();
@@ -24043,12 +24668,17 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       } else controls.append(toggle);
     }
     if (effective.sustained?.artLabel) {
-      controls.append(checkbox(effective.sustained.artLabel, effective.sustained.enabled, checked => {
+      const art = checkbox(effective.sustained.artLabel, effective.sustained.enabled, checked => {
         row.artMode = effective.sustained.artMode;
         row.useSchoolArt = checked;
         clearFeedback();
         refreshOutput();
-      }));
+      });
+      const spellLine = controls.querySelector('.dc-spell-mp .dc-spell-line');
+      if (spellLine) {
+        art.classList.add('dc-spell-art');
+        spellLine.after(art);
+      } else controls.append(art);
     }
     const extra = adapters.renderRowOptions?.(rowContext);
     if (extra) controls.append(extra);
@@ -24066,7 +24696,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           if (quickRow === row) quickRow = undefined;
           openRowSettings.add(row);
           syncSettings();
-          (controls.querySelector('input:not(:disabled), select:not(:disabled), button:not(:disabled)') || settings).focus();
+          (controls.querySelector('button[aria-expanded]:not([hidden]), :not([hidden]) > input:not(:disabled), select:not(:disabled), button:not(:disabled)') || settings).focus();
         }, 'quiet dc-row-more');
         more.setAttribute('aria-label', `${index + 1}行目の${item.name}の詳細設定`);
         more.setAttribute('aria-controls', controls.id);
@@ -24120,7 +24750,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       });
     }
   }
-  function drawSelection(changedIds) {
+  function drawSelection(changedIds, spellPanels) {
     for (let i = 0; i < draft.rows.length; i++) {
       const row = draft.rows[i], restored = restoredMysticRow(row, catalog.get(row.id));
       if (restored !== row) { draft.rows[i] = restored; changedIds = undefined; }
@@ -24161,8 +24791,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (!item && spellsState === 'loaded') name = row.name ? row.name + '（登録情報なし）' : '登録情報にない技';
       const effective = item ? resolve(row, item) : {};
       const fixedTarget = item && fixedSpellTarget(item, effective);
-      const omitTarget = item?.omitTarget || item?.spellRoll?.kind === 'gun';
-      const otherTimings = session.prep ? [] : Object.keys(TIMINGS).filter(key => key !== 'prep' && isAllowedTiming(item, { ...row, timing: key }));
+      const scope = manualScope(row);
+      const omitTarget = scope || item?.omitTarget || item?.spellRoll?.kind === 'gun';
+      const otherTimings = session.prep || scope || manualSettings(row).manualNoMP ? []
+        : manualAlchemy(row) ? ['main','minor']
+        : Object.keys(TIMINGS).filter(key => key !== 'prep' && isAllowedTiming(item, { ...row, timing: key }));
       const rowTitle = element('div', undefined, 'dc-row-title');
       if (otherTimings.length > 1) {
         const timingPicker = select(otherTimings.map(key => [key, item.unclassifiedMystic || key === 'react' ? TIMINGS[key].label : TIMINGS[key].symbol]), `${index + 1}行目・${name}の動作`, row.timing);
@@ -24247,7 +24880,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         });
         rowTitle.append(picker);
       }
-      const formulaBadge = formulaFeatBadge(row, item);
+      const formulaBadge = scope === 'tenSeconds' ? '10秒持続' : formulaFeatBadge(row, item);
       if (formulaBadge) rowTitle.append(element('small', formulaBadge, 'dc-muted dc-manual-feat'));
       const actions = element('div', undefined, 'dc-row-actions');
       const handle = compact ? makeCompactOrderHandle(row, index, name, field, groups.attached.get(row)) : makeHandle(index, name);
@@ -24300,7 +24933,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       }
       if (fixedTarget) {
         body.append(element('span', `対象：${fixedTarget}`, 'dc-muted'));
-      } else if (item && (omitTarget ? oneLine(row.target) : !(effective.selfOnly ?? item.selfOnly))) {
+      } else if (item && !scope && (omitTarget ? oneLine(row.target) : !(effective.selfOnly ?? item.selfOnly))) {
         const targets = element('div', undefined, 'dc-target');
         const input = element('input');
         input.type = 'text';
@@ -24318,13 +24951,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         });
         targets.append(input);
         if (!omitTarget) {
-          if (compact && (row.timing === 'main' || item.cards || item.kind === '魔法')) targets.classList.add('dc-quick-target');
+          if (compact && (row.timing === 'main' || item.cards || manualAlchemy(row) || item.kind === '魔法')) targets.classList.add('dc-quick-target');
           addTargetPicker(card, targets, input, row, index, name);
         }
         body.append(targets);
       }
       drawSpellOptions(body, row, item);
-      drawRowOptions(card, body, rowTitle, actions, row, item, effective, fixedTarget, index);
+      drawRowOptions(card, body, rowTitle, actions, row, item, effective, fixedTarget, index, spellPanels?.get(row));
       if (compact) {
         const summary = element('span', '', 'dc-row-summary dc-muted');
         rowTitle.append(summary);
@@ -24433,7 +25066,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           const item = catalog.get(row.id);
           const countInput = card.querySelector('.dc-count input');
           const resetCount = countInput && item && resolve(row, item).countLabel === '対象数';
-          const oldTarget = { had: Object.hasOwn(row, 'target'), value: row.target, input: input.value, group: row.targetGroup, bodies: row.targetBodies };
+          const oldTarget = { had: Object.hasOwn(row, 'target'), value: row.target, input: input.value, group: row.targetGroup,
+            bodies: row.targetBodies, partCheck: row.partCheck, partOverrideKey: row.partOverrideKey };
           input.value = row.target = nextTarget;
           row.targetGroup = group;
           captureBodies(row, true);
@@ -24449,6 +25083,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
               else delete row.targetGroup;
               if (oldTarget.bodies) row.targetBodies = oldTarget.bodies;
               else delete row.targetBodies;
+              for (const key of ['partCheck', 'partOverrideKey']) {
+                if (oldTarget[key] !== undefined) row[key] = oldTarget[key];
+                else delete row[key];
+              }
               input.value = oldTarget.input;
               if (oldCount) {
                 if (oldCount.had) row.count = oldCount.value;
@@ -24563,8 +25201,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   }
   function refreshSeals() {
     const markedReduction = markedRuleFor(draft.rows);
-    sealBox.hidden = session.prep || !markedReduction;
-    if (sealBox.hidden) return;
+    // 戦闘準備中も、このキャラクターが使用できる魔法印の位置を保持する。
+    const visible = markedReduction || (session.prep && personalMP && markedRuleFor(session.turnDraft.rows));
+    sealBox.hidden = !visible || (!personalMP && session.prep);
+    sealBox.inert = session.prep;
+    sealBox.querySelector('summary').setAttribute('aria-disabled', String(session.prep));
+    if (sealBox.hidden || session.prep) { sealBox.open = false; return; }
     sealList.setAttribute('aria-label', markedReduction.labels.sealAria);
     continued.lastChild.textContent = markedReduction.labels.continued;
     continued.querySelector('input').checked = draft.annaContinues === true;
@@ -24586,6 +25228,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     if (fixed) return { count: 1, key: fixed };
     const names = targetParts(manualTarget(row, item, result));
     const parts = result.targetPartDetails;
+    if (parts?.partCheck) {
+      const { total, key } = parts.partCheck;
+      return { count: total ?? '', key: [key, total] };
+    }
     if (parts?.count) {
       const keys = parts.targets.map(target => {
         const names = displayPartNames(target.parts);
@@ -25039,12 +25685,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       row = nextRow;
       item = nextItem;
       const area = result.sustained?.areaRule;
-      const listedLimit = /^1エリア\(半径[0-9]+m\)\/([0-9]+)$/u.exec(oneLine(item.target).normalize('NFKC').replace(/\s/g,''))?.[1];
+      const listedLimit = /^1エリア\(半径[0-9]+m\)\/([0-9]+)$/u.exec(oneLine(result.targetLabel ?? item.target).normalize('NFKC').replace(/\s/g,''))?.[1];
       if (item.spellRoll && (listedLimit || area)) {
         // Keep the catalog immutable: another cast of the same spell may not be expanded.
         const expanded = area && hasDeclarationEquipment(pc, area.equipment);
         const maxTargets = expanded ? MAX_SPELL_ROLL_TARGETS
-          : item.spellRoll.maxTargets ?? (listedLimit && !(row.extraMultiplier > 1) ? Number(listedLimit) : MAX_SPELL_ROLL_TARGETS);
+          : result.expansionInfo?.maxTargets ?? item.spellRoll.maxTargets ??
+            (listedLimit && (row.areaExpansion > 1 || !(row.extraMultiplier > 1)) ? Number(listedLimit) : MAX_SPELL_ROLL_TARGETS);
         item = { ...item, spellRoll: { ...item.spellRoll, maxTargets } };
       }
       weapon = resolvedWeapon;
@@ -25129,7 +25776,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       exceptions.hidden = heals;
       mystics = declared.flatMap(feat => feat.mysticCombat ? [feat.mysticCombat] : []);
       if (item.mainDamage) mystics.push({damage:item.mainDamage});
-      const names = declared.filter(feat => !feat.mysticCombat).map(featName);
+      const names = declared.filter(feat => !feat.mysticCombat && !feat.manualText).map(featName);
       const findFeat = family => names.find(name => featureFamily(name) === family) || '';
       technique = strikeTechniques[names.find(name => strikeTechniques[name])] || '';
       const oldLimit = Number(count.max);
@@ -25314,7 +25961,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         if (compact && (item.psychokinesisWeapon || psychokinesisModes.has(row))) spellRolls.open = true;
       }
       const entry = spellRollCards.get(row);
-      const declared = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id));
+      // Free declarations are labels, never built-in modifiers inferred from a matching name.
+      const declared = (bindings.links.get(row) || []).map(feat => manualScope(feat)
+        ? {name:declarationLine(feat.actionName) + '（効果は手動）', manualText:true} : catalog.get(feat.id));
       entry.update(row, item, bindings.positions.get(row) ?? index, evaluations.get(row), declared, eligible.get(row), psychokinesisModes.get(row),
         gunShots.get(row), gunShotOptions.get(row), { rayRank: rayEffects.get(row), rayEligible: rayEligible.has(row), manageKiller: managedKiller });
       const next = spellRollList.children[position++] || null;
@@ -25340,7 +25989,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const card = selectedCards.get(row);
         const badge = card?.querySelector('[data-dc-attack-count]');
         if (badge) {
-          const feats = (bindings.links.get(row) || []).map(feat => catalog.get(feat.id).name);
+          const feats = (bindings.links.get(row) || []).map(feat => manualScope(feat) ? declarationLine(feat.actionName) : catalog.get(feat.id).name);
           badge.textContent = feats.length ? '宣言' + feats.length : '';
           badge.title = feats.join('・');
           badge.hidden = !feats.length;
@@ -25367,16 +26016,27 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
               else targetButton.replaceChildren('対象', element('span', 'を選ぶ', 'dc-target-suffix'));
               updateTargetLabel(targetButton.parentElement, chosen.join('、'));
             }
-            caption.textContent = [!targetButton && (target || fallback), item.custom && row.actionName,
-              row.distance && row.distance + (item.movement?.unit || ''), row.count > 1 && result.countLabel && result.countLabel + row.count,
+            const partCheck = result.targetPartDetails?.partCheck;
+            const partsLabel = partCheck ? (partCheck.total == null ? '1体X・MPは部位数倍' : '1体X・' + partCheck.total + '部位')
+              : result.targetPartDetails?.mode === 'whole' ? '1体全・全部位でMP1回分/体' : '';
+            caption.textContent = [!targetButton && (target || fallback), item.custom && row.actionName, partsLabel,
+              row.distance && row.distance + (item.movement?.unit || ''), !partCheck && row.count > 1 && result.countLabel && result.countLabel + row.count,
+              result.expansionInfo?.summary,
               row.extensions?.length && '拡張' + row.extensions.length, variant?.label, gunName].filter(Boolean).join(' · ');
             caption.title = chosen.join('、');
           }
         }
         const count = card?.querySelector('.dc-count input');
+        updateMPControls.get(card)?.(result);
         if (count && (result.countLabel === '対象数' || result.countLabel === '合計部位数')) {
           const details = result.targetPartDetails;
-          count.placeholder = details?.hasKnown ? String(details.count) : result.countLabel === '対象数' ? '自動' : '1';
+          if (details?.partCheck) refreshPartCheck(card, details);
+          else {
+            count.placeholder = details?.hasKnown ? String(details.count) : '自動';
+            const enabled = result.expansionInfo?.countAllowed ?? true;
+            count.parentElement.hidden = !enabled && !(row.count > 1);
+            count.max = enabled ? MAX_ACTION_COUNT : 1;
+          }
         }
         const markedLabel = markedReduction && `《${markedReduction.name}》`;
         const markedNote = markedLabel && result.notes?.find(message => message.startsWith(markedLabel));
@@ -25392,7 +26052,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             else if (suffix === equipmentMissing) mark = '調声器なし';
             else if (/^[−-]\d+$/u.test(suffix)) mark = '印' + suffix;
           }
-          const messages = [compact && charge && result.multiplier > 1 && result.mpUnit != null ? charge + '＝' + result.mp : charge, mark,
+          const parts = result.targetPartDetails;
+          const chargeLabel = result.manualMP ? (parts?.partCheck ? '手動MP' + result.mp : 'MP' + result.mp + '（手動）') : charge;
+          const messages = [compact && charge && result.multiplier > 1 && result.mpUnit != null ? charge + '＝' + result.mp : chargeLabel, mark,
             ...(result.issues || []), ...(result.unresolved || [])].filter(Boolean);
           hint.title = compact && markedNote ? markedNote : '';
           if (compact && markedNote && charge && messages.length === 2) {
@@ -25409,7 +26071,14 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         }
         const details = card?.querySelector('[data-dc-resource-details]');
         if (details) {
-          const messages = [...(result.notes || []), result.note].filter(message => message && (compact || message !== markedNote));
+          const parts = result.targetPartDetails;
+          const partRule = parts?.mode === 'whole' ? '1体全：全部位が対象。消費MPは1体につき1回分です。'
+            : parts?.partCheck ? '1体X：全部位が対象。消費MPは部位数倍です。' : '';
+          const previous = parts?.partCheck?.total == null && parts?.partCheck && Number.isSafeInteger(row.count)
+            ? '旧入力の合計' + row.count + '部位は未適用です。今回の部位数を確認してください。' : '';
+          const extraNotes = updateMPControls.has(card) ? (result.notes || []).filter(text =>
+            /未適用|未確定|不明|不足|不可|なし（0）|確認してください/u.test(text) && text !== 'この行の手動軽減なし（0）') : result.notes || [];
+          const messages = [partRule, previous, ...extraNotes, result.detailNote ?? result.note].filter(message => message && (compact || message !== markedNote));
           details.textContent = [...new Set(messages)].join('、');
           details.hidden = !messages.length;
         }
@@ -25436,7 +26105,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     const declarations = draft.rows.filter(row => {
       const item = catalog.get(row.id);
-      return !item?.freeDeclaration && (row.timing === 'declare' || row.timing === 'prep' && item?.timings.includes('declare')) && isAllowedTiming(item, row);
+      return !manualAlchemy(row) && !item?.freeDeclaration && (row.timing === 'declare' || row.timing === 'prep' && item?.timings.includes('declare')) && isAllowedTiming(item, row);
     });
     const countNotice = declarationLimitNotice(pc, declarations.map(row => {
       const name = catalog.get(row.id).name;
@@ -25570,6 +26239,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const load = button('下書きに読み込む', () => {
       const preset = forMode.find(p => p.name === picker.value);
       if (!preset) return;
+      const badAlchemy = manualAlchemyProblem(preset.rows, session.prep);
+      if (badAlchemy) { tell(badAlchemy, presetStatus); return; }
       const candidates = preset.rows.map(row => restoredMysticRow(row, catalog.get(row?.id)));
       const rows = candidates.filter(row => row && isAllowedTiming(catalog.get(row.id), row));
       if (rows.length < preset.rows.length && spellsState !== 'loaded') {
@@ -25784,7 +26455,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const box = element('details', undefined, 'dc-target-settings');
     const summary = element('summary');
     const summaryText = element('span', '', 'dc-muted');
-    summary.append('対象設定', summaryText);
+    if (personalMP) summary.append('対象', element('span', '設定', 'dc-target-suffix'));
+    else summary.append('対象設定', summaryText);
     const updateSummary = () => {
       const count = targetRoster().length;
       const roster = draftRoster();
@@ -25792,6 +26464,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       reset.hidden = !dirty;
       const status = [count && count + '件', dirty && '未保存'].filter(Boolean).join('・');
       summaryText.textContent = status ? `（${status}）` : '';
+      if (personalMP) {
+        summary.title = '対象設定' + summaryText.textContent;
+        summary.setAttribute('aria-label', summary.title);
+        summary.dataset.dirty = String(Boolean(dirty));
+      }
     };
     const input = (label, value, placeholder) => {
       const field = element('label', label, 'dc-target-names');
@@ -26061,7 +26738,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     box.append(summary);
     const fields = compact ? element('div', undefined, 'dc-tool-drawer') : box;
     if (compact) box.append(fields);
-    fields.append(element('p', '複数の対象名は空白・読点・カンマで区切ります。', 'dc-muted'),
+    const description = element('p', '複数の対象名は空白・読点・カンマで区切ります。', 'dc-muted');
+    if (personalMP) description.append(summaryText);
+    fields.append(description,
       savedLabel, groupEditor, bodySettings, saveActions, temporaryLabel, message);
     return box;
   }
@@ -26117,7 +26796,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   }
   function createMPDiscountEditor() {
     const node = doc.createDocumentFragment();
-    const trigger = element('button', '', 'quiet dc-discount-toggle');
+    const trigger = element('button', 'MP軽減', 'quiet dc-discount-toggle');
     trigger.type = 'button';
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-expanded', 'false');
@@ -26181,17 +26860,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     const closeButton = button('閉じる', close, 'quiet dc-mp-close');
     actions.append(save, closeButton);
-    drawer.append(quick, fields, statusLine, actions);
+    const current = element('strong', '', 'dc-mp-current');
+    drawer.append(quick, fields, current, statusLine, actions);
     node.append(trigger, drawer);
     function refresh(force = false) {
       const value = manualMP(draft);
       const active = Boolean(value.all || value.magic);
       trigger.dataset.active = String(active);
-      trigger.textContent = value.magic
-        ? '魔法MP−' + (value.all + value.magic) + (value.all ? '・他−' + value.all : '')
-        : value.all ? 'MP軽減−' + value.all : 'MP軽減';
+      trigger.title = '手動MP軽減：' + manualMPCaption(value) + '（装備・特技の自動軽減に追加）';
       trigger.setAttribute('aria-label', '手動MP軽減：' + manualMPCaption(value));
-      trigger.title = '装備・特技の自動軽減に追加する分';
       if (!opened && !force) return;
       for (const [input, n] of [[all,value.all],[magic,value.magic]])
         if ((force || doc.activeElement !== input) && input.value !== String(n)) input.value = n;
@@ -26199,6 +26876,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         control.setAttribute('aria-pressed', String(value.all === choices[i][1] && value.magic === choices[i][2]));
       });
       const ok = valid();
+      current.textContent = ok ? '今回の軽減：' + manualMPCaption(value) : '';
       save.disabled = !ok || sameManualMP(value, mpStandard);
       statusLine.textContent = ok ? message || 'このキャラの標準：' + manualMPCaption(mpStandard) : '軽減量は0～999の整数で入力してください。';
       statusLine.classList.toggle('dc-warning', !ok);
@@ -26333,7 +27011,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         resultTools = element('div', undefined, 'dc-turn-result');
         options.append(selectedTools, targetBox, sealBox);
         resultTools.append(selectedLink, mpTotal);
-        strip.append(titlebar, options, resultTools);
+        const settings = element('div', undefined, 'dc-turn-settings');
+        settings.append(titlebar, options);
+        strip.append(settings, resultTools);
       } else strip.append(selectedLink, mpTotal, selectedTools, targetBox, sealBox);
       // The drawers share a single slot. Escape and outside interaction dismiss
       // them without taking focus away from the next action.
@@ -26774,7 +27454,8 @@ function duringSpellCost(pc, item, amount) {
       reducers.push({name, trigger:'skill', skill, modifier:1});
   }
   const result = pcPaletteSpellCost({skill, trigger, mp:amount}, reducers, pc.sessionMp.ids);
-  return {mp:result.normalMp, notes:result.applied.map(r => r.name + ' −' + r.modifier)};
+  const floorApplied = result.normalMp === 1 && result.applied.reduce((cost, r) => cost - r.modifier, amount) < 1;
+  return {mp:result.normalMp, notes:result.applied.map(r => r.name + ' −' + r.modifier), ...(floorApplied && { floorApplied })};
 }
 
 function duringInventory(pc) {
