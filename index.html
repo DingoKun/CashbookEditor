@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   SW2.5 Balance Item Editor
-  version: v1.20.29
+  version: v1.20.31
   date: 2026-12-15
   versioning: previous v26 is treated as 0.26
   履歴: RELEASE_OVERVIEW.md（概要）／CHANGELOG.md（詳細）
@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>収支・所持品｜SW2.5 v1.20.29</title>
+  <title>収支・所持品｜SW2.5 v1.20.31</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -20,6 +20,9 @@
       --text: #222;
       --muted: #666;
       --accent: #2f6feb;
+      --accent-control: var(--accent);
+      --accent-on-control: #fff;
+      --accent-ink: #2356b8;
       --danger: #c62828;
       --section-bg: #f8fbff;
       --section-open: #eaf2ff;
@@ -56,10 +59,7 @@
       line-height: 1.25;
       font-size: 13px;
     }
-    .container { --page-width:1280px; --page-pad:8px; max-width:var(--page-width); margin:0 auto; padding:var(--page-pad); }
-    .container > :is(#mainTopbar,#sessionWorkspaceHeader) {
-      max-width:calc(var(--page-width) - 2 * var(--page-pad)); margin-inline:auto;
-    }
+    .container { max-width:1480px; margin:0 auto; padding:8px; }
     .topbar {
       display: flex;
       align-items: center;
@@ -75,7 +75,7 @@
     .titleLine { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 20px; }
     .version {
-      color: var(--accent);
+      color:var(--accent-ink);
       font-size: 10px;
       font-weight: 800;
       padding: 1px 5px;
@@ -93,8 +93,8 @@
     .updateNoticeActions button { white-space: nowrap; }
     .headerHelp {
       padding: 4px 8px;
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--accent-control);
+      color:var(--accent-ink);
       font-weight: 800;
       white-space: nowrap;
     }
@@ -111,7 +111,7 @@
       white-space: nowrap;
     }
     .headerMenu > summary::-webkit-details-marker { display: none; }
-    .headerMenu > summary::before { content: "⚙ "; color: var(--accent); }
+    .headerMenu > summary::before { content: "⚙ "; color:var(--accent-ink); }
     .topActions .browseItemsBtn, .topActions .headerHelp, .topActions .headerMenu > summary {
       box-sizing: border-box; min-height: var(--header-control-height); padding: 5px 9px; font-size: 13px; line-height: 18px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -163,6 +163,8 @@
       font-size: 12px;
       vertical-align: middle;
     }
+    .calcWarning .moneyGap { display:flex; align-items:center; flex-wrap:wrap; gap:2px 5px; overflow-wrap:anywhere; }
+    .calcWarning .moneyGap .inlineAction { margin-left:0; }
     .costExcluded {
       background: #fff5e6;
     }
@@ -267,10 +269,10 @@
       cursor: pointer;
     }
     input[type="file"]::file-selector-button {
-      border: 1px solid var(--accent);
+      border: 1px solid var(--accent-control);
       border-radius: 5px;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-on-control);
       padding: 1px var(--edit-padding-x);
       margin-right: 8px;
       font: inherit;
@@ -289,10 +291,10 @@
       min-height: var(--edit-height);
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--accent);
+      border: 1px solid var(--accent-control);
       border-radius: 999px;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-on-control);
       font-weight: 800;
       text-decoration: none;
       white-space: nowrap;
@@ -300,7 +302,7 @@
       line-height: 1.2;
     }
     .miniActions a:hover {
-      filter: brightness(.95);
+      box-shadow: inset 0 0 0 1px currentColor;
       text-decoration: none;
     }
     .csvStatus {
@@ -359,7 +361,7 @@
     .suggestItem:hover,
     .suggestItem:focus {
       background: #eef4ff;
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--accent-ink);
       outline-offset: -2px;
     }
     .suggestName {
@@ -401,11 +403,11 @@
       gap: 4px;
       cursor: pointer;
     }
-    :where(button, summary, a, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :where(button, summary, a, input, select, textarea):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
     button.primary {
       background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      color: var(--accent-on-control);
+      border-color: var(--accent-control);
       font-weight: 700;
     }
     button.danger { color: var(--danger); }
@@ -582,7 +584,7 @@
     /* 横移動は通常のスクロールバーのみ。辞書は大分類ごとに範囲を区切る。 */
     .sectionBody:has(> .tableScrollViewport) { overflow: visible; }
     .tableScrollViewport { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .tableScrollViewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .tableScrollViewport:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
     .dictionaryGroup { margin-top: 5px; border: 1px solid var(--line); border-radius: 4px; overflow: clip; }
     .dictionaryGroup > summary {
       --group-closed: color-mix(in srgb, var(--accent) 9%, #f5f8fc);
@@ -606,7 +608,7 @@
     .dictionaryGroup > summary::-webkit-details-marker { display: none; }
     .dictionaryGroup > summary::before { content: "›"; display: inline-block; width: 12px; line-height: 16px; font-size: 20px; text-align: center; }
     .dictionaryGroup[open] > summary::before { transform: rotate(90deg); }
-    .dictionaryGroup > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .dictionaryGroup > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
     .dictionaryGroupCount { color: var(--muted); font-size: 11px; font-weight: 400; }
     .dictionaryGroupViewport { max-height: min(72dvh, 780px); overflow: auto; scrollbar-gutter: stable; }
     .dictionaryGroupViewport::-webkit-scrollbar { height: 9px; width: 9px; }
@@ -684,8 +686,8 @@
     .catalogPanel .catalogFilters > label { min-width: 0; }
     .catalogFindWays { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; }
     .catalogFindWays > button { flex: 0 1 auto; }
-    .catalogFindWays > button[aria-pressed="true"] { background: var(--section-open); border-color: var(--accent); font-weight: 700; }
-    .catalogSkillField:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    .catalogFindWays > button[aria-pressed="true"] { background: var(--section-open); border-color: var(--accent-control); font-weight: 700; }
+    .catalogSkillField:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 2px; }
     .catalogSkillCount { font-size: 11px; color: var(--muted); font-weight: 400; }
     #catalogSkillHint[hidden], #catalogSkillLabel[hidden], #catalogSchoolLabel[hidden], #dictionarySkillLabel[hidden], #dictionarySchoolLabel[hidden], #catalogCraftTargetLabel[hidden], #catalogBrowseCraftBtn[hidden], #catalogCraftTargetHint[hidden], #catalogGroupPurposeLabel[hidden] { display: none; }
     .catalogSectionHeading th { background: #e8edf3; color: #263445; border-top: 2px solid #bcc7d4; text-align: left; font-weight: 700; }
@@ -693,10 +695,10 @@
     .catalogTable input.catalogMaterialQuantity { display: block; width: 44px; margin: 0 0 4px; box-sizing: border-box; }
     #catalogPartLabel[hidden], #catalogEquipSlotLabel[hidden], #catalogMinorLabel[hidden], #catalogPartHint[hidden], #catalogRankLabel[hidden], #dictionaryRankLabel[hidden], #catalogDestinationLabel[hidden], #catalogQuantityLabel[hidden], #catalogOptionsHint[hidden] { display: none; }
     .tableSortButton { border: 0; background: transparent; color: inherit; padding: 0; font: inherit; font-weight: inherit; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer; }
-    .tableSortButton:hover { background: transparent; color: var(--accent); }
-    .tableSortButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .tableSortButton:hover { background: transparent; color:var(--accent-ink); }
+    .tableSortButton:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
     .tableSortArrows { display: inline-grid; font-size: 8px; line-height: 8px; color: #8794a6; }
-    .tableSortArrows .active { color: var(--accent); }
+    .tableSortArrows .active { color:var(--accent-ink); }
     .catalogResults { min-width: 0; overflow-x: auto; margin-top: 4px; border: 1px solid var(--line); }
     .catalogTree { padding: 6px; }
     .catalogTreeTable { overflow-x: auto; scrollbar-gutter: stable; }
@@ -713,6 +715,17 @@
     .catalogOptions > summary { cursor: pointer; color: var(--muted); }
     .catalogOptions label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 0; }
     .catalogOptions select { width: auto; }
+    .catalogTable button[data-catalog-select] { width:100%; padding-inline:1px; white-space:nowrap; }
+    .characterUrlPanel.isLoaded .firstLoadNote { display:none; }
+    @media (max-width:700px) {
+      details.section[open].moreItemColumns > summary .summaryTitle::after {
+        content:" ↔"; color:var(--accent-ink); font-weight:700;
+      }
+      #addConsumableBtn, #addConsumableBtn ~ button { padding-inline:3px; }
+    }
+    @media (max-width:380px) {
+      #postSessionDownload .downloadContext { display:none; }
+    }
     .catalogAttributeFilters { margin: 5px 0; font-size: 12px; }
     .catalogAttributeFilters > summary { cursor: pointer; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style-position: inside; }
     .catalogAttributeFilters > .catalogFilters { margin-top: 5px; }
@@ -880,7 +893,7 @@
     .itemEntryTable col.accessoryExtraColumn { width:48px; }
     :is(.stockIncludeToggle,.extraSlotToggle) { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 32px; margin: 0; cursor: pointer; }
     :is(.stockIncludeToggle,.extraSlotToggle):has(:disabled) { cursor: default; }
-    :is(.stockIncludeToggle,.extraSlotToggle):focus-within { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 3px; }
+    :is(.stockIncludeToggle,.extraSlotToggle):focus-within { outline: 2px solid var(--accent-ink); outline-offset: -2px; border-radius: 3px; }
     #accessoryTable .accessoryFrameMark { min-width: 0; max-width: 100%; border-left: 2px solid var(--line); }
     #accessoryTable .accessoryFrameMark > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #accessoryTable [data-action="accessoryFrameSettings"] { max-width: 100%; padding-inline: 4px; white-space: nowrap; }
@@ -1047,12 +1060,25 @@
     .cancelLedgerOption { display:flex; gap:.55em; align-items:center; padding:.35em .25em; overflow-wrap:anywhere; cursor:pointer; }
     .cancelLedgerOption + .cancelLedgerOption { border-top:1px solid var(--border); }
     #equipmentCancelLines { max-height:45vh; overflow:auto; }
-    .themeColorRow { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+    #themeModal .modalBody { display:grid; align-content:start; gap:9px; }
+    #themeModal .modalBody > fieldset { margin:0; min-inline-size:0; }
+    #themeModal .modalBody > fieldset > legend { font-weight:700; }
+    #themeModal .modalBody > .themeGroup { border:1px solid var(--section-border); border-radius:6px; padding:5px 8px 7px; }
+    .themeColorTools, .themeColorRow { display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; }
+    .themeColorTools { justify-content:space-between; }
+    .themeColorRow { min-inline-size:0; margin:0; }
+    #themeColorValue { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+    .themeGroup > p { margin:4px 0 0; }
+    .themeGroup > p:empty { display:none; }
+    #themeShoppingOptions > label { display:flex; align-items:center; gap:5px; min-inline-size:0; }
+    #themeShoppingOptions > label + label,
+    #themeShoppingOptions > p + label { margin-top:4px; }
     #duringDisplayOptions { display:grid; grid-template-columns:minmax(0,1fr) minmax(max-content,.7fr); gap:4px 8px; }
     #duringDisplayOptions label { display:inline-flex; align-items:center; gap:4px; }
     #duringDisplayOptions .hint { grid-column:1/-1; }
     #inlineHelpOptions label { display:flex; align-items:center; gap:5px; }
     #inlineHelpCategories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; margin-top:5px; min-width:0; }
+    #inlineHelpCategories { border:0; padding:0; }
     #inlineHelpCategories:disabled label { color:var(--muted); }
     /* 補足だけを対象にする。汎用の .hint、状態通知、警告、操作部品は隠さない。 */
     :root.hide-shopping-help [data-inline-help="shopping"],
@@ -1107,7 +1133,7 @@
     .jsonMeaningDelta { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
     .jsonMeaningSummary { margin:5px 0; font-size:12px; }
     @media (max-width:540px) { .jsonMeaningTable th, .jsonMeaningTable td { padding:5px 4px; } .jsonMeaningTable th:first-child { width:4.6em; } }
-    .jsonDiffFull > summary { cursor: pointer; color: var(--accent); font-size: 12px; padding: 4px 0; }
+    .jsonDiffFull > summary { cursor: pointer; color:var(--accent-ink); font-size: 12px; padding: 4px 0; }
     .processOptions { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:0 4px; }
     .processOptions[hidden] { display:none; }
     .processParameters { display:flex; flex-wrap:wrap; align-items:center; gap:1px 6px; min-width:0; }
@@ -1129,7 +1155,7 @@
       .jsonDiffSideLabel { display: inline; }
     }
     #characterAutoFormatChanges { margin-top: 8px; }
-    #characterAutoFormatChanges > summary { cursor: pointer; padding: 5px 0; color: var(--accent); }
+    #characterAutoFormatChanges > summary { cursor: pointer; padding: 5px 0; color:var(--accent-ink); }
     #characterJsonStatus { white-space: pre-line; margin:0 0 6px; }
     #characterJsonStatus:empty { margin:0; }
     .jsonExportResult { overflow-wrap: anywhere; }
@@ -1225,7 +1251,7 @@
     .legendIncome { background: #edf6f0; color: #223c30; }
     .legendTransfer { background: #edf2f8; color: #263a50; }
     .accountingLegend .priceHelpLine { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin: 5px 0 0; }
-    .helpLinkButton { padding: 2px 0; border: 0; border-radius: 0; background: transparent; color: var(--accent); font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+    .helpLinkButton { padding: 2px 0; border: 0; border-radius: 0; background: transparent; color:var(--accent-ink); font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
     .priceEditor { display: flex; align-items: center; gap: 4px; }
     .priceEditor > input { flex: 1 1 50px; width: 0; min-width: 50px; }
     .purchaseCostControl { display: flex; align-items: center; gap: 3px; margin: 0; flex: 0 0 auto; font-size: 11px; line-height: 16px; white-space: nowrap; }
@@ -1247,7 +1273,7 @@
     .otherPurchaseTable.showDirections .incomeAmountLabel { display:none; }
     .otherDirectionBadge { display: inline-block; margin-top: 3px; font-weight: 700; color: var(--muted); font-size: 11px; }
     .cardHistoryGroup { margin-top: 6px; }
-    #cardPurchaseHistory > summary { cursor: pointer; padding: 5px 0; color: var(--accent); }
+    #cardPurchaseHistory > summary { cursor: pointer; padding: 5px 0; color:var(--accent-ink); }
     #cardPurchaseHistory[hidden], #cardMemoTools[hidden] { display: none; }
     #characterJsonFallbackLabel[hidden] { display: none; }
     #priceDictionaryReplaceConsentLabel[hidden] { display: none; }
@@ -1276,7 +1302,7 @@
     }
     .disclosure[open] > summary { background: var(--section-open); box-shadow: inset 0 -1px var(--section-border); }
     .disclosure[open] > summary:not(:has(.summaryIcon))::before, .disclosure[open] > summary .summaryIcon::before { transform: rotate(90deg); }
-    .disclosure > summary:focus-visible, details.section > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .disclosure > summary:focus-visible, details.section > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
     .disclosureBody, .dataSettingsBody { padding: 8px; background: #fff; }
     /* 管理は補助入口。通常の開閉配色に揃え、買い物の入口を主にする。 */
     .dataSettings { border-left: 1px solid var(--section-border); }
@@ -1430,7 +1456,7 @@
     #helpModal .modalBody details[open] > summary::before { transform: rotate(90deg); }
     #helpModal .modalBody details > p, #helpModal .modalBody details > pre { margin: 10px; line-height: 1.7; }
     #helpModal .modalBody details > .disclosureBody { padding: 10px; line-height: 1.7; }
-    #helpModal .modalBody details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    #helpModal .modalBody details > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
     .changelogItem {
       border-left: 4px solid var(--accent);
       padding: 6px 0 8px 10px;
@@ -1558,10 +1584,12 @@
     .sessionWorkspaceIdentity { display:flex; align-items:center; gap:6px; flex:1 1 180px; min-width:0; margin:0; padding:2px 0 2px 10px; border-left:1px solid var(--line); }
     .sessionWorkspaceIdentity strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px; line-height:1.3; }
     .sessionWorkspaceIdentity span { flex:none; padding:1px 5px; border:1px solid var(--section-border); border-radius:4px; background:var(--section-bg); color:var(--muted); font-size:11px; line-height:1.4; white-space:nowrap; }
-    #sessionWorkspaceState:empty { display:none; }
+    #sessionWorkspaceState:empty, #sessionWorkspaceNameReveal[hidden] { display:none; }
+    #sessionWorkspaceNameReveal { flex:none; white-space:nowrap; }
+    #sessionWorkspaceNameModal :is(#sessionWorkspaceFullName,#sessionWorkspaceNameSource) { overflow-wrap:anywhere; user-select:text; }
+    #sessionWorkspaceNameSource { margin:4px 0 0; }
     @media(max-width:700px) {
-      .sessionWorkspaceIdentity { flex-basis:100%; flex-wrap:wrap; padding-left:0; border:0; }
-      .sessionWorkspaceIdentity strong { white-space:normal; overflow-wrap:anywhere; }
+      .sessionWorkspaceIdentity { flex-basis:100%; padding-left:0; border:0; }
     }
     #sessionBeforePanel[hidden], #postSessionApp[hidden], .sessionWorkspaceIdentity[hidden] { display:none !important; }
     /* 前後の共通ヘッダーは同じ段組み。後の画面では買い物の入口だけを非表示にする。 */
@@ -1590,6 +1618,10 @@
     #postSessionStockRows td:first-child { text-align:center; }
     #postSessionStockRows label { display:flex; gap:6px; align-items:center; justify-content:center; margin:0; }
     #postSessionStockRows select { min-width:0; flex:1; }
+    .postStockReason:not(:empty) { margin-inline-start:.4em; }
+    #postSessionStockRows tr:has([data-post-use]:not(:checked), [data-post-group] option[value=""]:checked) .postStockReason:not(:empty) {
+      color:var(--warn-text); background:var(--warn-bg); font-weight:700;
+    }
     .postColumnName { display:none; }
     @media(max-width:780px) {
       #postSessionStockRows :is(table,tbody) { display:block; }
@@ -1641,7 +1673,8 @@
     #postHistoryOptional > .postForm { padding:6px; margin:0; }
     @media(min-width:801px) {
       #postHistoryOptional > .postForm { grid-template-columns:1fr 2fr 2fr; }
-      #postSessionManual .postForm { grid-template-columns:7em minmax(0,2fr) minmax(0,1fr) auto; }
+      #postSessionManual .postForm { grid-template-columns:7em minmax(0,1fr) max-content auto; }
+      #postManualCount { width:min(7em,100%); }
     }
     @media(max-width:800px) {
       #postSessionHistoryFields .postHistoryMain { grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr)); }
@@ -1661,6 +1694,8 @@
     #postCopyCode { overflow-wrap:anywhere; font:13px/1.5 monospace; }
     @media(max-width:600px) {
       .postForm { grid-template-columns:1fr; }
+      #postSessionManual .postForm { grid-template-columns:minmax(0,1fr) auto; }
+      #postSessionManual .postForm > label:not(#postManualCountField) { grid-column:1 / -1; }
       .postTable { font-size:13px; }
       .postRawPair { grid-template-columns:1fr; }
       #postFumblePoints { font-size:12px; word-break:keep-all; }
@@ -1669,6 +1704,9 @@
     .toolBrand { display:flex; align-items:center; gap:8px; min-width:0; }
     .toolBrand img { flex:none; }
     @media (max-width:540px) { .toolBrand img { width:20px; height:20px; } }
+    @media (max-width:260px) {
+      #postSessionManual .postForm { grid-template-columns:minmax(0,1fr); }
+    }
     @media (pointer:fine) {
       .schoolManual > button, .postForm > button { justify-self:start; max-width:100%; }
       /* 1行の高さと各欄の高さを分けて、上下の行との間隔を確保する。 */
@@ -2140,7 +2178,7 @@
 }
 .dc-spell-mp .dc-spell-charge { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .dc-spell-mp .dc-spell-cost { max-width:100%; display:inline-flex; flex-wrap:wrap; align-items:center; }
-.dc-spell-mp .dc-spell-tip-anchor { position:relative; color:var(--workspace-navy); text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
+.dc-spell-mp .dc-spell-tip-anchor { margin-inline-start:4px; position:relative; color:var(--workspace-navy); text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
 .dc-spell-mp .dc-spell-tip {
   display:none; position:absolute; z-index:20; inset-block-end:100%; inset-inline-start:-3em;
   width:max-content; max-width:min(19em,65vw); padding:5px 8px; color:white; background:#17385b;
@@ -2155,9 +2193,10 @@
 .dc-spell-mp .dc-spell-info { flex-basis:100%; overflow-wrap:anywhere; }
 .dc-spell-mp .dc-spell-tools label { max-inline-size:100%; }
 .dc-spell-mp .dc-spell-tools select { max-inline-size:100%; }
-.dc-row-body .dc-count[hidden] { display:none !important; }
+.dc-row-body .dc-count[hidden], .dc-part-check button[hidden] { display:none !important; }
 .dc-spell-mp [hidden], .dc-row-fields .dc-spell-mp [hidden] { display:none !important; }
-#duringComposer .dc-row:has(> .dc-row-fields:not([hidden]) .dc-spell-mp) > [data-dc-resource-note]:not(.dc-warning) { display:none; }
+#duringComposer .dc-row:has(> .dc-row-fields:not([hidden]) .dc-spell-mp) > [data-dc-resource-note]:not(.dc-warning),
+#duringComposer .dc-row:has(> .dc-row-fields:not([hidden]) .dc-spell-mp) .dc-estimated-charge { display:none; }
 @container (max-width: 298px) {
   #duringComposer .dc-spell-mp .dc-spell-line { gap:3px; }
   #duringComposer .dc-spell-mp button { padding-inline:3px; }
@@ -2338,7 +2377,7 @@
 }
 .character-bookmarks-quick .character-bookmarks-load-name > :last-child { flex: none; }
 .character-bookmarks-quick li > :is(a, button:last-child) { padding-inline: 5px; }
-.character-bookmarks-quick .character-bookmarks-list a { color: var(--accent, #2f6feb); text-decoration: none; }
+.character-bookmarks-quick .character-bookmarks-list a { color: var(--accent-ink); text-decoration: none; }
 .character-bookmarks-quick li > :last-child { margin-inline-start: 2px; }
 .character-bookmarks-quick .character-bookmarks-status:not(.character-bookmarks-error) {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
@@ -2381,6 +2420,7 @@
 #duringComposer .dc-turn-result { margin-inline-start:auto; }
 #duringComposer .dc-turn-result > :is(.dc-mp-total, .dc-copy-main, .dc-selection-link) { min-inline-size:0; max-inline-size:100%; }
 #duringComposer .dc-turn-result > .dc-copy-main { margin:0; }
+#duringComposer .dc-turn-strip > .dc-feedback { flex:1 0 100%; min-inline-size:0; text-align:end; }
 #duringComposer .dc-mp-drawer[popover] {
   position:fixed; inset:auto; margin:0; box-sizing:border-box; inline-size:max-content;
   max-inline-size:min(25rem, calc(100vw - 16px)); max-block-size:min(26rem, calc(100dvh - 16px));
@@ -2437,7 +2477,7 @@
 #duringComposer .dc-row-body > label { margin-block:0; }
 #duringComposer .dc-target-choices { align-items:center; padding-block:2px; gap:3px 4px; }
 #duringComposer .dc-target-entry { flex:1 1 13em; max-inline-size:min(26em,100%); }
-#duringComposer .dc-candidates > .dc-preview-head { container:tech-head / inline-size; }
+#duringComposer .dc-candidates { container:tech-head / inline-size; }
 #duringComposer .dc-candidates .dc-effect-toggle {
   min-block-size:var(--edit-height); font-size:13px; padding-block:var(--edit-padding-y);
 }
@@ -2537,7 +2577,7 @@
 #duringComposer .dc-preview .dc-controls { gap:4px 8px; }
 #duringComposer .dc-preview-size[hidden] { display:none; }
 #duringComposer .dc-copy-main { margin-inline-start:auto; }
-#duringComposer .dc-row .dc-count input[type=number][placeholder="自動"]:placeholder-shown { inline-size:max(5em, 54px); }
+#duringComposer .dc-row .dc-count input[type=number]:is([placeholder="自動"],[placeholder^="数×"]):placeholder-shown { inline-size:max(5em, 54px); }
 #duringComposer .dc-preview textarea.dc-preview-expanded { field-sizing:content; }
 /* The shared outline indicates attachment, the timing remains readable without colour. */
 #duringComposer .dc-selection > .dc-main-unit { border-color:var(--action-outline,#7c9dc4); }
@@ -2635,7 +2675,6 @@
 }
 #duringComposer .dc-turn-options .dc-tool-drawer { width:38em; }
 @media(min-width:780px) {
-  .container:has(#sessionDuringPanel:not([hidden]) #duringComposer:not(:empty)) { max-width:1480px; }
   #duringComposer .dc-workbench { grid-template-columns:minmax(0, .84fr) minmax(0, 1.16fr); }
   #duringComposer .dc-row {
     grid-template-columns:auto minmax(0,1fr) auto auto;
@@ -2762,13 +2801,21 @@
   #characterUrlEntry .sourceLoadRow:has(.character-bookmarks) > input { grid-column:1/-1; width:100%; }
 }
 #duringComposer .dc-manual-panel { display:grid; gap:4px; min-width:0; margin-block:4px; }
+#duringComposer .dc-candidates > .dc-preview-head > .dc-manual-open {
+  inline-size:var(--tech-short); max-inline-size:100%; justify-self:start;
+}
+#duringComposer .dc-manual-open > .dc-manual-prefix { display:none; }
+#duringComposer.hide-manual :is(.dc-manual-open,.dc-manual-panel),
 #duringComposer .dc-manual-panel[hidden], #duringComposer .dc-manual-panel [hidden],
 #duringComposer .dc-manual-pair:has([data-dc-ability][hidden]) { display:none; }
 #duringComposer .dc-free-options { min-inline-size:0; max-inline-size:100%; }
 #duringComposer .dc-free-options summary { cursor:pointer; color:var(--workspace-navy); }
 #duringComposer .dc-free-options[open] { flex-basis:100%; }
 #duringComposer .dc-free-options .dc-controls { margin-block-start:4px; }
-#duringComposer .dc-free-options select { max-inline-size:100%; }
+#duringComposer .dc-manual-panel select { inline-size:auto; max-inline-size:100%; min-inline-size:0; }
+#duringComposer .dc-free-options label:has(select):not([hidden]) {
+  display:inline-flex; align-items:center; gap:3px; max-inline-size:100%;
+}
 #duringComposer .dc-manual-query { flex:1 1 12em; min-width:0; max-width:100%; }
 #duringComposer .dc-manual-results { max-height:min(24vh,12rem); overflow:auto; }
 #duringComposer .dc-manual-pair { display:inline-flex; gap:2px; max-width:100%; }
@@ -2831,7 +2878,7 @@
 #duringComposer .dc-turn-strip .dc-turn-options > details[open] > summary {
   background:var(--workspace-blue-soft);
 }
-/* Reserve identical tracks for the two modes; reset replaces the effect/add pair. */
+/* Reserve the same tracks for effect/add and show all/hide all. */
 #duringComposer .dc-candidates > .dc-preview-head {
   --tech-edge:calc(2 * var(--cash-control-pad) + 2px);
   --tech-short:calc(4 * var(--cash-control-size) + var(--tech-edge));
@@ -2839,13 +2886,23 @@
   display:grid; column-gap:4px; reading-flow:grid-rows;
   grid-template-columns:max-content var(--tech-wide) var(--tech-add, var(--tech-short)) minmax(0, 1fr) var(--tech-short);
 }
+#duringComposer .dc-candidates > .dc-preview-head:has(> .dc-display-bulk) {
+  --tech-bulk:calc((var(--tech-wide) + var(--tech-add, var(--tech-short))) / 2);
+  grid-template-columns:max-content repeat(2, var(--tech-bulk)) minmax(0, 1fr) var(--tech-short);
+}
 #duringComposer .dc-candidates > .dc-preview-head > h3 { grid-column:1; inline-size:5em; }
 #duringComposer .dc-candidates > .dc-preview-head > button {
-  grid-row:1; grid-column:2; font-family:inherit; font-weight:600;
+  grid-row:1; grid-column:2; font-family:inherit; font-weight:600; gap:0;
 }
-#duringComposer .dc-candidates > .dc-preview-head > .dc-manual-open { grid-column:3; }
-#duringComposer.hide-effects .dc-candidates > .dc-preview-head { --tech-add:0px; }
-#duringComposer.hide-effects .dc-candidates > .dc-preview-head > .dc-manual-open { grid-column:2; }
+#duringComposer .dc-candidates > .dc-preview-head > :is(.dc-manual-open,.dc-display-hide) { grid-column:3; }
+#duringComposer.hide-effects .dc-candidates > .dc-preview-head > .dc-manual-open { grid-column:2/4; }
+@container tech-head (min-width:535px) {
+  #duringComposer .dc-candidates > .dc-preview-head { --tech-add:calc(9 * var(--cash-control-size) + var(--tech-edge)); }
+}
+@container tech-head (width < 535px) {
+  #duringComposer:not(.hide-effects) .dc-manual-prefix, #duringComposer .dc-display-bulk > span { display:none; }
+  #duringComposer .dc-display-bulk::before { content:'全' / ''; }
+}
 #duringComposer .dc-candidates > .dc-preview-head > button:is(.dc-display-settings,.dc-display-done) {
   grid-column:5; inline-size:100%; margin:0;
 }
@@ -2898,7 +2955,7 @@
 #duringComposer .dc-turn-settings :is(.dc-toolbar,.dc-tool-settings,.dc-turn-options,.dc-selected-tools,.dc-equipment-tools) {
   flex:none; flex-wrap:nowrap; max-inline-size:none;
 }
-#duringComposer .dc-turn-strip .dc-prep-toggle,
+#duringComposer .dc-turn-strip :is(.dc-prep-toggle,.dc-tool-settings-toggle),
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary { gap:0; }
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary::after { margin-inline-start:5px; }
 #duringComposer .dc-turn-settings :is(button,select,summary,.dc-prep-toggle):focus-visible,
@@ -2909,14 +2966,20 @@
 #duringComposer .dc-turn-strip .dc-turn-options > details > summary[data-dirty=true] {
   box-shadow:inset 0 -3px var(--warn-marker);
 }
-#duringComposer :is(.dc-candidates,.dc-preview) > .dc-preview-head {
-  background:var(--workspace-blue-soft);
-  box-shadow:0 0 0 4px var(--workspace-blue-soft);
+/* 検索欄が折り返しても、両パネルとも先頭の操作列だけに帯を敷く。 */
+#duringComposer :is(.dc-candidates,.dc-preview) {
+  --band-end:calc(6px + var(--cash-control-height) + 4px);
+  background:linear-gradient(var(--workspace-blue-soft) var(--band-end), var(--paper) 0);
+}
+#duringComposer .dc-preview > .dc-preview-head :is(.dc-check,.dc-preview-size) {
+  margin-block:0; min-block-size:var(--cash-control-height); padding-block:0;
 }
 #duringComposer :is(.dc-candidates,.dc-preview) > .dc-preview-head > h3 {
   color:var(--dc-ink); font-weight:800;
 }
-#duringComposer .dc-selected-heading { font-weight:600; }
+#duringComposer .dc-selected-heading {
+  border-inline-start:3px solid var(--workspace-blue); padding-inline-start:5px; font-weight:600;
+}
 #accessoryTable .accessoryNoteLine {
   display:grid; align-items:start; grid-template-columns:minmax(0,1fr) auto; column-gap:3px;
 }
@@ -2962,7 +3025,7 @@
         <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Ctitle%3EBook%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23233B53%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230C1B2D%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M58%208H198Q248%208%20248%2058V198Q248%20248%20198%20248H58Q8%20248%208%20198V58Q8%208%2058%208Z%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22%2352667C%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M44%2079C72%2069%20101%2076%20128%2093C155%2076%20184%2069%20212%2079V183C182%20175%20154%20183%20128%20201C102%20183%2074%20175%2044%20183Z%22%20fill%3D%22%23C6AE7F%22%2F%3E%3Cpath%20d%3D%22M51%2083C78%2076%20102%2084%20124%2099V189C102%20175%2078%20169%2051%20176Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M132%2099C154%2084%20178%2076%20205%2083V176C178%20169%20154%20175%20132%20189Z%22%20fill%3D%22%23F4E8CE%22%2F%3E%3Cpath%20d%3D%22M66%20109C82%20107%2098%20112%20111%20119M66%20132C82%20130%2098%20135%20111%20142M145%20119C158%20112%20174%20107%20190%20109M145%20142C158%20135%20174%20130%20190%20132%22%20fill%3D%22none%22%20stroke%3D%22%23708799%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32">
         <div class="titleLine">
           <h1>SW2.5 収支・所持品エディタ</h1>
-          <span class="version">v1.20.29</span>
+          <span class="version">v1.20.31</span>
         </div>
       </div>
       <div class="topActions">
@@ -3110,7 +3173,7 @@
             <p>「名称変更」で見出しを編集して「保存」すると、出力する収支履歴の見出しも変わります。JSON出力では収支履歴の変更を選んだ場合だけ反映します。「読み込み時の原文」は変更前の参考表示です。</p>
           </details>
           <details id="helpItemSearch"><summary>名前を覚えていないアイテムを辞書から探す</summary>
-            <p>分類・部位、または「技能別アイテム」で技能を選び、性能・価格を比べて「追加」で購入します。</p>
+            <p>分類・部位、または「技能別アイテム」で技能を選び、性能・価格を比べて「購入」を押します。支出なしで追加するときは「購入扱い」を開き、「支出に含めない」に切り替えます。</p>
             <p>技能・流派・作成対象の選択肢は、読み込んだ辞書に登録された内容です。同じ商品を複数の入口から探せる場合もあります。</p>
             <p>「流派」では取得条件を確認してください。「素材」は対応品を絞る操作で、選択だけでは購入・消費しません。</p>
             <p>装飾品は部位で絞れます。「手」は左右共通、「他」は全装飾品が対象です。既存の装備は自動で置換・削除しません。</p>
@@ -3137,7 +3200,7 @@
             <p>所持品・収支履歴は、品物や取引ごとの変更を一つの表で比較します。数量・金額・追加・削除と、表記だけの変更を区別し、並び替えは増減に数えません。対応が曖昧な記載は「要確認」、原文は「全文を確認」から見られます。チェックは行単位ではなく、欄全体の置換を選ぶ操作です。</p>
             <p>所持品の表は <code>|品名|1|</code> のように、辞書に一致する品名と整数の個数が並ぶ2列の行に対応します。見出しや備考付きの行は読み替えません。</p>
             <p>URLから読み込んだ場合、出力前に保存済み最新版を確認します。競合した項目は初期状態で未選択です。ゆとシート側の未保存編集は確認できません。</p>
-            <p>「変更せずJSONを保存」で元データを保持できます。「自動生成テキストへの置換（任意）」は文章の整形案です。所持品の数量欄へ取り込めない道具や注記は原文を残します。欄全体の置換なので、全文を確認して必要なときだけ選択してください。登録された加工補正だけを自動反映し、技能・一時効果は別途確認します。</p>
+            <p>「元のJSONをダウンロード」で元データを保持できます。「自動生成テキストへの置換（任意）」は文章の整形案です。所持品の数量欄へ取り込めない道具や注記は原文を残します。欄全体の置換なので、全文を確認して必要なときだけ選択してください。登録された加工補正だけを自動反映し、技能・一時効果は別途確認します。</p>
           </details>
           <details><summary>辞書の分類と点数選択</summary>
             <p>分類を開いて品を選びます。複数部位へ装備できる品は、各部位に同じ一品を表示します。通常服飾品は装飾品一覧の先頭にまとめ、購入時の種類が登録されていれば選べます。ブランドの組合せによる能力値は自動計算しません。</p>
@@ -3171,23 +3234,38 @@
         </div>
       </div>
     </div>
+    <div id="sessionWorkspaceNameModal" class="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sessionWorkspaceNameModalTitle">
+      <div class="modalPanel confirmPanel">
+        <div class="modalHeader"><span id="sessionWorkspaceNameModalTitle">キャラクター名</span><button id="closeSessionWorkspaceNameBtn" type="button" class="small">閉じる</button></div>
+        <div class="modalBody"><strong id="sessionWorkspaceFullName"></strong><p id="sessionWorkspaceNameSource" class="hint"></p></div>
+      </div>
+    </div>
     <div id="themeModal" class="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
       <div class="modalPanel confirmPanel">
         <div class="modalHeader"><span id="themeTitle">表示・カラー設定</span><button id="closeThemeBtn" type="button" class="small">閉じる</button></div>
         <div class="modalBody">
-          <label class="themeColorRow" for="themeColorInput">テーマカラー<input id="themeColorInput" type="color"><span id="themeColorValue"></span></label>
-          <p class="hint">選んだ色はすぐに反映し、このブラウザへ保存します。</p>
-          <button id="resetThemeBtn" type="button">初期色に戻す</button>
-          <p id="themeStatus" class="hint" role="status"></p>
+          <fieldset class="themeGroup">
+            <legend>配色</legend>
+            <div class="themeColorTools">
+              <label class="themeColorRow" for="themeColorInput">テーマカラー<input id="themeColorInput" type="color"><span id="themeColorValue" aria-hidden="true"></span></label>
+              <button id="resetThemeBtn" type="button" class="small">初期色に戻す</button>
+            </div>
+            <p id="themeStatus" class="hint" role="status"></p>
+          </fieldset>
+          <fieldset class="themeGroup" id="themeShoppingOptions">
+            <legend>買い物・装備</legend>
           <label><input id="accessoryOverviewEnabled" type="checkbox"> 装飾品欄に概要を記載する</label>
+          <p class="hint">備考が空欄の装飾品に、辞書の概要を補います。</p>
           <p id="accessoryOverviewStatus" class="hint" role="status" hidden></p>
-          <label class="sectionCheck"><input id="showPurchaseShortcuts" type="checkbox" checked>消耗品・その他に追加ボタンを表示</label>
-          <p class="hint">「行を追加」「辞書から追加」が対象です。空行から買えない場合は残ります。</p>
-          <fieldset id="inlineHelpOptions">
+          <label class="sectionCheck"><input id="showPurchaseShortcuts" type="checkbox" checked aria-describedby="purchaseShortcutHint">追加ボタンを常に表示</label>
+          <p id="purchaseShortcutHint" class="hint">消耗品・その他が対象。オフでも、空の購入行がないときや所持数の編集では表示します。</p>
+            <p id="purchaseShortcutStatus" class="hint" role="status"></p>
+          </fieldset>
+          <fieldset id="inlineHelpOptions" class="themeGroup">
             <legend>補足説明</legend>
             <label><input type="checkbox" data-display="help" checked>補足説明を表示</label>
-            <fieldset id="inlineHelpCategories">
-              <legend>表示する画面</legend>
+            <p class="hint">補足をオフにしても、下の選択は残ります。</p>
+            <fieldset id="inlineHelpCategories" aria-label="補足の表示対象">
               <label><input type="checkbox" data-display="shoppingHints" checked>買い物・所持品</label>
               <label><input type="checkbox" data-display="equipmentHints" checked>装備・加工</label>
               <label><input type="checkbox" data-display="hint" checked>行動宣言</label>
@@ -3195,11 +3273,12 @@
             </fieldset>
             <p class="hint" role="status" hidden></p>
           </fieldset>
-          <fieldset id="duringDisplayOptions">
+          <fieldset id="duringDisplayOptions" class="themeGroup">
             <legend>セッション中の表示</legend>
             <label><input type="checkbox" data-display="history" checked>宣言履歴</label>
             <label><input type="checkbox" data-display="effects" checked><span>「効果を表示」<span class="display-context">ボタン</span></span></label>
             <label><input type="checkbox" data-display="presets" checked>プリセット</label>
+            <label><input type="checkbox" data-display="manual" checked>「技を追加」ボタン</label>
             <p class="hint" role="status" hidden></p>
           </fieldset>
           <fieldset><legend>特別な用途のアイテム</legend><p class="hint">チェックした用途の品を、一覧と予測候補に表示します。非表示でも辞書・編集中の装備・購入履歴は削除しません。</p><div id="optionalItemGroups"></div><p id="optionalItemGroupStatus" class="hint" role="status"></p></fieldset>
@@ -3214,6 +3293,20 @@
           <button id="closeChangelogBtn" type="button" class="small">閉じる</button>
         </div>
         <div class="modalBody">
+          <div class="changelogItem">
+            <h3>v1.20.31</h3>
+            <p class="changelogDate">2026-12-15</p>
+            <ul><li>淡色でも文字が読めるようにし、表示・カラー設定を整理しました。</li>
+            <li>別タブの設定を保護し、技の表示切替・宣言上限・未入力の部位数に関する案内を改善しました。</li>
+            <li>追加ボタンやコピー、JSON出力の案内を整理し、セッション後の数量欄を使いやすくしました。</li></ul>
+          </div>
+          <div class="changelogItem">
+            <h3>v1.20.30</h3>
+            <p class="changelogDate">2026-12-15</p>
+            <ul><li>セッション画面の横幅と見出しを揃え、技一覧の一括非表示を追加しました。</li>
+            <li>消費MPの内訳が分かりやすくなり、初回案内や操作できない理由は必要な場面で表示します。</li>
+            <li>追加技を名前だけで登録でき、残金の差額と除外件数、セッション後に要確認の残数を見分けやすくしました。</li></ul>
+          </div>
           <div class="changelogItem">
             <h3>v1.20.29</h3>
             <p class="changelogDate">2026-12-15</p>
@@ -3233,18 +3326,6 @@
             <li>魔法拡大と手動のMP調整を分け、適用条件・消費MP・軽減内訳を確認しやすくしました。</li>
             <li>設定JSONの取り込みで、別タブの変更や未指定の辞書を上書きしないよう確認します。</li></ul>
           </div>
-          <div class="changelogItem">
-            <h3>v1.20.26</h3>
-            <p class="changelogDate">2026-12-14</p>
-            <ul><li>自由入力に「魔法行使1回」と「賦術として扱う」を追加しました。</li>
-            <li>「1体X」の部位数が不明なときは、1部位ぶんのMPを確定値として扱いません。</li></ul>
-          </div>
-          <div class="changelogItem">
-            <h3>v1.20.25</h3>
-            <p class="changelogDate">2026-12-14</p>
-            <ul><li>自由入力の宣言に「近接攻撃1回」と「10秒持続」を指定できるようにしました。</li>
-            <li>「1体X」は登録済みの部位数で消費MPを計算します。</li></ul>
-          </div>
 
           <p><a href="./RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">これまでの主な変更</a> ／ <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer">全バージョンの詳細</a></p>
           <p class="hint">HTML単体でお使いの場合：GitHubの<a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/RELEASE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">主な変更</a> ／ <a href="https://github.com/dingokun/CashbookEditor/blob/HEAD/CHANGELOG.md" target="_blank" rel="noopener noreferrer">詳細履歴</a></p>
@@ -3259,7 +3340,7 @@
         </div>
         <div class="modalBody">
           <p class="hint">対象：価格辞書・価格候補・自作加工・価格の自動収集・配色・共通の表示設定・カウンター設定。</p>
-          <p class="hint">対象外：マイリスト・買い足し目標・キャラクターJSON・キャラクター別の技や表示設定・対象設定・MP軽減・途中保存・編集中の作業・行動宣言JSON。プリセットは専用のJSONで移します。</p>
+          <p class="hint">対象外：マイリスト・買い足し目標・キャラクターJSON・キャラクター別の技や表示設定・対象設定・MP軽減・途中保存・編集中の作業・行動宣言JSON・消耗品／その他の追加ボタン表示。プリセットは専用のJSONで移します。</p>
           <div class="helpSteps">
             <div class="helpStep">
               <strong>個人バックアップ</strong>
@@ -3339,7 +3420,7 @@
           <p id="characterCashbookNotice" class="hint" role="status" aria-live="polite" hidden></p>
           <label id="characterJsonFallbackLabel" hidden><input id="characterJsonFallback" type="checkbox" /> 最新版を確認できていない元の読み込みデータを土台に出力する</label>
           <p id="characterJsonDownloadResult" class="hint jsonExportResult" role="status">ゆとシートの未保存編集・出力後の更新は確認できません。取り込み後に確認・保存してください。</p>
-          <button id="downloadCharacterJsonBtn" type="button" class="primary" disabled>選択した変更でJSONを保存</button>
+          <button id="downloadCharacterJsonBtn" type="button" class="primary" disabled>変更後のJSONをダウンロード</button>
         </div>
       </div>
     </div>
@@ -3502,9 +3583,9 @@
             <button id="toggleCharacterUrlBtn" type="button" class="small" aria-controls="characterUrlEntry" aria-expanded="false">別のシートを読み込む</button>
           </div>
           <div id="characterUrlEntry" class="characterUrlEntry">
-            <label for="characterUrl">ゆとシートの閲覧URL</label>
+            <label for="characterUrl">ゆとシートの閲覧URL<small class="firstLoadNote">（元のシートは変わりません）</small></label>
             <div class="sourceLoadRow">
-              <input id="characterUrl" type="url" placeholder="ゆとシートの閲覧URLを貼り付け" aria-describedby="characterLoadStatus" />
+              <input id="characterUrl" type="url" placeholder="キャラクター閲覧URLを貼り付け" aria-describedby="characterLoadStatus" />
               <button id="loadCharacterUrlBtn" type="button" class="primary">キャラクターシートを読み込む</button>
             </div>
           </div>
@@ -3707,7 +3788,7 @@
     </div>
 
     <details class="section" id="equipmentSection" open>
-      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">武器・防具</span></span><label class="sectionCheck"><input id="equipmentMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />収支にメモ</label></summary>
+      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">武器・防具</span></span><label class="sectionCheck"><input id="equipmentMemoOutput" type="checkbox" class="checkBig" aria-label="武器・防具のメモも収支履歴へ" />メモも収支履歴へ</label></summary>
       <div class="sectionBody">
         <table class="gridTable itemEntryTable inlineRowActions" id="equipmentTable">
           <thead><tr><th class="itemLeadColumn">種別</th><th class="itemNameColumn" colspan="2" data-column="name">アイテム名</th><th class="itemDedicationColumn" data-column="dedication">専用</th><th class="itemPriceColumn" data-column="price">価格</th><th class="itemCountColumn" data-column="count">数量</th><th scope="col"><div class="entryTailHeading"><span title="JSONの装備欄の備考へ反映します">備考・効果</span><span>操作</span></div></th></tr></thead>
@@ -3718,7 +3799,7 @@
     </details>
 
     <details class="section" open>
-      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">装飾品</span></span><label class="sectionCheck"><input id="accessoryMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />収支にメモ</label></summary>
+      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">装飾品</span></span><label class="sectionCheck"><input id="accessoryMemoOutput" type="checkbox" class="checkBig" aria-label="装飾品のメモも収支履歴へ" />メモも収支履歴へ</label></summary>
       <div class="sectionBody">
         <p id="accessoryPartStatus" class="hint" role="status" hidden></p>
         <table class="gridTable itemEntryTable inlineRowActions" id="accessoryTable">
@@ -3730,7 +3811,7 @@
     </details>
 
     <details class="section" open>
-      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">消耗品</span></span><label class="sectionCheck"><input id="consumableMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />収支にメモ</label></summary>
+      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">消耗品</span></span><label class="sectionCheck"><input id="consumableMemoOutput" type="checkbox" class="checkBig" aria-label="消耗品のメモも収支履歴へ" />メモも収支履歴へ</label></summary>
       <div class="sectionBody">
         <p class="hint" id="consumableCostHint"></p>
         <table class="gridTable itemEntryTable purchaseItemTable" id="consumableTable">
@@ -3743,7 +3824,7 @@
     </details>
 
     <details class="section" id="materialCardSection" open>
-      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">マテリアルカード</span></span><label class="sectionCheck" id="cardMemoTools"><input id="cardMemoOutput" type="checkbox" class="checkBig" aria-label="メモを収支欄に出力" />収支にメモ</label></summary>
+      <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">マテリアルカード</span></span><label class="sectionCheck" id="cardMemoTools"><input id="cardMemoOutput" type="checkbox" class="checkBig" aria-label="マテリアルカードのメモも収支履歴へ" />メモも収支履歴へ</label></summary>
       <div class="sectionBody">
         <p class="hint" id="cardCostHint"></p>
         <table class="gridTable itemEntryTable" id="cardTable">
@@ -3855,14 +3936,13 @@
   </div>
 
   <script>
-    const VERSION = "v1.20.29";
+    const VERSION = "v1.20.31";
     const SETTINGS_EXPORT_KIND = "sw25-cashbook-editor-settings";
     const SETTINGS_EXPORT_FORMAT_VERSION = 19;
     const ACCESSORY_OVERVIEW_STORAGE_KEY = "sw25_accessory_overview";
     const DURING_DISPLAY_KEY = "sw25_during_display";
     // Keep the original 'hint' key for the action-declaration category (older settings/backups).
-    const INLINE_HELP_KEYS = ["help", "shoppingHints", "equipmentHints", "afterHints"];
-    const DEFAULT_DURING_DISPLAY = { hint: true, effects: true, history: true, presets: true,
+    const DEFAULT_DURING_DISPLAY = { hint: true, effects: true, history: true, presets: true, manual: true,
       help: true, shoppingHints: true, equipmentHints: true, afterHints: true };
     const DEFAULT_SESSION_COUNTER = Object.freeze({ enabled: true, label: "1ゾロ" });
     const ACCESSORY_CODES = { "頭": "Head", "顔": "Face", "耳": "Ear", "首": "Neck", "背": "Back", "右": "HandR", "左": "HandL", "腰": "Waist", "足": "Leg", "他": "Other" };
@@ -5075,13 +5155,27 @@
       const widths = [64, 190, 92, 108, ...(major === "装飾品" ? [120] : []), ...stats.map(key => key === "usage" ? 74 : key === "recoveryTarget" ? 76 : key === "recoveryPower" ? 70 : 62), 142];
       return '<table class="catalogTable" style="width:' + widths.reduce((sum, width) => sum + width, 0) + 'px"><colgroup>' + widths.map(width => '<col style="width:' + width + 'px">').join("") + '</colgroup>';
     }
+    function catalogActionLabel() {
+      return el("catalogMode").value === "owned" ? "支出なし" : "購入";
+    }
+    function updateCatalogModeLabel() {
+      const label = catalogActionLabel();
+      const caption = label === "購入" ? "購入として追加" : "支出なしで追加";
+      const summary = el("catalogOptions").querySelector("summary");
+      summary.textContent = label === "購入" ? "購入扱い" : label;
+      summary.title = "追加方法：" + caption;
+      el("catalogAddBtn").textContent = caption;
+      if (!catalogSession?.rowTarget) {
+        el("catalogResults").querySelectorAll("[data-catalog-select]").forEach(button => { button.textContent = label; });
+      }
+    }
     function catalogItemRowHtml(item, i, major, stats) {
       const source = [item.source, item.sourcePage ? "p." + item.sourcePage : ""].filter(Boolean).join(" ") || "未登録";
       const grade = String(item.materialGrade ?? "").trim();
       const row = catalogSession?.rows[i], material = Boolean(grade && itemTagValues(item.craftTargets).length);
       const forRow = Boolean(catalogSession?.rowTarget);
       const quantity = !forRow && (material || catalogSession?.otherSection) ? '<input class="catalogMaterialQuantity" type="number" min="1" step="1" value="' + esc(catalogSession?.materialQuantities?.get(row?.index) ?? "1") + '" data-material-quantity="' + i + '" aria-label="' + esc(item.name) + 'の数量">' : '';
-      return '<tr><td>' + quantity + '<button type="button" class="small" data-catalog-select="' + i + '">' + (forRow ? "選ぶ" : "追加") + '</button></td><td class="catalogNameCell"><span class="catalogItemName">' + esc(formatItemSymbolName(item.name, item)) + '</span>' + (grade && !item.name.includes(grade) ? '<span class="catalogMaterialGrade">' + esc(grade) + '</span>' : '') + itemAttributeSummaryHtml(item, true, getPriceCategoryInfo(item.category).label) + itemComparisonSummaryHtml(item, major) + (forRow ? "" : catalogPurchasePickerHtml(item, i)) + '</td><td>' + esc(itemPriceText(item)) + '</td><td>' + esc(getPriceCategoryInfo(item.category).label) + '</td>' + (major === "装飾品" ? '<td>' + esc(accessorySlotsText(item)) + '</td>' : '') + stats.map(key => '<td>' + esc(String(item[key] ?? "").trim() || "未登録") + '</td>').join("") + '<td>' + esc(source) + '</td></tr>';
+      return '<tr><td>' + quantity + '<button type="button" class="small" data-catalog-select="' + i + '">' + (forRow ? "選ぶ" : catalogActionLabel()) + '</button></td><td class="catalogNameCell"><span class="catalogItemName">' + esc(formatItemSymbolName(item.name, item)) + '</span>' + (grade && !item.name.includes(grade) ? '<span class="catalogMaterialGrade">' + esc(grade) + '</span>' : '') + itemAttributeSummaryHtml(item, true, getPriceCategoryInfo(item.category).label) + itemComparisonSummaryHtml(item, major) + (forRow ? "" : catalogPurchasePickerHtml(item, i)) + '</td><td>' + esc(itemPriceText(item)) + '</td><td>' + esc(getPriceCategoryInfo(item.category).label) + '</td>' + (major === "装飾品" ? '<td>' + esc(accessorySlotsText(item)) + '</td>' : '') + stats.map(key => '<td>' + esc(String(item[key] ?? "").trim() || "未登録") + '</td>').join("") + '<td>' + esc(source) + '</td></tr>';
     }
     function itemPriceKind(item) {
       const raw = String(item?.priceKind || "").trim().toLowerCase();
@@ -5479,7 +5573,7 @@
       el("catalogPart").innerHTML = ACCESSORY_PARTS.map(part => '<option>' + part + '</option>').join(""); el("catalogPart").value = "他";
       el("catalogMode").value = "purchase"; el("catalogOptions").open = false; el("catalogQuantity").value = "1"; el("catalogStatus").textContent = "";
       if (context === "consumable") el("catalogStatus").textContent = MATERIAL_CARD_CONSUMABLE_HINT;
-      renderCatalog(); openManagedModal("itemCatalogModal", { focus: false, restoreFocus: false });
+      renderCatalog(); updateCatalogModeLabel(); openManagedModal("itemCatalogModal", { focus: false, restoreFocus: false });
       el("catalogScrollBody").scrollTop = 0;
       el(matchMedia("(pointer: coarse)").matches ? "catalogBackToSearchBtn" : "catalogSearch").focus({ preventScroll: true });
     }
@@ -8144,7 +8238,7 @@
         userProcessItems: current.userProcessItems,
         autoLearnPrices: Boolean(state.autoLearnPrices),
         accessoryOverviewEnabled: state.accessoryOverviewEnabled,
-        duringDisplay: { ...state.duringDisplay },
+        duringDisplay: readStoredSetting(DURING_DISPLAY_KEY, validateDuringDisplay, { ...state.duringDisplay }),
         visibleOptionalGroups: [...state.visibleOptionalGroups],
         sessionCounter: { ...state.sessionCounter },
         themeColor: getSavedThemeColor()
@@ -8247,7 +8341,7 @@
         .filter(([field]) => data[field]?.length === 0 && current[field].length > 0)
         .map(([field, label]) => label + "（現在" + current[field].length + "件）");
     }
-    function normalizeSettingsPayload(payload) {
+    function normalizeSettingsPayload(payload, displayDefaults) {
       if (!payload || typeof payload !== "object") throw new Error("JSONの形式を確認してください。");
       if (payload.kind !== SETTINGS_EXPORT_KIND) throw new Error("このツールの設定JSONではありません。");
       if (toNumber(payload.formatVersion, 0) > SETTINGS_EXPORT_FORMAT_VERSION) {
@@ -8276,7 +8370,7 @@
         legacyRequirementData,
         autoLearnPrices: typeof data.autoLearnPrices === "boolean" ? data.autoLearnPrices : null,
         accessoryOverviewEnabled: data.accessoryOverviewEnabled ?? null,
-        duringDisplay: Object.hasOwn(data, "duringDisplay") ? validateDuringDisplay(data.duringDisplay, state.duringDisplay) : null,
+        duringDisplay: Object.hasOwn(data, "duringDisplay") ? validateDuringDisplay(data.duringDisplay, displayDefaults) : null,
         visibleOptionalGroups: Object.hasOwn(data, "visibleOptionalGroups") ? validateVisibleOptionalGroups(data.visibleOptionalGroups) : null,
         sessionCounter: Object.hasOwn(data, "sessionCounter") ? validateSessionCounterSettings(data.sessionCounter) : null,
         themeColor: typeof data.themeColor === "string" ? data.themeColor : "",
@@ -8332,7 +8426,10 @@
     function applyImportedSettings(payload, options = {}) {
       if (!flushPendingPriceSaves()) throw new Error("未保存の辞書の編集があります。CSV出力や再保存を行ってから設定を読み込んでください。");
       const expected = options.expected || settingsStorageSnapshot();
-      const data = normalizeSettingsPayload(payload);
+      const storedDisplay = expected.get(DURING_DISPLAY_KEY);
+      const displayDefaults = Object.hasOwn(payload.data || {}, "duringDisplay") && storedDisplay !== null
+        ? validateDuringDisplay(JSON.parse(storedDisplay)) : DEFAULT_DURING_DISPLAY;
+      const data = normalizeSettingsPayload(payload, displayDefaults);
       // 旧形式にCSV本文がある場合も、壊れたCSVで設定を部分更新しない。
       const priceCsvImported = typeof data.csvTexts.priceCsvText === "string" && Boolean(data.csvTexts.priceCsvText);
       const priceCsvItems = priceCsvImported ? parsePriceCsvItems(data.csvTexts.priceCsvText) : null;
@@ -9143,7 +9240,7 @@
         const factor = parsed.scale === "signed" ? Number(proc.adjustment) : parsed.scale === "count" ? toNumber(proc.count, 1) : null;
         if (!choiceShowsFixedModifier(selection?.option, parsed, row))
           summary = '<span class="hint processStatSummary" title="この加工を反映した場合の登録補正">' + esc(processStatEffectsSummary(definition.statEffects, factor)) + '</span>';
-        apply = '<label class="hint processApply"><input type="checkbox" data-action="processStats" ' + attrs + ' aria-label="今回反映" title="今回の出力値に、この加工の補正を適用します。OFFにしても読み込み済みの性能は戻しません。"' + (processStatsEnabled(proc, row) ? ' checked' : '') + '> 今回反映</label>';
+        apply = '<label class="hint processApply"><input type="checkbox" data-action="processStats" ' + attrs + ' aria-label="武器・防具' + (i+1) + '行目・加工' + (p+1) + 'を今回反映" title="今回の出力値に、この加工の補正を適用します。OFFにしても読み込み済みの性能は戻しません。"' + (processStatsEnabled(proc, row) ? ' checked' : '') + '> 今回反映</label>';
       } else if (parsed.mode === "unknown" && !historicalUnknown && !definition?.choiceErrors?.length) {
         summary = '<span class="hint">数値補正：未確認</span>';
       }
@@ -12082,6 +12179,13 @@
       if (!approved && status) status.textContent = "読み込みを取り消しました。";
       return approved;
     }
+    function offerCharacterFile(status) {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "helpLinkButton";
+      button.dataset.helpTopic = "jsonFileFallback";
+      button.textContent = "JSONファイルから読み込む";
+      status.append(" ", button);
+    }
     async function loadCharacterFromUrl({ sourceUrl = "", shoppingSession = null } = {}) {
       if (characterReadBusy) return;
       setCharacterReadBusy(true);
@@ -12093,7 +12197,7 @@
         const data = await fetchCharacterJson(url);
         if (!await approveCharacterLoad(status)) return;
         const equipmentStatCopies = await lookupEquipmentStatCopies(data,url);
-        if (!loadJsonText(JSON.stringify(data), "URL", null, equipmentStatCopies)) return;
+        if (!loadJsonText(JSON.stringify(data), "URL", null, equipmentStatCopies)) { offerCharacterFile(status); return; }
         characterSourceUrl = url;
         el("characterUrl").value = url;
         if (!data.sheetURL && !readTokenStatusMetadata(data).present) {
@@ -12110,8 +12214,10 @@
         }
         status.textContent = shoppingSession && !verifiedSession
           ? "保存済みのシートで今回のセッション履歴を確認できなかったため、購入見出しには引き継いでいません。" : "";
-      } catch (err) { status.textContent = "読み込めませんでした：" + err.message; }
-      finally { setCharacterReadBusy(false); }
+      } catch (err) {
+        status.textContent = "読み込めませんでした：" + err.message;
+        offerCharacterFile(status);
+      } finally { setCharacterReadBusy(false); }
     }
     function characterFieldEqual(a, b) {
       return decodeYutoText(a).replace(/\r\n/g, "\n") === decodeYutoText(b).replace(/\r\n/g, "\n");
@@ -13445,9 +13551,8 @@
       el("downloadCharacterJsonBtn").disabled = !characterExportDraft?.groups || Boolean(characterExportDraft.checking) ||
         (characterExportDraft.failed && !el("characterJsonFallback").checked);
       const count = document.querySelectorAll(".characterChangeSelect:checked").length;
-      el("downloadCharacterJsonBtn").textContent = characterExportDraft?.handoff
-        ? (count ? "セッション後と選択した変更をJSONに保存" : "セッション後の更新をJSONに保存")
-        : count ? `選択した${count}件を反映してJSONを保存` : "変更せずJSONを保存";
+      el("downloadCharacterJsonBtn").textContent = count || characterExportDraft?.handoff
+        ? "変更後のJSONをダウンロード" : "元のJSONをダウンロード";
       const cashbookIndex = characterExportDraft?.groups?.findIndex(group => !group.automatic && Object.hasOwn(group.writes, "cashbook")) ?? -1;
       const notice = el("characterCashbookNotice");
       const messages = [];
@@ -14397,6 +14502,13 @@
     }
 
     // 横移動は表示だけを変更する。表の入力イベント・出力・価格保存には結び付けない。
+    function markItemOverflow(viewport) {
+      viewport.closest("details.section")?.classList.toggle("moreItemColumns",
+        viewport.clientWidth > 0 && viewport.scrollWidth - viewport.clientWidth > viewport.scrollLeft + 1);
+    }
+    const itemTableSizes = window.ResizeObserver && new ResizeObserver(entries => {
+      for (const { target } of entries) markItemOverflow(target.closest(".tableScrollViewport"));
+    });
     function enhanceTableScrollers(root = document) {
       root.querySelectorAll("table.gridTable").forEach(table => {
         if (table.closest(".modalBackdrop, .tableScrollViewport")) return;
@@ -14407,6 +14519,11 @@
         }
         viewport.classList.add("tableScrollViewport");
         viewport.tabIndex = 0; viewport.setAttribute("role", "region"); viewport.setAttribute("aria-label", label + "の表（横スクロール）");
+        if (itemTableSizes && table.matches("#equipmentTable,#accessoryTable,#consumableTable,#cardTable")) {
+          viewport.addEventListener("scroll", () => markItemOverflow(viewport), { passive:true });
+          itemTableSizes.observe(viewport);
+          itemTableSizes.observe(table);
+        }
       });
     }
     const dictionaryGroupViews = new Map();
@@ -14547,11 +14664,11 @@
       const index = /data-i="(\d+)"/.exec(data)?.[1], aria = kind && column && !/\baria-(?:label|labelledby)\s*=/.test(data) ? ` aria-label="${esc(kind + (index === undefined ? "" : Number(index) + 1) + " " + column)}"` : "";
       return `<input type="${type}" value="${esc(value)}" data-action="${action}"${suggest}${aria} ${data}>`;
     }
-    function checkboxHtml(checked, action, data = "") {
+    function checkboxHtml(checked, action, data, context) {
       const stock = /data-key="includeItemList"/.test(data);
       const extra = action === "extraSlot";
       const name = stock ? "所持品欄に出力する" : extra ? "追加枠を使う" : "";
-      const input = `<input type="checkbox" class="checkBig" ${checked ? "checked" : ""} data-action="${action}" ${name ? 'aria-label="' + name + '" ' : ""}${data}>`;
+      const input = `<input type="checkbox" class="checkBig" ${checked ? "checked" : ""} data-action="${action}" ${name ? 'aria-label="' + esc(context) + '：' + name + '" ' : ""}${data}>`;
       return stock || extra ? '<label class="' + (stock ? 'stockIncludeToggle' : 'extraSlotToggle') + '" title="' + name + '">' + input + '</label>' : input;
     }
 
@@ -14996,7 +15113,7 @@
       if (!row.importedFromLedger) return "";
       return '<label class="hint purchaseCostControl" title="既存履歴は残したまま、この行の費用を追加します。過去の購入額の訂正には使いません">' +
         '<input type="checkbox" data-action="purchaseCost" data-kind="' + kind + '" data-i="' + i + '" data-p="' + p + '" ' +
-        (!row.historyCovered && !row.excludeCost ? "checked" : "") + ' aria-label="' + (kind === "process" ? "加工費を追加" : "購入費を追加") + '"><span class="costShortText" aria-hidden="true">追加</span><span>' + (kind === "process" ? "加工費を追加" : "購入費を追加") + '</span></label>';
+        (!row.historyCovered && !row.excludeCost ? "checked" : "") + ' aria-label="' + (i+1) + '行目・' + (kind === "process" ? "加工" + (p+1) + "の加工費を追加" : "購入費を追加") + '"><span class="costShortText" aria-hidden="true">追加</span><span>' + (kind === "process" ? "加工費を追加" : "購入費を追加") + '</span></label>';
     }
     function priceEditorHtml(row, action, attrs, kind, i, p = "") {
       const unresolved = kind === "process" && isProcessPriceUnresolved(row, state.equipment[i]);
@@ -15226,7 +15343,7 @@
           (undoable === row ? `<button class="small" type="button" data-action="undoAccessoryCancel" data-i="${i}" title="この行の取消を元に戻します">戻す</button>` : "");
         tr.innerHTML =
           td("部位", partCell) +
-          td("追加枠", `<div class="center">${checkboxHtml(row.hasExtraSlot, "extraSlot", `data-i="${i}" title="辞書の『増やす枠』を適用します。未登録の枠は個別に制限を確認してください。"`)}</div>`) +
+          td("追加枠", `<div class="center">${checkboxHtml(row.hasExtraSlot, "extraSlot", `data-i="${i}" title="辞書の『増やす枠』を適用します。未登録の枠は個別に制限を確認してください。"`, `装飾品${i + 1}行目`)}</div>`) +
           td("アイテム名", nameAndMove + accessoryPurchaseControlHtml(row, i) + occupancyControl + (warnings.length ? '<p class="hint needsReview accessoryWarning" role="status">' + esc(warnings.join(" ")) + '</p>' : ""), "", 2) +
           td("専用", '<span data-inline-dedication="a" data-i="' + i + '">' + inlineDedicationControlHtml(row,"a",i) + '</span>', "dedicationCell") +
           td("価格", priceEditorHtml(row, "accessoryField", `data-i="${i}" data-key="price"`, "accessory", i)) +
@@ -15645,7 +15762,7 @@
       tbody.innerHTML = "";
       const hasStockOnly = state.consumables.some(row => row.stockOnly);
       el("consumableCountHeader").textContent = state.ledgerMode || hasStockOnly ? "現在数" : "数量";
-      el("addConsumableBtn").textContent = "行を追加";
+      el("addConsumableBtn").textContent = state.ledgerMode || hasStockOnly ? "所持数の行を追加" : "購入行を追加";
       el("addConsumableBtn").title = state.ledgerMode || hasStockOnly ? "現在数を入力する行を追加します。支出には計上しません。" : "購入する消耗品の行を追加します。";
       el("consumableCostHint").textContent = state.ledgerMode || hasStockOnly
         ? "現在数の訂正は支出なし。購入は「買い足す」から。"
@@ -15657,7 +15774,7 @@
         const tr = document.createElement("tr");
         tr.className = costRowClass(row);
         tr.innerHTML =
-          td("所持品出力", `<div class="center">${checkboxHtml(row.includeItemList, "consumableField", `data-i="${i}" data-key="includeItemList"`)}</div>`) +
+          td("所持品出力", `<div class="center">${checkboxHtml(row.includeItemList, "consumableField", `data-i="${i}" data-key="includeItemList"`, `消耗品${i + 1}行目`)}</div>`) +
           td("アイテム名", rowNameInputHtml(row, "consumableField", `data-i="${i}" data-key="name"`, "consumable", i), "", 3) +
           td("価格", (row.stockOnly ? '<span class="priceState" title="現在の所持数だけを管理し、支出には加えません">所持数のみ</span>' : inputHtml(inlineItemPriceValue(row, "consumable"), "consumableField", `data-i="${i}" data-key="price"`, "number")) + accountingStatusHtml(row, "consumable", i)) +
           td(row.stockOnly ? "現在数" : "数量", inputHtml(row.count, "consumableField", `data-i="${i}" data-key="count" min="${row.stockOnly ? 0 : 1}" step="1" title="${row.stockOnly ? "現在数の訂正・支出なし" : "この行の購入数量"}"`, "number")) +
@@ -15674,8 +15791,9 @@
       el("cardTable").classList.toggle("cardStockMode", stockMode);
       el("cardMemoTools").hidden = stockMode;
       el("cardCountHeader").textContent = stockMode ? "現在数" : "数量";
-      el("addCardBtn").textContent = "行を追加";
-      el("addCardBtn").title = stockMode ? "現在数を入力するカードの行を追加します。支出には計上しません。" : "購入するカードの行を追加します。";
+      const addStock = state.ledgerMode || state.cards.some(isStockOnlyRow);
+      el("addCardBtn").textContent = addStock ? "所持数の行を追加" : "購入行を追加";
+      el("addCardBtn").title = addStock ? "現在数を入力するカードの行を追加します。支出には計上しません。" : "購入するカードの行を追加します。";
       el("addCardPurchaseBtn").hidden = !stockMode;
       el("cardCostHint").textContent = stockMode ? "現在数の訂正は支出なし。購入は「買い足す」から。" : state.cards.some(row => row.stockOnly)
         ? "購入履歴と現在数は別管理。「カード欄の現在数」の行は支出に含みません。"
@@ -15684,7 +15802,7 @@
         const tr = document.createElement("tr");
         tr.className = costRowClass(row);
         tr.innerHTML =
-          td("所持品出力", `<div class="center">${checkboxHtml(row.includeItemList, "cardField", `data-i="${i}" data-key="includeItemList"`)}</div>`) +
+          td("所持品出力", `<div class="center">${checkboxHtml(row.includeItemList, "cardField", `data-i="${i}" data-key="includeItemList"`, `カード${i + 1}行目`)}</div>`) +
           td("色", selectHtml(CARD_COLORS.map(v => v[0]), row.color, "cardField", `data-i="${i}" data-key="color"`)) +
           td("ランク", selectHtml(CARD_RANKS, row.rank, "cardRank", `data-i="${i}"`), "", 2) +
           td("価格", stockMode ? '<span class="priceState" title="所持数のみ。購入は「買い足す」から">—</span>' : (row.stockOnly ? '<span class="priceState">所持数のみ</span>' : inputHtml(inlineItemPriceValue(row, "card"), "cardField", `data-i="${i}" data-key="price"`, "number")) + accountingStatusHtml(row, "card", i), "cardPriceCell") +
@@ -15698,7 +15816,7 @@
       el("cardPurchaseCount").textContent = groups.reduce((sum, group) => sum + group.items.length, 0) + "件";
       el("cardPurchaseRows").innerHTML = groups.map(({ section, s, items }) =>
         `<div class="cardHistoryGroup"><div class="toolbar"><strong>${esc(otherSectionDisplayTitle(section))}</strong>
-          <label><input type="checkbox" class="checkBig" data-action="otherMemoOutput" data-s="${s}" ${section.memoOutput ? "checked" : ""}> メモ出力</label>
+          <label><input type="checkbox" class="checkBig" data-action="otherMemoOutput" data-s="${s}" ${section.memoOutput ? "checked" : ""} aria-label="${esc(otherSectionDisplayTitle(section))}のメモも収支履歴へ"> メモ出力</label>
           <button type="button" class="small" data-action="editSectionTitle" data-s="${s}">名称変更</button></div>
           ${sectionTitleEditorHtml(section, s)}
           <div class="ledgerScroll">${ledgerTableHtml(items, s)}</div></div>`).join("");
@@ -15791,7 +15909,7 @@
         ? (isNewOtherPurchase(item) ? '<div class="dictionaryName">' + inputHtml(item.name, "otherField", data + ' data-key="name"') +
           rowDictionaryTriggerHtml(item, "other", i, s) + '</div>' : plainName)
         : rowNameInputHtml(item, "otherField", data + ' data-key="name"', "other", i, s);
-      const include = checkboxHtml(item.includeItemList, "otherField", data + ' data-key="includeItemList"' + (account || Number(item.sign) === 1 ? ' disabled' : ''));
+      const include = checkboxHtml(item.includeItemList, "otherField", data + ' data-key="includeItemList"' + (account || Number(item.sign) === 1 ? ' disabled' : ''), `その他${s+1}・${i+1}行目`);
       return '<tr class="' + (item.excludeCost ? 'costExcluded' : '') + (account ? ' transferRow' : Number(item.sign) === 1 ? ' incomeRow' : '') + '">' +
         (compact ? "" : td("収支", direction)) +
         td("所持品出力", compact ? '<div class="center">' + include + '</div>' : include) +
@@ -15824,7 +15942,7 @@
         details.addEventListener("toggle", () => { section.open = details.open; });
         const showDirections = otherDirectionSections.has(section);
         details.innerHTML = `
-          <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">${section.ledger && !isGeneralOtherSection(section) ? "収支履歴：" : ""}${esc(otherSectionDisplayTitle(section))}</span><span class="historyStatus" data-history-status="${s}"></span></span><label class="sectionCheck"><input type="checkbox" class="checkBig" ${section.memoOutput ? "checked" : ""} data-action="otherMemoOutput" data-s="${s}" aria-label="メモを収支欄に出力" />収支にメモ</label></summary>
+          <summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">${section.ledger && !isGeneralOtherSection(section) ? "収支履歴：" : ""}${esc(otherSectionDisplayTitle(section))}</span><span class="historyStatus" data-history-status="${s}"></span></span><label class="sectionCheck" title="メモも収支履歴へ"><input type="checkbox" class="checkBig" ${section.memoOutput ? "checked" : ""} data-action="otherMemoOutput" data-s="${s}" aria-label="${esc(otherSectionDisplayTitle(section))}のメモも収支履歴へ" />メモ→収支</label></summary>
           <div class="sectionBody">
             <div class="toolbar memoOutputToolbar otherPurchaseTools">
               <label><input type="checkbox" class="checkBig" ${showDirections ? "checked" : ""} data-action="otherShowDirections" data-s="${s}" /> 取引種別を編集</label>
@@ -16018,13 +16136,19 @@
       const comparison = currentMoneyComparison(summary);
       const target = el("diffCheckSummary");
       const content = el("diffCheckContent");
-      const diffText = summary.diff === null ? "差額は未計算です" : `差額：${moneyFormat(summary.diff)}（ツール計算 − ゆとシート残り）`;
-      if (comparison.kind === "matched" && summary.rows.some(row => row.excluded)) {
+      const diffText = summary.diff === null ? "差額は未計算です" : `差額：${moneyFormat(summary.diff)}（ツール計算 ${moneyFormat(summary.remaining)} − ゆとシート残り ${moneyFormat(state.sheetRemaining)}）`;
+      const excludedOnly = comparison.kind === "matched" && summary.rows.some(row => row.excluded);
+      if (excludedOnly) {
         target.textContent = `${diffText}。現在除外している行を確認し、必要に応じて除外を解除できます。`;
       } else if (comparison.kind === "edited") {
         target.textContent = `${diffText}。読み込み時は残金が一致していました。現在の差額は今回の編集による残金の増減です。`;
-      } else target.textContent = `${diffText}。候補は自動推定です。迷う場合は除外せず、元の収支履歴と各編集欄を見比べてください。`;
-      const candidates = findDiscrepancyCandidates(summary).filter(candidate => comparison.kind === "matched" && summary.rows.some(row => row.excluded) ? candidate.type === "excluded" : comparison.kind !== "edited" || candidate.type !== "sameAmount");
+      } else {
+        const note = comparison.kind === "legacy" ? "旧形式の途中保存のため、読み込み時と今回の編集による差額は区別できません。" :
+          "未対応の書式・価格・加工・個数、または重複計上の可能性があります（入力ミスとは限りません）。";
+        target.textContent = `${diffText}。${note}候補は自動推定です。迷う場合は除外せず、元の収支履歴と各編集欄を見比べてください。`;
+      }
+      const candidates = findDiscrepancyCandidates(summary).filter(candidate =>
+        excludedOnly ? candidate.type === "excluded" : comparison.kind !== "edited" || candidate.type !== "sameAmount");
       if (!candidates.length) {
         content.innerHTML = comparison.kind === "edited"
           ? '<p class="hint">ゆとシート上の残金は読み込み時点の値です。今回の追加購入を、差額と同額という理由だけで除外する必要はありません。</p>'
@@ -16078,18 +16202,18 @@
       const warn = el("calcWarning");
       if (warn) {
         let html = "";
-        if (comparison.kind === "legacy") {
-          html = `${esc(`残金の比較：ゆとシート上の読み込み時の残りは${moneyFormat(state.sheetRemaining)}、現在の計算は${moneyFormat(remaining)}、差額は${moneyFormat(summary.diff)}です。旧形式の途中保存のため、今回の編集による増減と読み込み時からの不一致は区別できません。`)} <button type="button" class="small inlineAction" data-action="openDiffCheck">原因候補を確認</button>`;
-        } else if (comparison.kind === "warning") {
-          const diff = summary.diff;
-          const context = comparison.baseline
-            ? ` 読み込み時の差額：${moneyFormat(comparison.baseline.diff)}/今回の編集による残金の増減：${moneyFormat(comparison.change)}。` : "";
-          const unchanged = comparison.baseline && comparison.change === 0 && diff === comparison.baseline.diff;
-          const differences = unchanged ? `差額：${moneyFormat(diff)}（読み込み時から変化なし）。` : `現在の差額：${moneyFormat(diff)}。${context}`;
-          html = `${esc(`確認：ゆとシート上の残り（${moneyFormat(state.sheetRemaining)}）と、現在のツール計算（${moneyFormat(remaining)}）に差があります。ツールが未対応の書式・価格・加工・個数、または重複計上の可能性があります（入力ミスとは限りません）。${differences}`)} <button type="button" class="small inlineAction" data-action="openDiffCheck">原因候補を確認</button>`;
-        }
         const excludedCount = summary.rows.filter(row => row.excluded).length;
-        if (excludedCount && !html) {
+        if (comparison.kind === "warning" || comparison.kind === "legacy") {
+          const signed = value => (Math.round(value) > 0 ? "+" : "") + moneyFormat(value);
+          const excluded = excludedCount ? `｜除外中 ${excludedCount}件` : "";
+          const current = `現在の差額 ${signed(summary.diff)}${excluded}`;
+          let context = "";
+          if (comparison.kind === "legacy") context = "旧形式の途中保存のため、読み込み時の差額と今回の増減は区別できません。";
+          else if (comparison.baseline) context = comparison.change === 0
+            ? "読み込み時から変化なし"
+            : `読み込み時の差額 ${signed(comparison.baseline.diff)}／今回の増減 ${signed(comparison.change)}`;
+          html = `<div class="moneyGap"><span>${esc(current)}</span><button type="button" class="small inlineAction" data-action="openDiffCheck">原因候補を確認</button>${context ? `<span>${esc(context)}</span>` : ""}</div>`;
+        } else if (excludedCount) {
           html = '<div>収支の計算・出力から除外中：' + excludedCount + '件。 <button type="button" class="small inlineAction" data-action="openDiffCheck">除外中の行を確認・解除</button></div>';
         }
         const unresolved = state.equipment.reduce((count, row) => count + row.processes.filter(proc => !proc.excludeCost && isProcessPriceUnresolved(proc, row)).length, 0);
@@ -16109,8 +16233,10 @@
       if (!box || !original) return;
       const rect = original.getBoundingClientRect();
       const visible = rect.top >= 0 && rect.bottom <= window.innerHeight && rect.left >= 0 && rect.right <= window.innerWidth;
-      const header = el("mainTopbar")?.getBoundingClientRect();
-      const headerVisible = header && header.bottom > 0 && header.top < window.innerHeight;
+      const headerVisible = [el("mainTopbar"), el("sessionWorkspaceHeader")].some(node => {
+        const header = node?.getBoundingClientRect();
+        return header && header.bottom > 0 && header.top < window.innerHeight;
+      });
       const menu = el("headerMenu")?.open ? el("headerMenuPanel")?.getBoundingClientRect() : null;
       const menuVisible = menu && menu.width > 0 && menu.height > 0 && menu.bottom > 0 && menu.top < window.innerHeight;
       const notice = el("updateNotice"), noticeRect = notice && !notice.hidden ? notice.getBoundingClientRect() : null;
@@ -18199,7 +18325,7 @@
     el("catalogBrowseSkillsBtn").addEventListener("click", () => focusCatalogBrowse("skills"));
     el("catalogBrowseSchoolsBtn").addEventListener("click", () => focusCatalogBrowse("schools"));
     el("catalogBrowseCraftBtn").addEventListener("click", () => focusCatalogBrowse("craft"));
-    el("catalogReviewMode").addEventListener("change", () => { el("catalogMode").value = el("catalogReviewMode").value; updateCatalogAddButton(); });
+    el("catalogReviewMode").addEventListener("change", () => { el("catalogMode").value = el("catalogReviewMode").value; updateCatalogModeLabel(); updateCatalogAddButton(); });
     el("catalogPrice").addEventListener("input", () => { if (catalogSession) catalogSession.priceEdited = true; });
     ["catalogMajor", "catalogMinor", "catalogSort", "catalogEquipSlot", "catalogRank", "catalogGroupPoints", "catalogGroupPurpose","catalogSchools","catalogAcquisition"].forEach(id => el(id).addEventListener("change", () => renderCatalog()));
     ["catalogItemTypes", "catalogRelatedSkills", "catalogCraftTarget"].forEach(id => el(id).addEventListener("change", () => {
@@ -18230,6 +18356,7 @@
       el("catalogResults").querySelector("[data-catalog-select], .catalogSeries > summary, .catalogMundane > summary")?.focus({ preventScroll: true });
       scrollCatalogBodyTo(el("catalogCount"));
     }));
+    el("catalogMode").addEventListener("change", updateCatalogModeLabel);
     ["catalogMode", "catalogDestination", "catalogPart"].forEach(id => el(id).addEventListener("change", updateCatalogAddButton));
     el("catalogAddBtn").addEventListener("click", addCatalogItem);
     el("closePriceDetailsBtn").addEventListener("click", closePriceDetails);
@@ -18417,7 +18544,7 @@
         characterJsonModal: closeCharacterJson, itemCatalogModal: closeCatalog, themeModal: closeTheme, restockModal: closeRestock, stockTargetModal: closeStockTargets,
         itemSymbolsModal: closeItemSymbols, priceDetailsModal: closePriceDetails, accessoryFrameModal: closeAccessoryFrame, diffCheckModal: closeDiffCheck, cashbookOrganizeModal: closeCashbookOrganize,
         priceDictionaryImportModal: closePriceDictionaryImport, userProcessEditorModal: closeUserProcessEditor,
-        dataManagementModal: closeDataManagement }[modal.id];
+        dataManagementModal: closeDataManagement, sessionWorkspaceNameModal: () => closeManagedModal(modal) }[modal.id];
       if (!close) return false; close(); return true;
     }
     let confirmResolver = null;
@@ -18605,18 +18732,15 @@
     });
 
     const DEFAULT_THEME_COLOR = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2f6feb";
-    const THEME_STYLE_KEYS = ["--accent", "--section-open", "--section-bg", "--section-border", "--management-bg", "--management-open",
+    const THEME_STYLE_KEYS = ["--accent", "--accent-control", "--accent-on-control", "--accent-ink", "--section-open", "--section-bg", "--section-border", "--management-bg", "--management-open",
       "--action-ink", "--action-frame", "--action-outline", "--action-rule", "--action-fill", "--action-soft"];
     let themeReturnFocus = null;
     function validateDuringDisplay(value, defaults = DEFAULT_DURING_DISPLAY) {
-      const result = { ...DEFAULT_DURING_DISPLAY };
+      // A backup updates only keys it explicitly provides, even in replacement mode.
+      const result = { ...DEFAULT_DURING_DISPLAY, ...defaults };
       if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("表示設定を確認してください。");
-      for (const key of Object.keys(result)) {
-        if (!Object.hasOwn(value, key)) {
-          // Importing an earlier backup changes its existing settings, not settings it never exported.
-          if (INLINE_HELP_KEYS.includes(key)) result[key] = defaults[key];
-          continue;
-        }
+      for (const key of Object.keys(DEFAULT_DURING_DISPLAY)) {
+        if (!Object.hasOwn(value, key)) continue;
         if (typeof value[key] !== "boolean") throw new Error("表示設定を確認してください。");
         result[key] = value[key];
       }
@@ -18632,20 +18756,34 @@
       root.classList.toggle("hide-equipment-help", !display.help || !display.equipmentHints);
       root.classList.toggle("hide-after-help", !display.help || !display.afterHints);
       composer?.classList.toggle("hide-hint", !display.help || !display.hint);
-      for (const key of ["history", "presets", "effects"]) composer?.classList.toggle("hide-" + key, !display[key]);
+      for (const key of ["history", "presets", "effects", "manual"]) composer?.classList.toggle("hide-" + key, !display[key]);
       if (!display.effects) duringData.composer?.disableEffectPreview();
     }
-    el("themeModal").addEventListener("change", event => {
+    window.addEventListener("storage", event => {
+      if (event.storageArea !== localStorage || (event.key !== DURING_DISPLAY_KEY && event.key !== null)) return;
+      state.duringDisplay = readStoredSetting(DURING_DISPLAY_KEY, validateDuringDisplay, { ...DEFAULT_DURING_DISPLAY });
+      renderDuringDisplay();
+    });
+    el("themeModal").addEventListener("change", async event => {
       const input = event.target, key = input.dataset.display;
       if (!Object.hasOwn(DEFAULT_DURING_DISPLAY, key)) return;
       const options = input.closest("#inlineHelpOptions, #duringDisplayOptions");
       const status = options.querySelector('[role="status"]');
-      const next = { ...state.duringDisplay, [key]: input.checked };
-      try {
+      const checked = input.checked;
+      const save = () => {
+        const raw = localStorage.getItem(DURING_DISPLAY_KEY);
+        const current = raw === null ? DEFAULT_DURING_DISPLAY : validateDuringDisplay(JSON.parse(raw));
+        const next = { ...current, [key]: checked };
         localStorage.setItem(DURING_DISPLAY_KEY, JSON.stringify(next));
         state.duringDisplay = next;
+      };
+      try {
+        // Use the same lock as importing settings, so both operations preserve other keys.
+        if (navigator.locks?.request) await navigator.locks.request("sw25-settings-import", save);
+        else save();
         status.hidden = true;
       } catch {
+        state.duringDisplay = readStoredSetting(DURING_DISPLAY_KEY, validateDuringDisplay, state.duringDisplay);
         status.textContent = "表示設定を保存できませんでした。";
         status.hidden = false;
       }
@@ -18673,8 +18811,11 @@
     try { el("showPurchaseShortcuts").checked = localStorage.getItem(purchaseShortcutsKey) !== "false"; } catch {}
     el("showPurchaseShortcuts").addEventListener("change", () => {
       refreshPurchaseShortcuts();
-      try { localStorage.setItem(purchaseShortcutsKey, String(el("showPurchaseShortcuts").checked)); }
-      catch { el("themeStatus").textContent = "表示設定を保存できないため、今回はこの画面だけに反映します。"; }
+      const status = el("purchaseShortcutStatus");
+      try {
+        localStorage.setItem(purchaseShortcutsKey, String(el("showPurchaseShortcuts").checked));
+        status.textContent = "";
+      } catch { status.textContent = "表示設定を保存できないため、今回はこの画面だけに反映します。"; }
     });
     el("accessoryOverviewEnabled").addEventListener("change", event => {
       const input = event.target, status = el("accessoryOverviewStatus");
@@ -18721,10 +18862,36 @@
         b: parseInt(raw.slice(4, 6), 16)
       };
     }
-    function mixColor(color, whiteRatio) {
-      const { r, g, b } = hexToRgb(color);
-      const mix = (v) => Math.round(v * (1 - whiteRatio) + 255 * whiteRatio);
-      return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+    function themeTint(rgb, whiteRatio) {
+      return rgb.map(channel => Math.round(channel * (1 - whiteRatio) + 255 * whiteRatio));
+    }
+    function themeCssRgb(rgb) {
+      return `rgb(${rgb.join(", ")})`;
+    }
+    function themeLuminance(rgb) {
+      return rgb.reduce((sum, channel, i) => {
+        const c = channel / 255;
+        const linear = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return sum + linear * [0.2126, 0.7152, 0.0722][i];
+      }, 0);
+    }
+    function themeControlInk(rgb) {
+      const luminance = themeLuminance(rgb);
+      if (1.05 / (luminance + 0.05) >= 4.5) return "#fff";
+      const dark = [22, 37, 54];
+      return (luminance + 0.05) / (themeLuminance(dark) + 0.05) >= 4.5 ? themeCssRgb(dark) : "#000";
+    }
+    function accessibleThemeShade(rgb, background) {
+      const maxLuminance = (themeLuminance(background) + 0.05) / 4.55 - 0.05;
+      if (themeLuminance(rgb) <= maxLuminance) return themeCssRgb(rgb);
+      // Darkening along the original RGB ray preserves hue even for very pale selections.
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 10; i++) {
+        const mid = (lo + hi) / 2;
+        if (themeLuminance(rgb.map(v => Math.floor(v * mid))) <= maxLuminance) lo = mid;
+        else hi = mid;
+      }
+      return themeCssRgb(rgb.map(v => Math.floor(v * lo)));
     }
     // Retain the selected hue without letting pale or very dark themes obscure timing or grouping.
     function applyActionPalette(color) {
@@ -18746,15 +18913,19 @@
       }
       if (isDefault) { THEME_STYLE_KEYS.forEach(key => document.documentElement.style.removeProperty(key)); return; }
       applyActionPalette(color);
-      const openColor = mixColor(color, 0.58);
-      const bgColor = mixColor(color, 0.88);
-      const borderColor = mixColor(color, 0.28);
-      document.documentElement.style.setProperty("--accent", color);
-      document.documentElement.style.setProperty("--section-open", openColor);
-      document.documentElement.style.setProperty("--section-bg", bgColor);
-      document.documentElement.style.setProperty("--section-border", borderColor);
-      document.documentElement.style.setProperty("--management-bg", mixColor(color, 0.88));
-      document.documentElement.style.setProperty("--management-open", mixColor(color, 0.58));
+      const { r, g, b } = hexToRgb(color), rgb = [r, g, b];
+      const style = document.documentElement.style;
+      const openRgb = themeTint(rgb, 0.58), bgColor = themeCssRgb(themeTint(rgb, 0.88));
+      const openColor = themeCssRgb(openRgb);
+      style.setProperty("--accent", color);
+      style.setProperty("--accent-control", accessibleThemeShade(rgb, [255, 255, 255]));
+      style.setProperty("--accent-on-control", themeControlInk(rgb));
+      style.setProperty("--accent-ink", accessibleThemeShade(rgb, openRgb));
+      style.setProperty("--section-open", openColor);
+      style.setProperty("--section-bg", bgColor);
+      style.setProperty("--section-border", themeCssRgb(themeTint(rgb, 0.28)));
+      style.setProperty("--management-bg", bgColor);
+      style.setProperty("--management-open", openColor);
     }
     let toastTimer = null;
     function showToast(message) {
@@ -18855,9 +19026,10 @@
         try { copied = document.execCommand("copy") === true; } catch { /* 成功を確認できない場合は手動コピーへ。 */ }
       }
       if (copied) { showToast("コピーしました"); return { ok: true, fallback: true }; }
+      const manualCopy = "スマホ：選択された本文を長押しして「コピー」を選んでください。\nPC：Ctrl＋C（MacはCommand＋C）でコピー。";
       alert(result === "timeout"
-        ? "自動コピーの完了を3秒以内に確認できませんでした。選択したテキストをCtrl＋C（MacはCommand＋C）でコピーしてください。ブラウザ側で遅れて完了する場合があるため、貼り付け先でも内容を確認してください。"
-        : "コピーできませんでした。選択したテキストをCtrl＋C（MacはCommand＋C）でコピーしてください。");
+        ? "自動コピーの完了を3秒以内に確認できませんでした。\n" + manualCopy + "\n遅れてコピーされることがあるため、貼り付け先でも内容を確認してください。"
+        : "自動でコピーできませんでした。\n" + manualCopy);
       return { ok: false, manual: true, completionUnconfirmed: result === "timeout" };
     }
 
@@ -20825,16 +20997,30 @@ function declarationLimitNotice(pc, declarations, { prep = false } = {}) {
   const possibleLimit = Math.max(confirmedLimit, battleMaster !== false ? 2 : 1,
     runeMaster !== false && magicPossible ? 2 : 1,
     possiblyFlexible ? !featsKnown || ambiguousRank ? 3 : flexibleRank + 1 : 1);
+  const flexibleMayMatter = count === 2 || count === 3;
+  const hasFlexibleFeat = flexibleRank > 0 || ambiguousRank;
+  const flexibleFeat = '《変幻自在' + (flexibleRank === 2 ? 'Ⅱ' : flexibleRank === 1 ? 'Ⅰ' : '') + '》';
+  const excludedName = oneLine(declarations[magic.indexOf(true)]?.name).replace(/^《\s*|\s*》$/gu, '');
+  const flexibleReason = flexibleMayMatter && hasFlexibleFeat && !possiblyFlexible
+    ? magicPresent ? (excludedName ? '《' + excludedName + '》' : '魔法に使う宣言') + 'は' + flexibleFeat + 'の回数増加の対象外です。'
+      : flexibleFeat + 'の対象外の攻撃技能が含まれています。'
+    : '';
   if (count <= possibleLimit) {
     const details = [];
-    if (!featsKnown || battleMaster === undefined || runeMaster === undefined || ambiguousRank) details.push('習得特技・技能');
-    if (runeMaster !== false && magicPossible && !magicPresent && count === 2) details.push('宣言特技の使用欄');
-    if (possiblyFlexible && !allFlexible && (flexibleRank || ambiguousRank || !featsKnown)) details.push('宣言に使う攻撃技能');
-    return `${phase}の宣言${count}回が上限内か確認できません。${details.join('・')}を確認してください。`;
+    if (possiblyFlexible && !allFlexible && (hasFlexibleFeat || !featsKnown)) {
+      details.push(declarations.some(row => row.attackUnassigned) ? '適用先の攻撃を指定（未指定分は式に反映しません）'
+        : '宣言に使う攻撃技能を確認');
+    }
+    if (runeMaster !== false && magicPossible && !magicPresent && count === 2) details.push('宣言特技の「使用」欄を確認');
+    if (!featsKnown || ambiguousRank || count === 2 && (battleMaster === undefined || runeMaster === undefined))
+      details.push('習得特技・技能を確認');
+    return flexibleReason + `${phase}の宣言${count}回：${details.join('・') || '宣言条件を確認'}。`;
   }
   const condition = runeMaster === true && !magicPossible && count === 2
-    ? '《ルーンマスター》の2回宣言には「使用：魔法使い系技能」の特技が1つ以上必要です。' : '';
-  return `${phase}の宣言${count}回は、適用できる上限（${possibleLimit}回）を超えています。${condition}`;
+    ? '《ルーンマスター》の2回目には「使用：魔法使い系技能」の宣言が必要です。' : '';
+  const reason = flexibleReason || condition;
+  const limit = possibleLimit === confirmedLimit ? `（上限${confirmedLimit}回）` : '';
+  return reason + `${phase}の宣言${count}回は上限外${limit}です。`;
 }
 
 function fixedSpellTarget(item, { selfOnly = item.selfOnly, targetLabel = item.target } = {}) {
@@ -21248,6 +21434,9 @@ function evaluateRow(row, item, context = {}) {
   const unresolved = [];
   const check = parts.partCheck;
   const partsPending = check && check.total == null;
+  // The expansion already includes one part per unregistered named target.
+  // Keep that estimate separate from the confirmed part count in the draft.
+  const estimateParts = partsPending && parts.targets.length > 0;
   const override = !check || check.manualMP ? wholeNumber(row.mpOverride) : null;
   if (check && !check.manualMP && wholeNumber(row.mpOverride) != null)
     notes.push('以前の最終MPは未適用です。必要なら今回の値を入力してください。');
@@ -21257,7 +21446,7 @@ function evaluateRow(row, item, context = {}) {
   if (magic || baseMP != null || variableMP) {
     if (override != null) {
       mp = override;
-    } else if (partsPending) {
+    } else if (partsPending && !estimateParts) {
       mp = null;
       unresolved.push('消費MP未確認');
     } else {
@@ -21273,6 +21462,8 @@ function evaluateRow(row, item, context = {}) {
       if (mp == null) unresolved.push('消費MPが未確定です。');
     }
   }
+  const mpPartEstimate = estimateParts && override == null && mp != null
+    ? (check.known ? '未登録は' : '') + (check.unknown > 1 ? '各1部位想定' : '1部位想定') : '';
   const hpUses = item.hpScalesWithExpansion ? multiplier : uses;
   let hp = 0;
   let dice = [];
@@ -21284,7 +21475,7 @@ function evaluateRow(row, item, context = {}) {
   const hpFormula = [hp ? String(hp) : '', ...dice.map(formatDice)].filter(Boolean).join('＋');
   const buffTargets = parts.mode === 'single' && parts.hasKnown ? parts.targets.map(target => target.label) : targets;
   return { targets, uses, multiplier, baseMP, mp, mpUnit, hp, dice, hpFormula, buffs: buffsFor(row, item, buffTargets, context),
-    expansionInfo, ...(mpFloorApplied && { mpFloorApplied }), manualMP: override != null && (magic || baseMP != null || variableMP),
+    expansionInfo, ...(mpFloorApplied && { mpFloorApplied }), ...(mpPartEstimate && { mpPartEstimate }), manualMP: override != null && (magic || baseMP != null || variableMP),
     notes, issues, unresolved, publicMP: magic && (row.showMP ?? context.showMP) ? mp : null, targetPartDetails: parts };
 }
 
@@ -21328,7 +21519,8 @@ function formatBuff(entry) {
 function formatPrivateSummary(result, missingRows = 0) {
   const lines = [];
   const unknownMP = missingRows > 0 || result.rows.some(row => row.mp === null);
-  if (result.mp) lines.push(`消費MP${result.mp}${unknownMP ? '＋未確定分' : ''}`);
+  const approximate = result.rows.some(row => row.mpPartEstimate);
+  if (result.mp || approximate) lines.push(`消費MP${result.mp}${approximate ? '（仮）' : ''}${unknownMP ? '＋未確定分' : ''}`);
   else if (unknownMP) lines.push('消費MP未確定');
   if (result.hp) lines.push(`消費HP${result.hp}`);
   if (result.unresolved.includes('消費HPが未確定です。')) lines.push('消費HPに未確定分があります。');
@@ -22282,14 +22474,28 @@ const attackFeatFamilies = new Set(['薙ぎ払い', 'テイルスイング', '�
 // Keep the old manual:text identity and optional, whitelisted metadata on each row.
 const textAbilityId = 'manual:text';
 const manualScopes = new Map([['meleeOnce', '近接攻撃1回'], ['spellOnce', '魔法行使1回'], ['tenSeconds', '10秒持続']]);
+// Keep a v1-compatible symbol-less storage key so older readers can still load the whole list.
+// A name-only entry is never classified by its name or counted as a combat action.
+const nameOnly = row => row?.id === textAbilityId && row.timing === 'react' && row.manualUntyped === true;
+function prepKind(row) {
+  if (row?.id !== textAbilityId || manualAlchemy(row)) return '';
+  return (row.timing === 'prep' || row.timing === row.manualPrep) &&
+    ['minor','declare'].includes(row.manualPrep) ? row.manualPrep : '';
+}
 function manualScope(row) {
-  return row?.id === textAbilityId && row.timing === 'declare' && manualScopes.has(row.manualScope) ? row.manualScope : '';
+  if (row?.id !== textAbilityId || !manualScopes.has(row.manualScope)) return '';
+  // A preparation can retain a duration, but cannot link to an attack or spell on a later turn.
+  return row.timing === 'declare' || (prepKind(row) === 'declare' && row.manualScope === 'tenSeconds') ? row.manualScope : '';
 }
 function manualSettings(row) {
   if (manualAlchemy(row)) return {manualKind:'alchemy'};
-  if (row?.id !== textAbilityId || row.timing !== 'declare') return {};
-  const scope = manualScope(row);
-  return { ...(scope ? {manualScope:scope} : {}), ...(row.manualNoMP === true ? {manualNoMP:true} : {}) };
+  if (nameOnly(row)) return {manualUntyped:true};
+  const prep = prepKind(row), settings = prep ? {manualPrep:prep} : {};
+  if (row?.id === textAbilityId && (prep || row.timing) === 'declare') {
+    if (manualScopes.has(row.manualScope)) settings.manualScope = row.manualScope;
+    if (row.manualNoMP === true) settings.manualNoMP = true;
+  }
+  return settings;
 }
 const attackFeat = (row, item) => row.timing === 'declare' && !item?.markedReduction &&
   (manualScope(row) === 'meleeOnce' || attackFeatFamilies.has(featureFamily(featName(item))) || item?.kind === '秘伝' && (!item.mysticScope || item.mysticScope === 'physical'));
@@ -22489,8 +22695,9 @@ function formatDeclaration(rows, catalog, { resolve = () => ({}), showMP = false
     const target = (item.potionMasterUse ? '自身' : '') || fixedSpellTarget(item, resolved)
       || (names && (partDestination(resolved.groupLabel, resolved.targetPartDetails) || names));
     const publicMP = Object.hasOwn(resolved, 'publicMP') ? resolved.publicMP : resolved.mp;
-    const charge = !showMP ? '' : resolved.expansionInfo?.description && publicMP > 0
-      ? 'MP' + publicMP : formatMPCharge({ ...resolved, mp: publicMP });
+    const charge = !showMP ? '' : resolved.mpPartEstimate && publicMP != null
+      ? 'MP' + publicMP + '・' + resolved.mpPartEstimate
+      : resolved.expansionInfo?.description && publicMP > 0 ? 'MP' + publicMP : formatMPCharge({ ...resolved, mp: publicMP });
     const mp = charge ? `（${charge}）` : '';
     const uses = repeatableHpAction(item, timing) ? (resolved.uses ?? evaluateRow(row, item).uses) : 1;
     const repeat = uses > 1 ? `（${uses}回）` : '';
@@ -22561,7 +22768,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   let manualItems = [], manualOpen = false, manualQuery = '';
   // Keep old, tab-only entries temporary unless the user explicitly saves them.
   const manualStorageKey = () => 'sw25-declaration-manual-choices-v1:' + selected;
-  const choiceKey = entry => JSON.stringify([entry.id, entry.timing, entry.actionName || '', manualAlchemy(entry) ? 'alchemy' : manualScope(entry)]);
+  const choiceType = entry => manualAlchemy(entry) ? 'alchemy' : nameOnly(entry) ? 'untyped' : manualScope(entry);
+  const choiceKey = entry => JSON.stringify([entry.id, entry.timing, entry.actionName || '', choiceType(entry)]);
   const tabChoices = () => Array.isArray(session.manualChoices) ? session.manualChoices.filter(Boolean) : [];
   function readChoices() {
     const raw = JSON.parse(view.localStorage.getItem(manualStorageKey()) ?? '[]');
@@ -22578,16 +22786,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   function changeChoice(entry, add) {
     const key = choiceKey(entry);
     const others = choices => choices.filter(other => choiceKey(other) !== key);
+    // A temporary choice can shadow a saved one. Removing it must not delete a persistent entry.
+    if (!add && tabChoices().includes(entry)) {
+      session.manualChoices = others(tabChoices());
+      saveSession();
+      return true;
+    }
     try {
       const current = readChoices();
       const next = others(current);
       if (add) next.push(entry);
       if (next.length) view.localStorage.setItem(manualStorageKey(), JSON.stringify(next));
       else if (current.length) view.localStorage.removeItem(manualStorageKey());
-    } catch {
-      // A legacy tab-only choice can still be removed if persistent storage is unavailable.
-      if (add || !tabChoices().includes(entry)) return false;
-    }
+    } catch { return false; }
     if (session.manualChoices) {
       session.manualChoices = others(tabChoices());
       saveSession();
@@ -23309,13 +23520,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   function manualDrawer(heading) {
     const panel = element('div', undefined, 'dc-manual-panel');
     panel.id = root.id + '-manual-actions';
-    const opener = button(compact ? '技を追加' : '候補にない技を追加', () => {
+    const opener = button('技を追加', () => {
       manualOpen = !manualOpen;
       if (manualOpen && !manualQuery) manualQuery = candidateQuery;
       drawCandidates();
       candidates.querySelector(manualOpen ? '.dc-manual-query' : '.dc-manual-open')?.focus();
     }, 'quiet dc-manual-open');
-    if (compact) opener.title = '候補にない技を検索・手入力';
+    opener.prepend(element('span','候補にない','dc-manual-prefix'));
+    opener.setAttribute('aria-label','候補にない技を追加');
+    opener.title = '候補にない技を追加';
     opener.setAttribute('aria-controls', panel.id);
     opener.setAttribute('aria-expanded', String(manualOpen));
     heading.append(opener);
@@ -23336,20 +23549,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const list = element('div', undefined, 'dc-ability-buttons dc-manual-results');
     const notFound = element('small', '', 'dc-muted');
     const free = element('div', undefined, 'dc-controls');
-    const timingKeys = session.prep ? ['prep'] : ['main','minor','declare','react'];
-    const timing = select(timingKeys.map(key => [key, TIMINGS[key].label]), '自由入力の動作');
-    const hint = element('small', '', 'dc-muted');
-    const alchemy = checkbox('賦術として扱う', false, syncAlchemy);
-    const asAlchemy = alchemy.querySelector('input');
-    function syncAlchemy() {
-      alchemy.hidden = !manualAlchemyTiming(timing.value);
-      if (alchemy.hidden) asAlchemy.checked = false;
-      hint.textContent = asAlchemy.checked
-        ? '賦術の併用を確認します。MPは0（変更可）、カードと効果は手動です。'
-        : '自由入力：効果・式は計算しません。';
-    }
-    timing.addEventListener('change', syncAlchemy);
-    syncAlchemy();
+    const timing = select(session.prep ? [['prep', TIMINGS.prep.label]] : [
+      ['none','指定なし（技名のみ）'], ['main', TIMINGS.main.label], ['minor', TIMINGS.minor.label], ['declare','宣言特技']
+    ], '自由入力の動作');
+    const hint = element('small', '効果・式は手動です。', 'dc-muted');
     const details = element('details', undefined, 'dc-free-options');
     const title = element('summary', '詳細');
     const fields = element('div', undefined, 'dc-controls');
@@ -23359,12 +23562,17 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const zero = noMP.querySelector('input');
     const label = element('label', '適用 ');
     label.append(scope);
-    fields.append(label, noMP);
+    const prepare = checkbox('戦闘準備でも使用できる', false, syncOptions);
+    const inPrep = prepare.querySelector('input');
+    fields.append(label, noMP, prepare);
     details.append(title, fields, note);
     function syncOptions() {
-      details.hidden = timing.value !== 'declare';
-      if (details.hidden) { details.open = false; scope.value = ''; zero.checked = false; }
-      title.textContent = ['詳細', manualScopes.get(scope.value), zero.checked && 'MPなし'].filter(Boolean).join('・');
+      const declare = timing.value === 'declare';
+      details.hidden = !declare && timing.value !== 'minor';
+      if (details.hidden) { details.open = false; inPrep.checked = false; }
+      label.hidden = noMP.hidden = note.hidden = !declare;
+      if (!declare) { scope.value = ''; zero.checked = false; }
+      title.textContent = ['詳細', manualScopes.get(scope.value), zero.checked && 'MPなし', inPrep.checked && '準備可'].filter(Boolean).join('・');
       note.textContent = scope.value === 'meleeOnce' ? '近接攻撃に紐付けます。数値の補正は手動です。'
         : scope.value === 'spellOnce' ? '魔法の行使1回に紐付けます。適用条件の確認と効果の反映は手動です。'
         : scope.value === 'tenSeconds' ? '攻撃に紐付けず、宣言文に「10秒」と表示します。'
@@ -23373,20 +23581,30 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     timing.addEventListener('change', syncOptions);
     scope.addEventListener('change', syncOptions);
     syncOptions();
-    const addFree = button('この名前で追加', () => commit(catalog.get(textAbilityId), timing.value, oneLine(query.value),
-      manualSettings({id:textAbilityId, timing:timing.value, manualScope:scope.value, manualNoMP:zero.checked})), 'quiet');
-    free.append(timing, alchemy, details, addFree, hint);
+    const addFree = button('この名前で追加', () => {
+      const untyped = timing.value === 'none';
+      const mode = untyped ? 'react' : timing.value;
+      const options = manualSettings({id:textAbilityId, timing:mode, manualUntyped:untyped,
+        manualScope:scope.value, manualNoMP:zero.checked, manualPrep:inPrep.checked ? mode : ''});
+      commit(catalog.get(textAbilityId), mode, oneLine(query.value), options);
+    }, 'quiet');
+    free.append(timing, details, addFree, hint);
     let limit = 12;
     const key = value => oneLine(value).normalize('NFKC').toLowerCase()
       .replace(/[ァ-ヶ]/gu, ch => String.fromCharCode(ch.charCodeAt(0) - 96)).replace(/[\s・《》【】]/gu, '');
     function commit(item, mode, name, details) {
       if (!item || !mode || (item.manualText && !name)) return;
-      const entry = { id:item.id, timing:mode, ...(name ? { actionName:name } : {}), ...details,
-        ...(item.manualText && asAlchemy.checked && manualAlchemyTiming(mode) ? {manualKind:'alchemy'} : {}) };
+      const entry = { id:item.id, timing:mode, ...(name ? { actionName:name } : {}), ...details };
       if (!appendAbility(item, mode, undefined, name, entry)) return;
       let notice = '';
       if (keep.querySelector('input').checked && (item.manualSource || item.manualText)) {
         notice = changeChoice(entry, true) ? 'このキャラの候補に保存しました。' : '候補を保存できませんでした。';
+      } else if (prepKind(entry)) {
+        // Without a persistent save the other mode still needs access in this tab.
+        const key = choiceKey(entry);
+        session.manualChoices = [...tabChoices().filter(row => choiceKey(row) !== key), entry];
+        saveSession();
+        notice = 'このタブの戦闘準備でも使えます。';
       }
       manualOpen = false;
       manualQuery = '';
@@ -23573,27 +23791,40 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     return candidates.querySelector('.dc-candidate-group:not([hidden],.dc-folded,details:not([open])) [data-dc-ability]:not([hidden],.dc-manual-pair[hidden] *)')
       || candidates.querySelector('.dc-display-settings');
   }
-  function loadCandidatePrefs() {
-    if (unsavedCandidates.has(selected)) return unsavedCandidates.get(selected);
+  function readCandidatePrefs(saved) {
     const strings = (arr, defaults) => new Set(Array.isArray(arr) && arr.every(key => typeof key === 'string') ? arr : defaults);
-    let saved;
-    try { saved = JSON.parse(view.localStorage.getItem(CANDIDATE_PREFS + selected)); }
-    catch { /* Defaults apply even if storage is inaccessible or damaged. */ }
     return { hidden:strings(saved?.hidden, []), hiddenGroups:strings(saved?.hiddenGroups, []), folded:strings(saved?.folded, ['その他の秘伝']) };
   }
-  function saveCandidatePrefs() {
+  function loadCandidatePrefs() {
+    const pending = unsavedCandidates.get(selected);
     try {
-      view.localStorage.setItem(CANDIDATE_PREFS + selected, JSON.stringify({
-        hidden:[...candidatePrefs.hidden], hiddenGroups:[...candidatePrefs.hiddenGroups], folded:[...candidatePrefs.folded],
-      }));
+      const latest = readCandidatePrefs(JSON.parse(view.localStorage.getItem(CANDIDATE_PREFS + selected)));
+      pending?.changes.forEach(change => change(latest));
+      return latest;
+    } catch { return pending?.shown || readCandidatePrefs(null); }
+  }
+  function saveCandidatePrefs(change) {
+    const pending = unsavedCandidates.get(selected)?.changes || [];
+    const storageKey = CANDIDATE_PREFS + selected;
+    let latest;
+    try {
+      latest = readCandidatePrefs(JSON.parse(view.localStorage.getItem(storageKey)));
+      for (const edit of pending) edit(latest);
+      change(latest);
+      view.localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(Object.entries(latest).map(([key, values]) => [key, [...values]]))));
+      candidatePrefs = latest;
       unsavedCandidates.delete(selected);
       tell('', candidateStatus);
     } catch {
-      unsavedCandidates.set(selected, candidatePrefs);
+      // Retry the user's edits, not the stale tab's full picture of the settings.
+      if (!latest) { latest = candidatePrefs; change(latest); }
+      candidatePrefs = latest;
+      unsavedCandidates.set(selected, { shown:latest, changes:[...pending, change] });
       tell(techDisplayTitle + 'を保存できません。この画面でのみ反映します。', candidateStatus);
     }
   }
   function drawCandidates() {
+    if (compact) candidatePrefs = loadCandidatePrefs();
     clearCandidateEffect?.();
     const active = doc.activeElement;
     const focusId = active?.dataset.dcAbility;
@@ -23636,6 +23867,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     clearCandidateEffect = effects?.hideAll;
     if (effects) heading.append(effects.toggle);
     const empty = element('p', '使える技がありません。', 'dc-muted');
+    const hiddenSearchHint = compact && !editingCandidates ? element('p', '検索中は非表示の技も表示', 'dc-muted') : null;
+    if (hiddenSearchHint) {
+      hiddenSearchHint.id = root.id + '-hidden-search-hint';
+      hiddenSearchHint.setAttribute('role', 'status');
+    }
     const candidateNames = new WeakMap();
     const candidateIds = new WeakMap();
     const searchName = value => value.normalize('NFKC').toLowerCase();
@@ -23746,12 +23982,13 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const buttons = element('div', undefined, 'dc-ability-buttons');
       for (const saved of retained()) {
         const item = catalog.get(saved?.id);
-        if (!item || !isAllowedTiming(item, saved) || (saved.timing === 'prep') !== session.prep) continue;
+        const mode = session.prep && prepKind(saved) ? 'prep' : saved?.timing;
+        if (!item || !isAllowedTiming(item, saved) || (mode === 'prep') !== session.prep) continue;
         if (manualAlchemyProblem([saved], session.prep)) continue;
-        const scope = manualAlchemy(saved) ? 'alchemy' : manualScope(saved);
+        const scope = choiceType(saved);
         const context = scope === 'alchemy' ? '賦術・' + TIMINGS[saved.timing].label : manualScopes.get(scope);
         const label = ((item.manualText && saved.actionName) || item.name) + (context ? '（' + context + '）' : '');
-        const add = button(label, () => appendAbility(item, saved.timing, undefined, saved.actionName, saved), 'quiet');
+        const add = button(label, () => appendAbility(item, mode, undefined, saved.actionName, saved), 'quiet');
         add.dataset.dcAbility = item.id;
         candidateIds.set(add, JSON.stringify(['manual', item.id, saved.timing, saved.actionName, ...(scope ? [scope] : [])]));
         candidateNames.set(add, [label].map(searchName));
@@ -23762,7 +23999,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             return;
           }
           drawCandidates();
-          candidates.querySelector('.dc-manual-open')?.focus();
+          (root.classList.contains('hide-manual') ? firstCandidate() : candidates.querySelector('.dc-manual-open'))?.focus();
         }, 'quiet');
         clear.setAttribute('aria-label', label + 'を追加した技の候補から外す');
         const pair = element('span', undefined, 'dc-manual-pair');
@@ -23781,18 +24018,17 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         const fold = event => {
           event.preventDefault();
           if (editingCandidates || candidateQuery.trim()) return;
-          const folds = candidatePrefs.folded;
-          if (folds.has(key)) folds.delete(key);
-          else folds.add(key);
-          saveCandidatePrefs();
+          const foldGroup = !candidatePrefs.folded.has(key);
+          saveCandidatePrefs(({folded}) => { if (foldGroup) folded.add(key); else folded.delete(key); });
           filterGroups();
         };
         if (editingCandidates) {
           const check = checkbox(title.textContent, !candidatePrefs.hiddenGroups.has(key), show => {
-            if (show) candidatePrefs.hiddenGroups.delete(key);
-            else candidatePrefs.hiddenGroups.add(key);
-            for (const input of group.querySelectorAll('.dc-display-item input')) input.disabled = !show;
-            saveCandidatePrefs();
+            saveCandidatePrefs(({hiddenGroups}) => {
+              if (show) hiddenGroups.delete(key);
+              else hiddenGroups.add(key);
+            });
+            syncCandidateChecks();
           });
           check.classList.add('dc-display-group');
           title.replaceChildren(check);
@@ -23810,9 +24046,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         let node = option.closest('.dc-manual-pair') || option;
         if (editingCandidates) {
           const label = checkbox(option.textContent, !candidatePrefs.hidden.has(id), show => {
-            if (show) candidatePrefs.hidden.delete(id);
-            else candidatePrefs.hidden.add(id);
-            saveCandidatePrefs();
+            saveCandidatePrefs(({hidden}) => {
+              if (show) hidden.delete(id);
+              else hidden.add(id);
+            });
+            syncCandidateChecks();
           });
           label.classList.add('dc-display-item');
           label.querySelector('input').disabled = candidatePrefs.hiddenGroups.has(key);
@@ -23823,10 +24061,21 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       });
       return {group, key, toggle, mystic, options};
     });
+    function syncCandidateChecks() {
+      for (const {group, key, options} of sections) {
+        const groupHidden = candidatePrefs.hiddenGroups.has(key);
+        group.querySelector('.dc-display-group input').checked = !groupHidden;
+        for (const {id, node} of options) {
+          const input = node.querySelector('input');
+          input.checked = !candidatePrefs.hidden.has(id);
+          input.disabled = groupHidden;
+        }
+      }
+    }
     function filterGroups() {
       effects?.hide();
       const query = searchName(candidateQuery.trim());
-      let visible = 0;
+      let visible = 0, showsHiddenMatch = false;
       for (const {group, key, toggle, mystic, options} of sections) {
         const folded = compact && !editingCandidates && !query && candidatePrefs.folded.has(key);
         if (compact) {
@@ -23839,9 +24088,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         }
         let found = false;
         for (const {id, names, node} of options) {
-          node.hidden = query ? !names.some(name => name.includes(query))
-            : compact && !editingCandidates && (candidatePrefs.hiddenGroups.has(key) || candidatePrefs.hidden.has(id));
-          if (!node.hidden) found = true;
+          const normallyHidden = compact && !editingCandidates && (candidatePrefs.hiddenGroups.has(key) || candidatePrefs.hidden.has(id));
+          node.hidden = query ? !names.some(name => name.includes(query)) : normallyHidden;
+          if (!node.hidden) {
+            found = true;
+            if (normallyHidden) showsHiddenMatch = true;
+          }
         }
         const drugs = group.querySelector('.dc-potion-choices');
         if (drugs && (!found || folded)) {
@@ -23852,6 +24104,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         if (found) visible++;
       }
       list.hidden = !visible;
+      if (hiddenSearchHint) {
+        hiddenSearchHint.hidden = !showsHiddenMatch;
+        if (showsHiddenMatch) search.setAttribute('aria-describedby', hiddenSearchHint.id);
+        else search.removeAttribute('aria-describedby');
+      }
       empty.hidden = Boolean(visible) || spellsState === 'loading';
       empty.textContent = query ? '該当する技がありません。' : total ? '「' + techDisplayTitle + '」で技を再表示できます。' : '使える技がありません。';
     }
@@ -23881,18 +24138,31 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         candidates.querySelector('.dc-display-settings')?.focus({preventScroll:true});
       };
       if (editingCandidates) {
-        const reset = button('すべて表示', () => {
-          candidatePrefs.hidden.clear();
-          candidatePrefs.hiddenGroups.clear();
-          candidatePrefs.folded.clear();
-          for (const input of list.querySelectorAll('.dc-display-group input,.dc-display-item input')) {
-            input.checked = true;
-            input.disabled = false;
-          }
-          saveCandidatePrefs();
-        }, 'quiet');
-        heading.append(reset, button('完了', finish, 'dc-display-done'));
+        function setAllVisible(show) {
+          // Include all options in this list, even those outside the current search.
+          saveCandidatePrefs(({hidden, hiddenGroups, folded}) => {
+            if (show) { hidden.clear(); hiddenGroups.clear(); folded.clear(); }
+            else for (const {key, options} of sections) {
+              hiddenGroups.add(key);
+              folded.delete(key);
+              for (const {id} of options) hidden.add(id);
+            }
+          });
+          syncCandidateChecks();
+        }
+        function displayButton(show) {
+          const label = show ? '表示' : '非表示';
+          const control = button(label, () => setAllVisible(show), 'quiet dc-display-bulk' + (show ? '' : ' dc-display-hide'));
+          control.prepend(element('span', 'すべて'));
+          control.setAttribute('aria-label', 'すべて' + label);
+          control.title = '検索で隠れた技も含め、すべて' + label;
+          return control;
+        }
+        heading.append(displayButton(true), displayButton(false), button('完了', finish, 'dc-display-done'));
         heading.firstChild.textContent = '表示する技';
+        heading.firstChild.title = 'チェックした技を一覧に表示します';
+        list.setAttribute('role', 'group');
+        list.setAttribute('aria-label', heading.firstChild.title);
       } else {
         const settings = button(techDisplayTitle, () => {
           beforeCandidateEdit = {query:candidateQuery, scroll:list.scrollTop};
@@ -23918,7 +24188,8 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         finish();
       } : null;
     }
-    candidates.replaceChildren(heading, ...(effects ? [effects.hint] : []), ...(drawer ? [drawer] : []), list, empty, candidateStatus,
+    candidates.replaceChildren(heading, ...(effects ? [effects.hint] : []), ...(drawer ? [drawer] : []),
+      ...(hiddenSearchHint ? [hiddenSearchHint] : []), list, empty, candidateStatus,
       ...(effects ? [effects.tip, effects.dialog] : []));
     list.scrollTop = oldScroll;
     if (spellsState === 'loading') candidates.append(element('p', '魔法候補を読み込み中…', 'dc-muted'));
@@ -24320,7 +24591,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
   }
   function partCountField(row, item) {
     const group = element('span', '', 'dc-part-check');
-    const single = button('1部位', () => {
+    const single = button('', () => {
       input.value = input.min;
       input.dispatchEvent(new view.Event('input', { bubbles: true }));
     }, 'quiet');
@@ -24341,7 +24612,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     group.append(single, field);
     return group;
   }
-  function refreshPartCheck(card, details) {
+  function refreshPartCheck(card, details, estimate) {
     const group = card?.querySelector('.dc-part-check');
     if (!group) return;
     const { key, known, unknown, remaining, total, manualMP } = details.partCheck;
@@ -24356,14 +24627,15 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       input.readOnly = !unknown;
       group.toggleAttribute('data-automatic', !unknown);
       single.hidden = !unknown;
-      single.textContent = unknown > 1 ? '各1部位' : '1部位';
-      caption.textContent = !unknown ? '合計部位数' : known ? known + '＋未登録' + unknown + '体分' : unknown > 1 ? unknown + '体の合計部位数' : '部位数';
+      single.textContent = unknown > 1 ? '各1部位で確定' : '1部位で確定';
+      caption.textContent = !unknown ? '合計部位数' : known ? known + '＋未登録' + unknown + '体分' : unknown > 1 ? '合計部位数' : '部位数';
       const names = details.targets.filter(target => !target.parts.length).map(target => target.name);
       const label = !unknown ? '登録済みの合計部位数' : (names.join('、') || '今回の1体') + 'の' + (unknown > 1 ? '合計' : '') + '部位数';
       input.setAttribute('aria-label', label);
       input.title = label;
-      single.setAttribute('aria-label', label + 'を' + single.textContent + 'にする');
+      single.setAttribute('aria-label', label + 'を' + single.textContent);
     }
+    input.placeholder = estimate ? String(unknown) : '？';
     if (changed || input !== doc.activeElement) input.value = (unknown ? remaining : total) ?? '';
     const override = card.querySelector('[data-part-final-mp]');
     if (override && changed && !manualMP) override.value = '';
@@ -24476,26 +24748,34 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       duplicate.append(element('span', '範囲の倍率を追加倍率にも入れている場合は、追加倍率を戻してください。', 'dc-spell-info'), extraReset, independent);
       box.append(duplicate);
     }
-    if (personalMP && (row.mpDiscountOverride != null || ((effective.baseMP > 0 || effective.mpUnit > 0) &&
-        item.manualCostTrigger !== 'no-reduction' && !effective.notes?.includes('軽減不可'))))
-      numberField('mpDiscountOverride', '手動軽減', 0, 999, adjustFields);
-    numberField('mpOverride', '最終MP', 0, 999, adjustFields);
-    const info = element('span', '', 'dc-muted dc-spell-info');
-    adjust.panel.append(info);
+    const canAdjust = personalMP && (row.mpDiscountOverride != null || ((effective.baseMP > 0 || effective.mpUnit > 0) &&
+        item.manualCostTrigger !== 'no-reduction' && !effective.notes?.includes('軽減不可')));
+    const manual = canAdjust && numberField('mpDiscountOverride', '手動軽減', 0, 999, adjustFields);
+    const finalMP = numberField('mpOverride', '最終MP', 0, 999, adjustFields);
+    finalMP.placeholder = '自動';
+    finalMP.title = '空欄は自動計算。入力すると最終MPを上書きします。';
+    const info = element('span', '', 'dc-muted');
+    const help = element('span', (canAdjust ? '軽減:空欄=共通/0=なし　' : '') + '最終MP:上書き', 'dc-muted');
+    help.id = adjust.panel.id + '-help';
+    if (manual) manual.setAttribute('aria-describedby', help.id);
+    finalMP.setAttribute('aria-describedby', help.id);
+    adjust.panel.append(info, help);
     updateMPControls.set(card, result => {
       const plan = result.expansionInfo;
-      const actual = result.mpUnit == null || result.manualMP ? 0 : Math.max(0, result.baseMP - result.mpUnit);
-      amount.textContent = 'MP ' + (result.mp ?? '未確定') + (result.manualMP ? '（手動）' : '');
-      discount.hidden = !actual;
-      value.textContent = actual ? '（軽減−' + actual + '）' : '';
+      const { baseMP, mpUnit, multiplier, mp, manualMP, mpFloorApplied } = result;
+      amount.textContent = 'MP ' + (mp ?? '未確定') + (manualMP ? '（手動）' : result.mpPartEstimate ? '（' + result.mpPartEstimate + '）' : '');
+      const reduced = baseMP != null && mpUnit != null && !manualMP && baseMP > mpUnit;
+      discount.hidden = !reduced && !mpFloorApplied;
+      value.textContent = discount.hidden ? '' : '内訳';
       const labels = (result.notes || []).map(note => note.replaceAll('／','/').replaceAll('ＭＰ','MP')
         .replace(/^この行の手動軽減/u, '手動軽減').replace(/^(MP軽減\/.+|マナセーブ)$/u, v => /[−-]\d+$/u.test(v) ? v : v + ' −1'));
       const rule = result.sustained?.areaRule;
       if (rule && labels.some(label => label.startsWith(rule.label + '：'))) labels.push(rule.label + ' −' + rule.discount);
-      const math = actual || result.mpFloorApplied
-        ? '基本MP' + result.baseMP + ' → ' + result.mpUnit + (result.mpFloorApplied ? '（最低1）' : '') : '';
-      const total = result.mpUnit != null && result.multiplier > 1 ? 'MP' + result.mpUnit + ' × ' + result.multiplier + ' ＝ ' + result.mp : '';
-      const notes = [math,...labels,total].filter(Boolean);
+      // Use the evaluated unit cost, never subtract again from the final amount.
+      const unit = mpFloorApplied ? '基本MP ' + baseMP + ' → 1（最低1）'
+        : reduced ? '基本MP ' + baseMP + ' − 軽減' + (baseMP - mpUnit) + ' = ' + mpUnit : '';
+      const total = mpUnit != null && multiplier > 1 ? mpUnit + ' × ' + multiplier + ' = ' + mp : '';
+      const notes = [[unit, total].filter(Boolean).join(' → '), ...labels].filter(Boolean);
       tooltip.textContent = notes.join('\n');
       info.textContent = notes.join('、');
       info.hidden = !notes.length;
@@ -24586,7 +24866,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       if (key === 'mpOverride' && effective.targetPartDetails?.partCheck) input.dataset.partFinalMp = '';
       if (key === 'mpDiscountOverride') {
         input.placeholder = '共通';
-        input.title = '空欄は今回の手動軽減を使用。0はこの行の手動軽減なし。';
+        input.title = '空欄は共通設定。0はこの行の手動軽減なし。';
       }
       input.addEventListener('input', () => {
         const value = input.value && input.validity.valid ? input.valueAsNumber : undefined;
@@ -24647,7 +24927,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         if (checked && selected.some(id => option.exclusiveWith?.includes(id) ||
           item.extensions.find(other => other.id === id)?.exclusiveWith?.includes(option.id))) {
           toggle.querySelector('input').checked = false;
-          tell('同時に使えない拡張が選ばれています。', validation);
+          tell('同時に使えない拡張が選ばれています。');
           return;
         }
         row.extensions = checked ? [...selected, option.id] : selected;
@@ -24776,7 +25056,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       selectedUnits = [];
     }
     if (!draft.rows.length) {
-      selection.append(element('li', '技を追加すると、選んだ順に並びます。', 'dc-empty dc-muted'));
+      selection.append(element('li', '「使う技」で技名を選んでください。', 'dc-empty dc-muted'));
       return;
     }
     for (const row of draft.rows) {
@@ -24784,7 +25064,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const index = (groups || bindings).positions.get(row);
       const item = catalog.get(row.id);
       const card = element('li', undefined, 'dc-row');
-      if (compact) card.dataset.timing = row.timing;
+      if (compact) card.dataset.timing = nameOnly(row) ? 'none' : row.timing;
       const body = element('div', undefined, 'dc-row-body');
       let name = (item?.manualText && row.actionName) || item?.displayName || item?.name || row.name || '技を確認中';
       if (compact && row.timing === 'main' && !groups.attached.has(row)) card.classList.add('dc-main-unit');
@@ -24793,9 +25073,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       const fixedTarget = item && fixedSpellTarget(item, effective);
       const scope = manualScope(row);
       const omitTarget = scope || item?.omitTarget || item?.spellRoll?.kind === 'gun';
-      const otherTimings = session.prep || scope || manualSettings(row).manualNoMP ? []
+      const otherTimings = session.prep || scope || nameOnly(row) || manualSettings(row).manualNoMP ? []
         : manualAlchemy(row) ? ['main','minor']
-        : Object.keys(TIMINGS).filter(key => key !== 'prep' && isAllowedTiming(item, { ...row, timing: key }));
+        : Object.keys(TIMINGS).filter(key => key !== 'prep' && (!item?.manualText || key !== 'react' || row.timing === 'react')
+          && isAllowedTiming(item, { ...row, timing: key }));
       const rowTitle = element('div', undefined, 'dc-row-title');
       if (otherTimings.length > 1) {
         const timingPicker = select(otherTimings.map(key => [key, item.unclassifiedMystic || key === 'react' ? TIMINGS[key].label : TIMINGS[key].symbol]), `${index + 1}行目・${name}の動作`, row.timing);
@@ -24807,10 +25088,11 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           const problem = draftProblem(next);
           if (problem) {
             timingPicker.value = row.timing;
-            tell(problem, validation);
+            if (validation.textContent !== problem) tell(problem);
             return;
           }
           row.timing = timing;
+          if (item.manualText) delete row.manualPrep;
           if (item.unclassifiedMystic && timing !== 'declare') delete row.attackKey;
           clearFeedback();
           redrawRows(index, 'timing', row);
@@ -25994,6 +26276,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
           badge.title = feats.join('・');
           badge.hidden = !feats.length;
         }
+        // 1体X charges for every part; only separate recipients count as 《数》.
+        const parts = result.targetPartDetails;
+        const recipients = parts?.partCheck ? parts.targets.length : result.uses;
+        const byNumber = recipients > 1 && !result.issues?.length && result.expansionInfo?.countAllowed ? '数×' + recipients : '';
         if (compact) {
           const picker = groups.choices.has(row) && card?.querySelector('.dc-inline-binding');
           if (picker) updateCompactLinkPicker(picker, row, groups);
@@ -26016,11 +26302,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
               else targetButton.replaceChildren('対象', element('span', 'を選ぶ', 'dc-target-suffix'));
               updateTargetLabel(targetButton.parentElement, chosen.join('、'));
             }
-            const partCheck = result.targetPartDetails?.partCheck;
-            const partsLabel = partCheck ? (partCheck.total == null ? '1体X・MPは部位数倍' : '1体X・' + partCheck.total + '部位')
-              : result.targetPartDetails?.mode === 'whole' ? '1体全・全部位でMP1回分/体' : '';
+            const partCheck = parts?.partCheck;
+            const partsLabel = partCheck ? '1体X' : parts?.mode === 'whole' ? '1体全' : '';
             caption.textContent = [!targetButton && (target || fallback), item.custom && row.actionName, partsLabel,
-              row.distance && row.distance + (item.movement?.unit || ''), !partCheck && row.count > 1 && result.countLabel && result.countLabel + row.count,
+              row.distance && row.distance + (item.movement?.unit || ''), !byNumber && !partCheck && row.count > 1 && result.countLabel && result.countLabel + row.count,
               result.expansionInfo?.summary,
               row.extensions?.length && '拡張' + row.extensions.length, variant?.label, gunName].filter(Boolean).join(' · ');
             caption.title = chosen.join('、');
@@ -26030,9 +26315,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         updateMPControls.get(card)?.(result);
         if (count && (result.countLabel === '対象数' || result.countLabel === '合計部位数')) {
           const details = result.targetPartDetails;
-          if (details?.partCheck) refreshPartCheck(card, details);
+          if (details?.partCheck) refreshPartCheck(card, details, result.mpPartEstimate);
           else {
-            count.placeholder = details?.hasKnown ? String(details.count) : '自動';
+            count.placeholder = byNumber || (details?.hasKnown ? String(details.count) : '自動');
             const enabled = result.expansionInfo?.countAllowed ?? true;
             count.parentElement.hidden = !enabled && !(row.count > 1);
             count.max = enabled ? MAX_ACTION_COUNT : 1;
@@ -26052,12 +26337,19 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             else if (suffix === equipmentMissing) mark = '調声器なし';
             else if (/^[−-]\d+$/u.test(suffix)) mark = '印' + suffix;
           }
-          const parts = result.targetPartDetails;
+          const estimate = result.mpPartEstimate;
           const chargeLabel = result.manualMP ? (parts?.partCheck ? '手動MP' + result.mp : 'MP' + result.mp + '（手動）') : charge;
-          const messages = [compact && charge && result.multiplier > 1 && result.mpUnit != null ? charge + '＝' + result.mp : chargeLabel, mark,
-            ...(result.issues || []), ...(result.unresolved || [])].filter(Boolean);
+          const scaled = compact && charge && result.multiplier > 1 && result.mpUnit != null;
+          const messages = [estimate ? '複数部位なら部位数を入力'
+            : scaled ? (byNumber ? 'MP' + result.mp : charge + '＝' + result.mp) : chargeLabel, mark,
+            ...(result.issues || []), ...(result.unresolved || []).map(note =>
+              note === '消費MP未確認' && parts?.partCheck && parts.partCheck.total == null
+                ? (!result.issues?.length && result.baseMP != null ? '部位数を入力してMP確定' : '部位数を入力（MP未確定）') : note)].filter(Boolean);
           hint.title = compact && markedNote ? markedNote : '';
-          if (compact && markedNote && charge && messages.length === 2) {
+          if (estimate) {
+            const tentative = element('span', `MP${result.mp}（${estimate}） `, 'dc-estimated-charge');
+            hint.replaceChildren(tentative, [...new Set(messages)].join('、'));
+          } else if (compact && markedNote && charge && messages.length === 2) {
             // 小画面でのみ内訳を畳む。合計MPと適用状態を途中で分断しない。
             const cost = element('span', 'MP', 'dc-mark-cost');
             if (result.multiplier > 1 && result.mpUnit != null) {
@@ -26066,14 +26358,14 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
             cost.append(String(result.mp));
             hint.replaceChildren(cost, element('span', '、', 'dc-mark-separator'), element('span', mark, 'dc-mark-state'));
           } else hint.textContent = [...new Set(messages)].join('、');
-          hint.hidden = !messages.length;
-          if (compact) hint.classList.toggle('dc-warning', Boolean(result.issues?.length || result.unresolved?.length));
+          if (compact && byNumber) hint.append(' ', estimate || result.unresolved?.length ? byNumber : element('span', byNumber, 'dc-mark-state'));
+          hint.hidden = !messages.length && !byNumber;
+          if (compact) hint.classList.toggle('dc-warning', Boolean(estimate || result.issues?.length || result.unresolved?.length));
         }
         const details = card?.querySelector('[data-dc-resource-details]');
         if (details) {
-          const parts = result.targetPartDetails;
           const partRule = parts?.mode === 'whole' ? '1体全：全部位が対象。消費MPは1体につき1回分です。'
-            : parts?.partCheck ? '1体X：全部位が対象。消費MPは部位数倍です。' : '';
+            : parts?.partCheck ? '1体X：全部位が対象。消費MPは1部位につき1回分です。' : '';
           const previous = parts?.partCheck?.total == null && parts?.partCheck && Number.isSafeInteger(row.count)
             ? '旧入力の合計' + row.count + '部位は未適用です。今回の部位数を確認してください。' : '';
           const extraNotes = updateMPControls.has(card) ? (result.notes || []).filter(text =>
@@ -26105,17 +26397,22 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     }
     const declarations = draft.rows.filter(row => {
       const item = catalog.get(row.id);
-      return !manualAlchemy(row) && !item?.freeDeclaration && (row.timing === 'declare' || row.timing === 'prep' && item?.timings.includes('declare')) && isAllowedTiming(item, row);
+      return !manualAlchemy(row) && !item?.freeDeclaration && (row.timing === 'declare' ||
+        row.timing === 'prep' && prepKind(row) !== 'minor' && item?.timings.includes('declare')) && isAllowedTiming(item, row);
     });
     const countNotice = declarationLimitNotice(pc, declarations.map(row => {
       const name = catalog.get(row.id).name;
       const weapon = boundWeapons.get(row);
-      return { name, attackSkill: weapon?.skill, useMagic: weapon ? false : catalog.get(row.id)?.mysticScope === 'spell' || declarationFeatUsesMagic(name) };
+      return { name, attackSkill: weapon?.skill, attackUnassigned: bindings.choices.has(row) && !weapon,
+        useMagic: weapon ? false : catalog.get(row.id)?.mysticScope === 'spell' || declarationFeatUsesMagic(name) };
     }), { prep: session.prep });
     const linkedNumberFeats = new Set([...number.links.values()].flat());
-    const unlinked = !session.prep && ([...bindings.choices.keys()].some(row => !bindings.attached.has(row) && (catalog.get(row.id)?.kind !== '秘伝' || catalog.get(row.id)?.mysticCombat))
+    const warnsAboutAttack = countNotice.includes('適用先の攻撃を指定');
+    const unlinked = !session.prep && ([...bindings.choices.keys()].some(row => !bindings.attached.has(row)
+      && (catalog.get(row.id)?.kind !== '秘伝' || catalog.get(row.id)?.mysticCombat)
+      && !(warnsAboutAttack && declarations.includes(row)))
       || [...number.choices.keys()].some(row => !linkedNumberFeats.has(row)));
-    const warning = [unlinked && '適用先のない宣言は式に反映しません。', countNotice].filter(Boolean).join(' ');
+    const warning = [countNotice, unlinked && '適用先のない宣言は式に反映しません。'].filter(Boolean).join(' ');
     limitWarning.textContent = warning;
     limitWarning.hidden = !warning;
     const value = formatDeclaration(draft.rows, catalog, { resolve: row => evaluations.get(row),
@@ -26141,7 +26438,9 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const summary = summarizeEvaluations([...evaluations.values()]);
     if (mpTotal) {
       const unknown = draft.rows.length - evaluations.size + summary.rows.filter(entry => entry.mp === null).length;
-      mpTotal.textContent = unknown ? (summary.mp ? '消費MP ' + summary.mp + '＋未確定' : '消費MP 未確定') + '（' + unknown + '件）' : '消費MP ' + summary.mp;
+      const approximate = summary.rows.some(entry => entry.mpPartEstimate);
+      const amount = '消費MP ' + summary.mp + (approximate ? '（仮）' : '');
+      mpTotal.textContent = unknown ? (summary.mp || approximate ? amount + '＋未確定' : '消費MP 未確定') + '（' + unknown + '件）' : amount;
       mpTotal.classList.toggle('dc-warning', unknown > 0);
     }
     privateOutput.textContent = formatPrivateSummary(summary, compact ? draft.rows.length - evaluations.size : 0);
@@ -26406,7 +26705,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
         spellRolls.querySelector('summary').focus();
         spellRolls.scrollIntoView({ block: 'start' });
       } };
-      showSuccess('宣言文をコピーしました。', { status, action });
+      showSuccess(action ? '宣言文をコピーしました。' : 'コピー済み。チャットに貼り付け', { status, action });
     }
   }
   function updateCatalog() {
@@ -26947,7 +27246,6 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const nextSession = sessions.get(selected);
     const changedPC = session !== nextSession;
     if (changedPC) { session = nextSession; setDraft(); }
-    if (compact) candidatePrefs = loadCandidatePrefs();
     loadTargets();
     updateCatalog();
     titlebar = element('div', undefined, 'dc-toolbar');
@@ -27046,10 +27344,12 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     const options = element('div', undefined, 'dc-controls');
     previewHeading.append(element('h3', compact ? '宣言文' : '貼り付ける宣言文'), options);
     copyButton = button('宣言文をコピー', copy, 'primary');
-    showMP = checkbox(compact ? 'MPを表示' : 'MPを宣言文に表示', draft.showMP === true, checked => {
+    showMP = checkbox(compact ? 'MPを含める' : '宣言文にMPを含める', draft.showMP === true, checked => {
       draft.showMP = checked;
       refreshOutput();
     });
+    showMP.querySelector('input').setAttribute('aria-label', '宣言文にMPを含める');
+    showMP.title = '宣言文にMPを含める';
     options.append(showMP);
     if (compact) {
       copyButton.classList.add('dc-copy-main');
@@ -27070,8 +27370,10 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
       previewObserver = new view.ResizeObserver(updatePreviewToggle);
       previewObserver.observe(output);
     }
-    validation = element('p', '', 'dc-warning');
-    validation.setAttribute('role', 'status');
+    validation = feedback();
+    validation.id = root.id + '-copy-reason';
+    copyButton.setAttribute('aria-describedby', validation.id);
+    if (compact) strip.append(validation);
     limitWarning = element('p', '', 'dc-warning');
     limitWarning.setAttribute('role', 'status');
     limitWarning.hidden = true;
@@ -27127,7 +27429,7 @@ function initDeclarationComposer({ root, getPC, changePC, showPCName = true, ada
     historyLoad = button(compact ? '下書きに読み込む' : '履歴を下書きに読込', reuseHistory);
     history.append(historyPicker, historyLoad);
     historyPanel.append(historyHeading, history);
-    preview.append(previewHeading, output, saveNotice, validation, limitWarning, status, hpTools, spellRolls, privateDetails);
+    preview.append(previewHeading, output, saveNotice, ...(compact ? [] : [validation]), limitWarning, status, hpTools, spellRolls, privateDetails);
     const details = element('details', undefined, 'dc-panel dc-presets');
     details.append(element('summary', 'プリセット'));
     presetArea = element('div', undefined, 'dc-preset-area');
@@ -27861,6 +28163,13 @@ function refreshDuringPanel() {
       if (reset) list.replaceChildren();
       if (el("postSessionManual").open && !list.children.length) list.innerHTML = postSessionPriceItems().slice(0,5000).map(item => '<option value="' + esc(item.name) + '"></option>').join("");
     }
+    function refreshSessionWorkspaceNameReveal() {
+      const identity = el("sessionWorkspaceIdentity"), name = el("sessionWorkspaceName"), reveal = el("sessionWorkspaceNameReveal");
+      if (identity.hidden || !name.clientWidth) { reveal.hidden = true; return; }
+      // Don't count clipping introduced by showing the button itself.
+      const reserved = reveal.hidden ? 0 : reveal.offsetWidth + parseFloat(getComputedStyle(identity).columnGap);
+      reveal.hidden = name.scrollWidth <= name.clientWidth + reserved + 1;
+    }
     function refreshSessionWorkspaceIdentity() {
       if (!sessionWorkspaceNavigation.initialized) return;
       const after = sessionWorkspaceNavigation.view === "after", raw = after ? postSessionWorkspace.raw : state.rawJson;
@@ -27871,7 +28180,10 @@ function refreshDuringPanel() {
       el("sessionWorkspaceState").textContent = raw ? after && !postSessionWorkspace.ready ? "再読み込みが必要" :
         !after && characterBaseline?.postSession ? "セッション後から引継ぎ" : "" : "";
       identity.title = raw ? name + "\n" + url : "";
+      el("sessionWorkspaceFullName").textContent = name;
+      el("sessionWorkspaceNameSource").textContent = url;
       identity.hidden = !raw;
+      refreshSessionWorkspaceNameReveal();
       if (sessionWorkspaceNavigation.view === "during") refreshDuringPanel();
       el("toggleCharacterUrlBtn").hidden = after || !state.rawJson || !characterBaseline;
     }
@@ -27923,6 +28235,9 @@ function refreshDuringPanel() {
       el("postHistoryOptional").open = ["Gm","Member","Note"].some(key => el("postHistory" + key).value.trim());
     }
     function postSessionInvalidate() {
+      if (postSessionWorkspace.plan?.valid || postSessionWorkspace.downloaded) {
+        el("postSessionPreviewBtn").textContent = "入力変更後の内容を再確認";
+      }
       updatePostSummaries();
       if (!postSessionWorkspace.ready) setPostEntryExpanded(true);
       postSessionWorkspace.revision++;
@@ -28153,6 +28468,7 @@ function refreshDuringPanel() {
       el("postResetCounterReason").hidden = !el("postResetCounter").disabled;
       el("postResetCounterReason").textContent = counter.matched ? "元の回数が不明のためリセット不可。" : "管理対象のカウンタがないためリセット不可。";
       renderPostSessionStockRows(preserveDraft); renderPostSessionManual(); postSessionInvalidate();
+      el("postSessionPreviewBtn").textContent = "変更内容を確認";
       refreshSessionWorkspaceIdentity();
       el("postSessionClipboardInfo").textContent = "";
       postSessionMessage(preserveDraft && (manual.length || fumbles !== null)
@@ -28189,6 +28505,14 @@ function refreshDuringPanel() {
       }
       return result;
     }
+    function postStockReason(status, group, duplicate, checked) {
+      if (!group) return "対応先未選択";
+      if (duplicate) return "コマの同名項目あり";
+      if (group.ambiguous) return "内訳を確認";
+      if (!Number.isSafeInteger(status.value) || status.value < 0) return "残数を確認";
+      if (status.max !== group.total || status.value > group.total) return "数量に差あり";
+      return !group.autoSelectAllowed && !checked ? "反映する場合はチェック" : "";
+    }
     function renderPostSessionStockRows(preserve = true) {
       const { token, catalog } = postSessionWorkspace, groups = catalog?.groups || [], ignored = [];
       const previous = preserve ? postStockChoices() : new Map();
@@ -28213,22 +28537,21 @@ function refreshDuringPanel() {
           ["total","mode","targetName","ambiguous","autoSelectAllowed"].every(key => prior.group[key] === group[key]) &&
           JSON.stringify(prior.group.labelAliases) === JSON.stringify(group.labelAliases) &&
           JSON.stringify(prior.group.sourceNames) === JSON.stringify(group.sourceNames);
-        const reason = duplicate ? "コマの同名項目あり" : !group ? "対応先を選択" : group.ambiguous ? "内訳を確認" :
-          !Number.isSafeInteger(status.value) || status.value < 0 ? "残数を確認" :
-          status.max !== group.total || status.value > group.total ? "数量に差あり" :
-          !group.autoSelectAllowed ? "反映する場合はチェック" : prior && !unchanged ? "照合結果が変化" : "";
+        const reason = postStockReason(status, group, duplicate, unchanged && prior.checked) ||
+          (prior && !unchanged ? "照合結果が変化" : "");
         const checked = prior ? unchanged && prior.checked : !reason;
         const options = '<option value="">対応する所持品を選択</option>' + groups.map(candidate => '<option value="' + esc(candidate.key) + '"' + (group?.key === candidate.key ? ' selected' : '') + '>' + esc(candidate.label) + '（' + esc(candidate.total ?? "不明") + '）</option>').join("");
         const label = esc(status.label);
-        rows.push(`<tr data-post-token-row="${index}">
+        rows.push(`<tr data-post-token-row="${index}"${duplicate ? " data-duplicate" : ""}>
           <td><label><input aria-label="${label}を反映" type="checkbox" data-post-use${checked ? " checked" : ""}><span class="postColumnName">反映</span></label></td>
-          <td>${label}<small class="hint">コマ：${esc(status.value)}/${esc(status.max)}${reason ? "・" + reason : ""}</small></td>
+          <td>${label}<small class="hint">コマ：${esc(status.value)}/${esc(status.max)}<span class="postStockReason">${esc(reason)}</span></small></td>
           <td><label><span class="postColumnName">所持品</span><select aria-label="${label}の対応先" data-post-group>${options}</select></label></td>
           <td><label><span class="postColumnName">更新方法</span><select aria-label="${label}の更新方法" data-post-policy>
             <option value="remaining">コマの残数へ更新</option><option value="difference"${unchanged && prior.policy === "difference" ? " selected" : ""}>コマの最大値との差を引く</option>
           </select></label></td></tr>`);
       });
       el("postSessionStockRows").innerHTML = rows.length ? '<div class="postTableScroll"><table class="postTable"><thead><tr><th>反映</th><th>コマの項目</th><th>最新の所持品・数量</th><th>更新方法</th></tr></thead><tbody>' + rows.join("") + '</tbody></table></div>' : '<p class="hint">取り込める残数がありません。必要なら手動で増減できます。</p>';
+      el("postIgnoredSummary").textContent = `照合対象外（${ignored.length}件）`;
       el("postSessionIgnored").textContent = ignored.join("、");
       el("postSessionIgnored").closest("details").hidden = !ignored.length;
       el("postManualLossItem").innerHTML = '<option value="">現在の所持品・装備から選択</option>' + (catalog?.manualItems || []).map(item => '<option value="' + esc(item.key) + '">' + esc(item.label) + '（' + esc(item.total ?? "数量不明") + '・' + (item.source === "accessory" ? "装飾品" : item.source === "equipment" ? "装備" : "所持品") + (item.ambiguous ? "・要確認" : "") + '）</option>').join("");
@@ -28321,6 +28644,7 @@ function refreshDuringPanel() {
       try {
         const plan = buildPostSessionWorkspacePlan(), raw = postSessionWorkspace.raw;
         postSessionWorkspace.plan = plan;
+        el("postSessionPreviewBtn").textContent = "変更内容を確認";
         el("postOutputSummary").textContent = plan.valid ? plan.warnings.length ? "注意事項あり" : "確認済み" : "要修正";
         let html = plan.stock.summary.map(row => '<tr><th>' + esc(row.label) + '</th><td>' + esc(row.before) + '</td><td>' + esc(row.after) + '</td></tr>').join("");
         if (plan.counterReset) html += '<tr><th>次回用カウンタ（' + esc(plan.counterReset.label) + '）</th><td>' + esc(plan.counterReset.before) + '</td><td>0</td></tr>';
@@ -28368,7 +28692,7 @@ function refreshDuringPanel() {
         const filename = name + "_after_session_" + getTodayText() + ".json";
         downloadJson(output, filename);
         postSessionWorkspace.downloaded = true;
-        el("postOutputSummary").textContent = "保存操作済み";
+        el("postOutputSummary").textContent = "JSON出力済み";
         postSessionWorkspace.stockEdited = false;
         postSessionWorkspace.plan = null;
         postSessionMessage("");
@@ -28379,7 +28703,7 @@ function refreshDuringPanel() {
           ? { slot, date: summary.date, title: summary.title, gm: summary.gm } : null;
         el("postSessionShoppingNext").hidden = !postSessionWorkspace.shoppingUrl;
       } catch (err) {
-        if (revision === postSessionWorkspace.revision) result.textContent = "出力できませんでした。" + err.message + " 接続を確認し、もう一度「JSONを保存」を押してください。";
+        if (revision === postSessionWorkspace.revision) result.textContent = "出力できませんでした。" + err.message + " 接続を確認し、もう一度JSONをダウンロードしてください。";
       } finally {
         postSessionWorkspace.downloading = false;
         button.disabled = !postSessionWorkspace.ready || !postSessionWorkspace.plan?.valid;
@@ -28434,9 +28758,17 @@ function refreshDuringPanel() {
       const nav = document.createElement("div"); nav.id = "sessionWorkspaceTabs"; nav.className = "sessionWorkspaceTabs"; nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "作業の切り替え");
       const tabContent = label => '<span class="sessionTabLabel">' + label + '</span>';
       nav.innerHTML = '<button type="button" id="sessionBeforeTab" role="tab" aria-controls="sessionBeforePanel">' + tabContent('セッション前') + '</button><button type="button" id="sessionDuringTab" role="tab" aria-controls="sessionDuringPanel">' + tabContent('セッション中') + '</button><button type="button" id="sessionAfterTab" role="tab" aria-controls="postSessionApp">' + tabContent('セッション後') + '</button>';
-      const identity = document.createElement("p"); identity.id = "sessionWorkspaceIdentity"; identity.className = "sessionWorkspaceIdentity"; identity.setAttribute("aria-live", "polite"); identity.hidden = true; identity.innerHTML = '<strong id="sessionWorkspaceName"></strong><span id="sessionWorkspaceState"></span>';
+      const identity = document.createElement("p");
+      identity.id = "sessionWorkspaceIdentity"; identity.className = "sessionWorkspaceIdentity"; identity.hidden = true;
+      identity.innerHTML = '<strong id="sessionWorkspaceName" aria-live="polite"></strong><span id="sessionWorkspaceState" aria-live="polite"></span><button id="sessionWorkspaceNameReveal" class="small" type="button" aria-label="キャラクター名の全文を表示" aria-haspopup="dialog" aria-controls="sessionWorkspaceNameModal" hidden>全文</button>';
       const workspaceHeader = document.createElement("div"); workspaceHeader.id = "sessionWorkspaceHeader"; workspaceHeader.className = "sessionWorkspaceHeader";
       workspaceHeader.append(nav); workspaceHeader.append(identity); workspaceHeader.append(el("toggleCharacterUrlBtn")); topbar.after(workspaceHeader);
+      const nameModal = el("sessionWorkspaceNameModal");
+      el("sessionWorkspaceNameReveal").addEventListener("click", () => openManagedModal(nameModal));
+      el("closeSessionWorkspaceNameBtn").addEventListener("click", () => closeManagedModal(nameModal));
+      nameModal.addEventListener("click", event => { if (event.target === nameModal) closeManagedModal(nameModal); });
+      if (typeof ResizeObserver === "function") new ResizeObserver(refreshSessionWorkspaceNameReveal).observe(identity);
+      else window.addEventListener("resize", refreshSessionWorkspaceNameReveal);
       sessionWorkspaceNavigation.initialized = true;
       for (const [id, view] of [["sessionBeforeTab", "before"], ["sessionDuringTab", "during"], ["sessionAfterTab", "after"]]) {
         el(id).addEventListener("click", () => switchSessionWorkspace(view));
@@ -28458,13 +28790,13 @@ function refreshDuringPanel() {
         <div id="postSessionEntry"><div class="sourceLoadPanel"><label for="postSessionToken">ココフォリアのコマデータ</label>
           <div class="sourceLoadRow"><textarea id="postSessionToken" rows="1" placeholder="「コマの残数をコピー」から貼り付け" aria-describedby="postSessionStatus"></textarea>
           <div class="sourceLoadActions"><button id="postSessionRead" type="button" class="primary" title="コマの参照URLから保存済みシートを読み込みます">コマから読み込む</button><button id="postSessionClearToken" type="button" disabled aria-controls="postSessionToken">クリア</button></div></div><p id="postSessionClipboardInfo" class="hint"></p></div>
-        <details id="postCopySetup" class="disclosure"><summary>コピー用ボタンの登録（初回）</summary><div class="postCopyGuide"><ol><li>PCのChromeで、下のボタンを<strong>ブックマークバーへドラッグ</strong>します。</li><li>ココフォリアでコマの「キャラクター編集」を開き、登録したボタンを押します。通常の右クリックコピーは使えません。</li><li>「コピーしました」と出たら、この画面に貼り付けます。コピーできないときは「全文を選択」から手動でコピーします。</li></ol><p><a id="postCopyBookmarklet" class="postCopyBookmarklet" draggable="true">コマの残数をコピー</a></p><p class="hint">旧版でコピーが止まる場合は再登録してください。スマホでの動作は未確認です。</p><details><summary>ドラッグで登録できない場合</summary><p class="hint">ブックマークのURLを下のコードに置き換えて保存します。</p><textarea id="postCopyCode" rows="2" readonly aria-label="コマコピー用の登録コード"></textarea><button id="postCopySelectCode" type="button">登録コードを全文選択</button></details></div></details>
+        <details id="postCopySetup" class="disclosure"><summary>コマの残数をコピーする方法</summary><div class="postCopyGuide"><ol><li>PCのChromeで、下のボタンを<strong>ブックマークバーへドラッグ</strong>します。</li><li>ココフォリアでコマの「キャラクター編集」を開き、登録したボタンを押します。通常の右クリックコピーは使えません。</li><li>「コピーしました」と出たら、この画面に貼り付けます。コピーできないときは「全文を選択」から手動でコピーします。</li></ol><p><a id="postCopyBookmarklet" class="postCopyBookmarklet" draggable="true">コマの残数をコピー</a></p><p class="hint">旧版でコピーが止まる場合は再登録してください。スマホでの動作は未確認です。</p><details><summary>ドラッグで登録できない場合</summary><p class="hint">ブックマークのURLを下のコードに置き換えて保存します。</p><textarea id="postCopyCode" rows="2" readonly aria-label="コマコピー用の登録コード"></textarea><button id="postCopySelectCode" type="button">登録コードを全文選択</button></details></div></details>
         <details id="postSessionFallback" class="disclosure"><summary>ファイルから読み込む</summary><div class="disclosureBody"><label>キャラクターJSON<input id="postSessionJson" type="file" accept=".json,application/json"></label><label>コマJSON・テキスト<input id="postSessionTokenFile" type="file" accept=".json,.txt,application/json,text/plain"></label><label>価格CSV（この画面のみ）<input id="postSessionCsv" type="file" accept=".csv,text/csv"></label></div></details></div><p id="postSessionStatus" class="hint" role="status" aria-live="polite"></p></div></div>
         <div id="postSessionEditor" hidden><h3 id="postSessionCharacter" hidden></h3><p id="postSessionLoadedUrl" class="hint" hidden></p>
         <details id="postStockCard" class="section postCard" open><summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">コマの残数</span><span class="hint" id="postStockCount"></span></span></summary><div class="sectionBody">
-          <div id="postSessionStockRows"></div><details class="disclosure"><summary>更新しない項目</summary><p id="postSessionIgnored" class="hint"></p></details></div></details>
+          <div id="postSessionStockRows"></div><details class="disclosure"><summary id="postIgnoredSummary">照合対象外</summary><p id="postSessionIgnored" class="hint"></p></details></div></details>
         <details id="postSessionManual" class="section postCard"><summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">所持品の手動増減</span><span class="hint" id="postManualSummary"></span></span></summary><div class="sectionBody">
-          <div class="postForm"><label>変更<select id="postManualKind"><option value="gain">入手</option><option value="loss">減少</option></select></label><label id="postManualGainLabel">品名<input id="postManualName" list="postSessionItemNames"><datalist id="postSessionItemNames"></datalist></label><label id="postManualLossLabel" hidden>減らす所持品・装備<select id="postManualLossItem"></select></label><label><span id="postManualCountLabel">入手数（セット品はセット数）</span><input id="postManualCount" type="number" min="1" step="1" value="1"></label><button id="postManualAdd" type="button">候補に追加</button></div><p class="hint">購入・売却の記録には入りません。</p><ul id="postManualRows"></ul></div></details>
+          <div class="postForm"><label>変更<select id="postManualKind"><option value="gain">入手</option><option value="loss">減少</option></select></label><label id="postManualGainLabel">品名<input id="postManualName" list="postSessionItemNames"><datalist id="postSessionItemNames"></datalist></label><label id="postManualLossLabel" hidden>減らす所持品・装備<select id="postManualLossItem"></select></label><label id="postManualCountField"><span id="postManualCountLabel">入手数（セット品はセット数）</span><input id="postManualCount" type="number" min="1" step="1" value="1"></label><button id="postManualAdd" type="button">候補に追加</button></div><p class="hint">購入・売却の記録には入りません。</p><ul id="postManualRows"></ul></div></details>
         <details id="postFumbleCard" class="section postCard" open><summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">1ゾロ回数</span><span class="hint" id="postFumbleSummary"></span></span></summary><div class="sectionBody">
           <div class="postFumbleRow"><label>コマの項目<select id="postFumbleSource"></select></label><label>回数<input id="postFumbles" type="number" min="0" step="1" value="0"></label>
           <span id="postFumblePoints" aria-live="polite"></span></div>
@@ -28484,11 +28816,11 @@ function refreshDuringPanel() {
           <details id="postHistoryOptional" class="disclosure"><summary>GM・参加者・備考</summary><div class="postForm"><label>GM<input id="postHistoryGm"></label><label>参加者<input id="postHistoryMember"></label><label>備考<input id="postHistoryNote"></label></div></details></div></div></details>
         <details id="postOutputCard" class="section postCard" open><summary><span class="summaryLeft"><span class="summaryIcon"></span><span class="summaryTitle">出力</span><span class="hint" id="postOutputSummary"></span></span></summary><div class="sectionBody">
           <button id="postSessionPreviewBtn" type="button" class="primary">変更内容を確認</button>
-          <div id="postSessionPreview"></div><label id="postSessionWarningsLabel" hidden><input id="postSessionWarningsAck" type="checkbox"> 注意事項を確認しました</label>
-          <div class="toolbar"><button id="postSessionDownload" type="button" class="primary" disabled>JSONを保存</button><button id="postSessionShopDraftBtn" type="button" disabled>買い物へ進む</button></div>
-          <p class="hint">買い物へ進む場合は、変更を下書きで引き継ぎ、買い物後にJSONを保存します。</p>
+          <div id="postSessionPreview"></div><label id="postSessionWarningsLabel" hidden><input id="postSessionWarningsAck" type="checkbox"> 注意事項を確認しました（必須）</label>
+          <div class="toolbar"><button id="postSessionDownload" type="button" class="primary" aria-label="変更後のJSONをダウンロード" disabled><span><span class="downloadContext">変更後の</span>JSONをダウンロード</span></button><button id="postSessionShopDraftBtn" type="button" disabled>買い物へ進む</button></div>
+          <p class="hint">ゆとシートへは自動反映しません。買い物へ進むと変更を引き継ぎ、後で出力できます。</p>
           <p id="postSessionDownloadResult" class="hint jsonExportResult" role="status"></p><div class="toolbar" id="postSessionShoppingNext" hidden><button id="postSessionShopBtn" type="button">保存後、このシートで買い物へ</button></div>
-          <details class="disclosure"><summary>その他の操作</summary><button id="postSessionOriginal" type="button">元JSONを保存</button></details></div></details></div>`;
+          <details class="disclosure"><summary>その他の操作</summary><button id="postSessionOriginal" type="button">元JSONをダウンロード</button></details></div></details></div>`;
       el("sessionBeforePanel").after(app);
       sessionWorkspaceNavigation.afterCreated = true;
       resetPostSessionDate = initializePostSessionDateInputs();
@@ -28557,6 +28889,15 @@ function refreshDuringPanel() {
       const onPostSessionEdit = event => {
         if (["postSessionWarningsAck", "postCalendar", "postDateFormat"].includes(event.target.id)) return;
         if (event.target.matches("[data-post-use], [data-post-group], [data-post-policy]")) postSessionWorkspace.stockEdited = true;
+        // 対応先を変えたら、その行の注意だけを更新。反映の選択や数量には触れない。
+        if (event.type === "change" && event.target.matches("[data-post-use], [data-post-group]")) {
+          const row = event.target.closest("[data-post-token-row]");
+          const status = postStockView.status[Number(row.dataset.postTokenRow)];
+          const key = row.querySelector("[data-post-group]").value;
+          const group = postStockView.groups.find(item => item.key === key);
+          row.querySelector(".postStockReason").textContent =
+            postStockReason(status, group, row.hasAttribute("data-duplicate"), row.querySelector("[data-post-use]").checked);
+        }
         postSessionInvalidate();
       };
       el("postSessionEditor").addEventListener("input", onPostSessionEdit);
